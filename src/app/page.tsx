@@ -346,15 +346,16 @@ function seededRandom(seed: number) {
 
 /* ─────────── Theme Context ─────────── */
 type Theme = 'light' | 'dark'
-const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({ theme: 'light', toggle: () => {} })
+const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({ theme: 'dark', toggle: () => {} })
 
 function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('light')
+  const [theme, setTheme] = useState<Theme>('dark')
 
   useEffect(() => {
     const stored = localStorage.getItem('swalty-theme') as Theme | null
-    const initial = stored || 'light'
+    const initial = stored || 'dark'
     if (initial === 'dark') document.documentElement.classList.add('dark')
+    else document.documentElement.classList.remove('dark')
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTheme(initial)
   }, [])
