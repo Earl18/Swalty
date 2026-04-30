@@ -1000,9 +1000,11 @@ function HeroSection() {
         <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.2 }} className="text-xs sm:text-sm text-amber-200/60 max-w-xl">Made from 100% real bananas — no artificial flavors, no preservatives, just pure crunchy goodness.</motion.p>
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.4 }} className="flex flex-col sm:flex-row gap-3 mt-2">
-          {/* Animated gradient border CTA */}
+          {/* Running border CTA */}
           <MagneticButton className="relative group">
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-full blur-sm opacity-75 group-hover:opacity-100 animate-[spin_3s_linear_infinite] group-hover:blur-md transition-all" style={{ backgroundSize: '200% 200%' }} />
+            <div className="absolute -inset-[3px] rounded-full overflow-hidden">
+              <div className="absolute inset-0 animate-[runningBorder_2s_linear_infinite]" style={{ background: 'conic-gradient(from 0deg, #f59e0b, #eab308, #fbbf24, transparent 40%, transparent 60%, #f59e0b)' }} />
+            </div>
             <Button onClick={() => document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' })} size="lg" className="relative bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 hover:from-amber-600 hover:to-yellow-500 font-bold px-6 py-4 md:px-8 md:py-5 text-sm md:text-base rounded-full shadow-xl shadow-amber-400/25 hover:shadow-amber-400/40 transition-all">
               Order Now <ArrowRight className="w-4 h-4 md:w-5 md:h-5 ml-2" />
             </Button>
@@ -2277,6 +2279,7 @@ export default function Home() {
         @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
         @keyframes meshShift { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(30px, -20px) scale(1.05); } 50% { transform: translate(-20px, 30px) scale(0.95); } 75% { transform: translate(10px, 10px) scale(1.02); } }
         @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes runningBorder { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
       ` }} />
       <div className="min-h-screen flex flex-col bg-white dark:bg-gray-900 transition-colors duration-300">
         <PromoBanner>
