@@ -47,3 +47,14 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Review {
+  id        String   @id @default(cuid())
+  name      String
+  location  String
+  rating    Int
+  text      String
+  avatar    String   @default("🧑")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

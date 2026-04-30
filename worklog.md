@@ -783,3 +783,35 @@ Stage Summary:
 - No reviewer name or review text overlay in VideoSection (clean video playback)
 - Video background changed to golden-brown (#8B6914) to hide white artifacts/tears in video
 - Zero errors, lint passing
+
+---
+Task ID: 12
+Agent: main
+Task: Remove video review from Reviews section and add Write a Review button for users
+
+Work Log:
+- Added Review model to Prisma schema (name, location, rating, text, avatar, timestamps)
+- Ran db:push to sync schema with database
+- Created /api/review API route with POST (submit review) and GET (fetch reviews) endpoints
+- Removed VideoReviewModal component entirely from page.tsx
+- Removed video review thumbnail (Maria Santos video review button) from ReviewsSection
+- Removed unused Video icon import
+- Added ReviewFormModal component with:
+  - Name, Location, Rating (interactive 5-star), and Review text fields
+  - Hover effect on star ratings
+  - Form submission to /api/review API
+  - Success state with confetti animation
+  - Toast notifications for success/error
+- Added "Write a Review" button below review carousel
+  - Gradient amber/yellow button with MessageCircle icon
+  - "Share your experience" subtitle
+  - Hover scale animation
+- Verified with agent-browser + VLM: no video review thumbnail, Write a Review button visible, modal opens correctly with all fields
+- Lint passing, dev server running
+
+Stage Summary:
+- Video review thumbnail and VideoReviewModal completely removed
+- ReviewFormModal with interactive star rating, name, location, review text
+- /api/review API route for submitting and fetching reviews
+- Review model in Prisma DB
+- Zero errors, lint passing

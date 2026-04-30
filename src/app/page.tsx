@@ -10,7 +10,7 @@ import {
   Volume2, VolumeX, ArrowUp, Send, Flame, Droplets, Wheat,
   CircleDot, MessageCircle, ShoppingBag, Minus, Plus, Loader2, Crown, Gift, Bot,
   Share2, Copy, Check, TrendingUp, Store, Sun, Moon, Maximize2, Minimize2, ExternalLink,
-  Coffee, Utensils, Cherry, Timer, Eye, ThumbsUp, Map, RotateCcw, Video
+  Coffee, Utensils, Cherry, Timer, Eye, ThumbsUp, Map, RotateCcw
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -850,37 +850,6 @@ function FlipCard({ recipe, index }: { recipe: typeof RECIPE_PAIRINGS[0]; index:
   )
 }
 
-/* ─────────── Video Review Modal ─────────── */
-function VideoReviewModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[55] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
-          <motion.div initial={{ scale: 0.85, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.85, opacity: 0, y: 30 }} transition={{ type: 'spring', stiffness: 300, damping: 25 }} className="bg-amber-50 dark:bg-gray-800 rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="relative aspect-video bg-black flex items-center justify-center">
-              <video src="/video/promo.mp4" muted loop playsInline autoPlay className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-amber-900/50 to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">👩</div>
-                  <div>
-                    <p className="text-white font-semibold text-sm">Maria Santos</p>
-                    <p className="text-amber-200/60 text-xs">⭐⭐⭐⭐⭐ Video Review</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="p-4 flex items-center justify-between">
-              <p className="text-amber-800 dark:text-amber-200/60 text-sm">🎬 Swalty Banana Chips — Customer Review</p>
-              <Button onClick={onClose} size="sm" className="bg-amber-900/10 dark:bg-white/10 hover:bg-amber-900/20 dark:hover:bg-white/20 text-amber-900 dark:text-white rounded-full border-0">Close</Button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
-
 /* ─────────── Navbar (with active section indicator + glassmorphism + dark toggle) ─────────── */
 function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -1488,10 +1457,76 @@ function ProcessSection() {
   )
 }
 
-/* ─────────── Reviews Section (frosted glass cards + video review) ─────────── */
+/* ─────────── Review Form Modal ─────────── */
+function ReviewFormModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [form, setForm] = useState({ name: '', location: '', text: '' })
+  const [rating, setRating] = useState(5)
+  const [hoverRating, setHoverRating] = useState(0)
+  const [submitting, setSubmitting] = useState(false)
+  const [success, setSuccess] = useState(false)
+  const [wasOpen, setWasOpen] = useState(false)
+
+  if (open && !wasOpen) { setSuccess(false); setSubmitting(false); setRating(5); setForm({ name: '', location: '', text: '' }); setWasOpen(true) }
+  if (!open && wasOpen) { setWasOpen(false) }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSubmitting(true)
+    try {
+      const res = await fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, rating }) })
+      if (res.ok) { setSuccess(true); setForm({ name: '', location: '', text: '' }); setRating(5); toast({ title: 'Review Submitted!', description: 'Thank you for sharing your experience!', type: 'success' }) }
+    } catch { toast({ title: 'Submission Failed', description: 'Something went wrong. Please try again.', type: 'error' }) }
+    setSubmitting(false)
+  }
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+          <motion.div initial={{ scale: 0.9, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 30 }} transition={{ type: 'spring', stiffness: 300, damping: 25 }} className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            {success ? (
+              <div className="p-8 text-center relative">
+                <ConfettiBurst />
+                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}><div className="w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4"><CheckCircle2 className="w-10 h-10 text-green-500" /></div></motion.div>
+                <h3 className="text-2xl font-extrabold text-amber-900 dark:text-amber-300 mb-2">Thank You! 🎉</h3>
+                <p className="text-gray-500 dark:text-gray-400 mb-6">Your review means the world to us! It helps other snack lovers discover Swalty.</p>
+                <Button onClick={onClose} className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold px-8">Done</Button>
+              </div>
+            ) : (
+              <>
+                <div className="bg-gradient-to-r from-amber-500 to-yellow-400 p-6 rounded-t-3xl">
+                  <div className="flex items-center justify-between"><div><h3 className="text-xl font-extrabold text-amber-900">Write a Review</h3><p className="text-amber-800/70 text-sm">Share your Swalty experience!</p></div><button onClick={onClose} className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors"><X className="w-4 h-4 text-amber-900" /></button></div>
+                </div>
+                <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Your Name</label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Juan Dela Cruz" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
+                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Location</label><Input required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Cebu City" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
+                  <div>
+                    <label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Your Rating</label>
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button key={star} type="button" onClick={() => setRating(star)} onMouseEnter={() => setHoverRating(star)} onMouseLeave={() => setHoverRating(0)} className="p-0.5 transition-transform hover:scale-125">
+                          <Star className={`w-8 h-8 transition-colors ${(hoverRating || rating) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300 dark:text-gray-600'}`} />
+                        </button>
+                      ))}
+                      <span className="ml-2 text-sm font-semibold text-amber-700 dark:text-amber-300">{rating}/5</span>
+                    </div>
+                  </div>
+                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Your Review</label><textarea required value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} placeholder="Tell us what you think about Swalty Banana Chips..." rows={4} className="w-full bg-amber-50/50 dark:bg-gray-700 border border-amber-100 dark:border-gray-600 rounded-xl px-4 py-3 text-sm focus:ring-amber-300 focus:outline-none focus:ring-2 dark:text-white resize-none" /></div>
+                  <Button type="submit" disabled={submitting} className="w-full bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold py-6 text-base shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-shadow">{submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Submit Review'}</Button>
+                </form>
+              </>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/* ─────────── Reviews Section (frosted glass cards + write review) ─────────── */
 function ReviewsSection() {
   const [current, setCurrent] = useState(0)
-  const [videoModalOpen, setVideoModalOpen] = useState(false)
+  const [reviewModalOpen, setReviewModalOpen] = useState(false)
   const next = () => setCurrent((p) => (p + 1) % REVIEWS.length)
   const prev = () => setCurrent((p) => (p - 1 + REVIEWS.length) % REVIEWS.length)
 
@@ -1533,27 +1568,16 @@ function ReviewsSection() {
           </div>
         </motion.div>
 
-        {/* Video Review Thumbnail */}
+        {/* Write a Review Button */}
         <motion.div variants={fadeUp} className="mt-12 flex justify-center">
-          <motion.button onClick={() => setVideoModalOpen(true)} className="group relative rounded-2xl overflow-hidden shadow-xl shadow-amber-900/10 dark:shadow-black/20 border-2 border-amber-200/50 dark:border-amber-700/30 hover:border-amber-400 transition-colors" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} aria-label="Watch video review">
-            <div className="relative w-72 md:w-80 aspect-video bg-gradient-to-br from-amber-900 to-amber-950 flex items-center justify-center">
-              <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "url('/images/promo.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }} />
-              <div className="absolute inset-0 bg-gradient-to-t from-amber-950/80 via-transparent to-amber-900/30" />
-              <motion.div className="relative z-10 w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 group-hover:bg-white/30 group-hover:scale-110 transition-all duration-300 shadow-2xl" animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }}>
-                <Play className="w-7 h-7 text-white ml-1" fill="white" />
-              </motion.div>
-              <div className="absolute bottom-3 left-3 right-3 z-10">
-                <div className="flex items-center gap-2">
-                  <Video className="w-3.5 h-3.5 text-amber-300" />
-                  <span className="text-xs text-amber-200 font-medium">Watch Video Review</span>
-                </div>
-                <p className="text-[10px] text-amber-200/50 mt-0.5">⭐⭐⭐⭐⭐ Maria from Cebu</p>
-              </div>
-            </div>
+          <motion.button onClick={() => setReviewModalOpen(true)} className="group relative flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 font-bold text-lg shadow-xl shadow-amber-400/25 hover:shadow-amber-400/40 transition-all" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} aria-label="Write a review">
+            <MessageCircle className="w-5 h-5" />
+            Write a Review
+            <span className="text-amber-800/50 text-sm font-normal">Share your experience</span>
           </motion.button>
         </motion.div>
       </div>
-      <VideoReviewModal open={videoModalOpen} onClose={() => setVideoModalOpen(false)} />
+      <ReviewFormModal open={reviewModalOpen} onClose={() => setReviewModalOpen(false)} />
     </AnimatedSection>
   )
 }
