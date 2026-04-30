@@ -722,3 +722,22 @@ Stage Summary:
   - 1 Quote icon: `text-amber-300` → `text-amber-400` (visible on white review cards)
 - All other light-colored text verified to be on dark backgrounds (no fix needed)
 - Zero lint errors, dev server running
+
+---
+Task ID: 12
+Agent: main
+Task: Change "50+ Stores" stat to revenue in Philippine Peso (₱1.5M+)
+
+Work Log:
+- Read worklog.md and current page.tsx to locate STATS_DATA
+- Found STATS_DATA at line 91-96 with "50+ Stores" stat using Store icon
+- Changed the stat from `{ value: 50, suffix: '+', label: 'Stores', icon: Store, color: 'from-emerald-400 to-green-500' }` to `{ value: 15, suffix: 'M+', label: 'Revenue', icon: TrendingUp, color: 'from-emerald-400 to-green-500', decimal: true, prefix: '₱' }`
+- Updated StatsSection rendering to display the prefix (₱) before the counter value using `{'prefix' in stat && stat.prefix}`
+- The DecimalCounter with value 15 / 10 = 1.5, suffix 'M+', and prefix '₱' will animate from 0.0 to 1.5 showing "₱1.5M+"
+- Lint passing, dev server compiling successfully
+
+Stage Summary:
+- "50+ Stores" stat changed to "₱1.5M+ Revenue" in Philippine Peso
+- Uses TrendingUp icon instead of Store icon
+- Animated counter counts from 0.0 to 1.5 with peso prefix
+- Zero errors, lint passing, dev server running

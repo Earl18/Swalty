@@ -90,7 +90,7 @@ const NUTRITION_FACTS = [
 
 const STATS_DATA = [
   { value: 10000, suffix: '+', label: 'Chips Sold', icon: ShoppingBag, color: 'from-amber-400 to-yellow-500' },
-  { value: 50, suffix: '+', label: 'Stores', icon: Store, color: 'from-emerald-400 to-green-500' },
+  { value: 15, suffix: 'M+', label: 'Revenue', icon: TrendingUp, color: 'from-emerald-400 to-green-500', decimal: true, prefix: '₱' },
   { value: 49, suffix: '', label: 'Avg Rating', icon: Star, color: 'from-yellow-400 to-amber-500', decimal: true },
   { value: 100, suffix: '%', label: 'Natural', icon: Leaf, color: 'from-green-400 to-emerald-500' },
 ]
@@ -1176,7 +1176,7 @@ function StatsSection() {
           {STATS_DATA.map((stat, i) => (
             <motion.div key={i} variants={fadeUp} className="text-center group">
               <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${stat.color} flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}><stat.icon className="w-7 h-7 text-white" /></div>
-              <div className="text-3xl md:text-4xl font-extrabold text-amber-900 dark:text-white">{stat.decimal ? <DecimalCounter target={stat.value / 10} suffix={stat.suffix} /> : <AnimatedCounter target={stat.value} suffix={stat.suffix} duration={2.5} />}</div>
+              <div className="text-3xl md:text-4xl font-extrabold text-amber-900 dark:text-white">{'prefix' in stat && stat.prefix}{stat.decimal ? <DecimalCounter target={stat.value / 10} suffix={stat.suffix} /> : <AnimatedCounter target={stat.value} suffix={stat.suffix} duration={2.5} />}</div>
               <div className="text-amber-700/70 dark:text-amber-200/60 text-sm mt-1 uppercase tracking-wider">{stat.label}</div>
             </motion.div>
           ))}
