@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-background: var(--background);
@@ -120,7 +120,7 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-white text-foreground;
+    @apply bg-background text-foreground;
   }
 }
 
@@ -131,12 +131,21 @@
 ::-webkit-scrollbar-track {
   background: #fffbeb;
 }
+.dark ::-webkit-scrollbar-track {
+  background: #1a1a2e;
+}
 ::-webkit-scrollbar-thumb {
   background: #f59e0b;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #d97706;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #92400e;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #b45309;
 }
 
 /* Smooth selection */
