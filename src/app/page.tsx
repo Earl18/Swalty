@@ -1969,7 +1969,7 @@ function StoreLocatorSection() {
                 </div>
                 <div className="mt-6 pt-6 border-t border-amber-100/50 dark:border-gray-700/50 flex items-center justify-between">
                   <p className="text-sm text-gray-500 dark:text-gray-400">Drop by anytime — we'd love to see you!</p>
-                  <a href="https://maps.google.com/?q=University+of+Cebu+South+Campus+Cebu+City" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors group/link">
+                  <a href="https://maps.google.com/?q=University+of+Cebu+Pardo+and+Talisay" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors group/link">
                     Get Directions <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
                   </a>
                 </div>
