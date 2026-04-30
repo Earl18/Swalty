@@ -1458,7 +1458,7 @@ function ProcessSection() {
 }
 
 /* ─────────── Review Form Modal ─────────── */
-function ReviewFormModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+function ReviewFormModal({ open, onClose, onSubmitted }: { open: boolean; onClose: () => void; onSubmitted?: () => void }) {
   const [form, setForm] = useState({ name: '', location: '', text: '' })
   const [rating, setRating] = useState(5)
   const [hoverRating, setHoverRating] = useState(0)
@@ -1469,12 +1469,14 @@ function ReviewFormModal({ open, onClose }: { open: boolean; onClose: () => void
   if (open && !wasOpen) { setSuccess(false); setSubmitting(false); setRating(5); setForm({ name: '', location: '', text: '' }); setWasOpen(true) }
   if (!open && wasOpen) { setWasOpen(false) }
 
+  const handleClose = () => { if (success && onSubmitted) onSubmitted(); onClose() }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitting(true)
     try {
       const res = await fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, rating }) })
-      if (res.ok) { setSuccess(true); setForm({ name: '', location: '', text: '' }); setRating(5); toast({ title: 'Review Submitted!', description: 'Thank you for sharing your experience!', type: 'success' }) }
+      if (res.ok) { setSuccess(true); setForm({ name: '', location: '', text: '' }); setRating(5); toast({ title: 'Review Submitted!', description: 'Thank you for sharing your experience!', type: 'success' }); if (onSubmitted) onSubmitted() }
     } catch { toast({ title: 'Submission Failed', description: 'Something went wrong. Please try again.', type: 'error' }) }
     setSubmitting(false)
   }
@@ -1482,7 +1484,7 @@ function ReviewFormModal({ open, onClose }: { open: boolean; onClose: () => void
   return (
     <AnimatePresence>
       {open && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={handleClose}>
           <motion.div initial={{ scale: 0.9, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 30 }} transition={{ type: 'spring', stiffness: 300, damping: 25 }} className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             {success ? (
               <div className="p-8 text-center relative">
@@ -1490,12 +1492,12 @@ function ReviewFormModal({ open, onClose }: { open: boolean; onClose: () => void
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}><div className="w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4"><CheckCircle2 className="w-10 h-10 text-green-500" /></div></motion.div>
                 <h3 className="text-2xl font-extrabold text-amber-900 dark:text-amber-300 mb-2">Thank You! 🎉</h3>
                 <p className="text-gray-500 dark:text-gray-400 mb-6">Your review means the world to us! It helps other snack lovers discover Swalty.</p>
-                <Button onClick={onClose} className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold px-8">Done</Button>
+                <Button onClick={handleClose} className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold px-8">Done</Button>
               </div>
             ) : (
               <>
                 <div className="bg-gradient-to-r from-amber-500 to-yellow-400 p-6 rounded-t-3xl">
-                  <div className="flex items-center justify-between"><div><h3 className="text-xl font-extrabold text-amber-900">Write a Review</h3><p className="text-amber-800/70 text-sm">Share your Swalty experience!</p></div><button onClick={onClose} className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors"><X className="w-4 h-4 text-amber-900" /></button></div>
+                  <div className="flex items-center justify-between"><div><h3 className="text-xl font-extrabold text-amber-900">Write a Review</h3><p className="text-amber-800/70 text-sm">Share your Swalty experience!</p></div><button onClick={handleClose} className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors"><X className="w-4 h-4 text-amber-900" /></button></div>
                 </div>
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                   <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Your Name</label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Juan Dela Cruz" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
@@ -1523,14 +1525,46 @@ function ReviewFormModal({ open, onClose }: { open: boolean; onClose: () => void
   )
 }
 
-/* ─────────── Reviews Section (frosted glass cards + write review) ─────────── */
+/* ─────────── Reviews Section (frosted glass cards + write review + user reviews) ─────────── */
+type UserReview = { id: string; name: string; location: string; rating: number; text: string; avatar: string; createdAt: string }
+
 function ReviewsSection() {
   const [current, setCurrent] = useState(0)
   const [reviewModalOpen, setReviewModalOpen] = useState(false)
-  const next = () => setCurrent((p) => (p + 1) % REVIEWS.length)
-  const prev = () => setCurrent((p) => (p - 1 + REVIEWS.length) % REVIEWS.length)
+  const [userReviews, setUserReviews] = useState<UserReview[]>([])
 
-  useEffect(() => { const timer = setInterval(next, 5000); return () => clearInterval(timer) }, [])
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      try {
+        const res = await fetch('/api/review')
+        if (res.ok && !cancelled) {
+          const data = await res.json()
+          setUserReviews(data.reviews || [])
+        }
+      } catch { /* ignore */ }
+    }
+    load()
+    return () => { cancelled = true }
+  }, [])
+
+  const allReviews = useMemo(() => [
+    ...userReviews.map((r) => ({ name: r.name, location: r.location, rating: r.rating, text: r.text, avatar: r.avatar || '🧑', isUser: true as const, date: r.createdAt })),
+    ...REVIEWS.map((r) => ({ ...r, isUser: false as const, date: '' })),
+  ], [userReviews])
+
+  const next = () => setCurrent((p) => (p + 1) % allReviews.length)
+  const prev = () => setCurrent((p) => (p - 1 + allReviews.length) % allReviews.length)
+
+  useEffect(() => { const timer = setInterval(next, 5000); return () => clearInterval(timer) }, [allReviews.length])
+
+  const handleReviewSubmitted = () => {
+    // Re-fetch reviews from the API after a new review is submitted
+    fetch('/api/review')
+      .then((res) => res.json())
+      .then((data) => { if (data.reviews) setUserReviews(data.reviews) })
+      .catch(() => { /* ignore */ })
+  }
 
   return (
     <AnimatedSection id="reviews" className="relative py-12 md:py-20 bg-amber-50/50 dark:bg-gray-800/30 overflow-hidden">
@@ -1541,20 +1575,25 @@ function ReviewsSection() {
             <Badge className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Star className="w-3.5 h-3.5 mr-1" />Reviews</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Loved by<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Thousands</span></motion.h2>
+          {userReviews.length > 0 && <motion.p variants={fadeUp} className="mt-3 text-sm text-amber-600 dark:text-amber-400 font-medium">{userReviews.length} customer review{userReviews.length !== 1 ? 's' : ''} and counting!</motion.p>}
         </div>
 
         <motion.div variants={fadeUp} className="relative overflow-hidden">
           <motion.div className="flex" animate={{ x: `-${current * 100}%` }} transition={{ type: 'spring', stiffness: 300, damping: 30 }}>
-            {REVIEWS.map((review, i) => (
-              <div key={i} className="flex-shrink-0 w-full md:w-1/2 px-3">
+            {allReviews.map((review, i) => (
+              <div key={review.isUser ? `user-${review.name}-${i}` : `static-${i}`} className="flex-shrink-0 w-full md:w-1/2 px-3">
                 <Card className="h-full border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 rounded-2xl bg-white/40 dark:bg-gray-800/40 backdrop-blur-xl border border-white/30 dark:border-gray-700/30 hover:shadow-xl transition-shadow duration-300">
                   <CardContent className="p-6 md:p-8 flex flex-col h-full">
-                    <Quote className="w-8 h-8 text-amber-400 dark:text-amber-500 mb-4" />
+                    <div className="flex items-center justify-between mb-4">
+                      <Quote className="w-8 h-8 text-amber-400 dark:text-amber-500" />
+                      {review.isUser && <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-2 py-0.5"><CheckCircle2 className="w-3 h-3 mr-1" />Verified</Badge>}
+                    </div>
                     <p className="text-gray-600 dark:text-gray-300 leading-relaxed flex-1">{review.text}</p>
-                    <div className="flex items-center gap-1 mt-4">{[...Array(review.rating)].map((_, j) => (<Star key={j} className="w-4 h-4 text-yellow-400 fill-yellow-400" />))}</div>
+                    <div className="flex items-center gap-1 mt-4">{[...Array(5)].map((_, j) => (<Star key={j} className={`w-4 h-4 ${j < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 dark:text-gray-600'}`} />))}</div>
                     <div className="flex items-center gap-3 mt-4 pt-4 border-t border-amber-100/50 dark:border-gray-700/50">
                       <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">{review.avatar}</div>
-                      <div><div className="font-semibold text-amber-900 dark:text-amber-200 text-sm">{review.name}</div><div className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1"><MapPin className="w-3 h-3" />{review.location}</div></div>
+                      <div className="flex-1"><div className="font-semibold text-amber-900 dark:text-amber-200 text-sm">{review.name}</div><div className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1"><MapPin className="w-3 h-3" />{review.location}</div></div>
+                      {review.isUser && review.date && <div className="text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap">{new Date(review.date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</div>}
                     </div>
                   </CardContent>
                 </Card>
@@ -1563,7 +1602,7 @@ function ReviewsSection() {
           </motion.div>
           <div className="flex items-center justify-center gap-4 mt-8">
             <Button variant="outline" size="icon" onClick={prev} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700" aria-label="Previous review"><ChevronLeft className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
-            <div className="flex gap-2">{REVIEWS.map((_, i) => (<button key={i} onClick={() => setCurrent(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} aria-label={`Go to review ${i + 1}`} />))}</div>
+            <div className="flex gap-2">{allReviews.map((_, i) => (<button key={i} onClick={() => setCurrent(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} aria-label={`Go to review ${i + 1}`} />))}</div>
             <Button variant="outline" size="icon" onClick={next} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700" aria-label="Next review"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
           </div>
         </motion.div>
@@ -1577,7 +1616,7 @@ function ReviewsSection() {
           </motion.button>
         </motion.div>
       </div>
-      <ReviewFormModal open={reviewModalOpen} onClose={() => setReviewModalOpen(false)} />
+      <ReviewFormModal open={reviewModalOpen} onClose={() => setReviewModalOpen(false)} onSubmitted={handleReviewSubmitted} />
     </AnimatedSection>
   )
 }

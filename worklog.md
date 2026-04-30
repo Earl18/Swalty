@@ -815,3 +815,30 @@ Stage Summary:
 - /api/review API route for submitting and fetching reviews
 - Review model in Prisma DB
 - Zero errors, lint passing
+
+---
+Task ID: 13
+Agent: main
+Task: Display customer-submitted reviews in the Reviews section
+
+Work Log:
+- Modified ReviewsSection to fetch user reviews from /api/review on page load
+- Combined user-submitted reviews with hardcoded REVIEWS data (user reviews shown first)
+- Added UserReview type definition for API response data
+- User review cards display with:
+  - "Verified" badge (green, with CheckCircle2 icon) to distinguish from static reviews
+  - Date stamp showing when the review was submitted (formatted as "Month Day, Year")
+  - Interactive star rating (supports partial ratings, e.g. 4/5 stars)
+- Added "X customer reviews and counting!" counter below the section heading
+- ReviewFormModal now accepts onSubmitted callback to refresh reviews after submission
+- Fixed lint error: avoided setState-in-effect by using inline fetch pattern
+- Tested full flow: submitted reviews via API (curl), verified they appear in carousel
+- 3 user reviews confirmed in database, 9 total review dots in carousel
+- Lint passing, dev server running
+
+Stage Summary:
+- Customer-submitted reviews now appear in the Reviews carousel section
+- Reviews show "Verified" badge and date for user reviews
+- "X customer reviews and counting!" counter displayed
+- Reviews auto-refresh when a new review is submitted
+- Full CRUD flow working: submit review → saved to DB → displayed in carousel
