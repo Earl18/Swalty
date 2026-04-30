@@ -2308,13 +2308,13 @@ export default function Home() {
           <VideoSection />
           <ProcessSection />
           <ReviewsSection />
-          <FAQSection />
           <ProductVariantsSection />
           <NewsletterSection />
           <StoreLocatorSection />
           <RecipePairingsSection />
           <FlavorProfileSection />
           <ContactSection />
+          <FAQSection />
         </main>
         <Footer />
         <BackToTopButton />
