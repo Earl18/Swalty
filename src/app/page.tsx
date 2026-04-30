@@ -1833,10 +1833,6 @@ function FAQSection() {
 /* ─────────── Product Variants Section ─────────── */
 function ProductVariantsSection() {
   const [selectedVariant, setSelectedVariant] = useState(1)
-  const [quantities, setQuantities] = useState([1, 1, 1])
-  const [orderModal, setOrderModal] = useState<{ open: boolean; variant: typeof PRODUCT_VARIANTS[0] | null; quantity: number }>({ open: false, variant: null, quantity: 1 })
-
-  const openOrderModal = (i: number) => { setOrderModal({ open: true, variant: PRODUCT_VARIANTS[i], quantity: quantities[i] }) }
 
   return (
     <AnimatedSection id="products" className="relative py-12 md:py-20 bg-gradient-to-b from-amber-50/30 to-white dark:from-gray-800/30 dark:to-gray-900 overflow-hidden">
@@ -1888,11 +1884,6 @@ function ProductVariantsSection() {
                   <div className="text-4xl font-extrabold text-amber-600 dark:text-amber-400 mb-3 animate-[pulse_3s_ease-in-out_infinite]">{variant.price}</div>
                   <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-5">{variant.description}</p>
                   <div className="space-y-2 mb-6">{variant.features.map((feat, j) => (<div key={j} className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-300"><CheckCircle2 className="w-4 h-4 text-amber-500 flex-shrink-0" />{feat}</div>))}</div>
-                  <div className="flex items-center justify-center gap-3 mb-4">
-                    <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.max(1, v - 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors" aria-label="Decrease quantity"><Minus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button>
-                    <span className="text-lg font-bold text-amber-900 dark:text-amber-200 w-8 text-center">{quantities[i]}</span>
-                    <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.min(10, v + 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors" aria-label="Increase quantity"><Plus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button>
-                  </div>
                   <Button onClick={(e) => { e.stopPropagation(); document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' }) }} className={`w-full rounded-full font-bold ${selectedVariant === i ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 shadow-lg shadow-amber-400/25' : 'bg-amber-100 dark:bg-gray-700 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-gray-600'}`}>Visit Us</Button>
                 </CardContent>
               </Card>
@@ -1900,7 +1891,6 @@ function ProductVariantsSection() {
           ))}
         </div>
       </div>
-      <OrderFormModal open={orderModal.open} onClose={() => setOrderModal({ ...orderModal, open: false })} variant={orderModal.variant} quantity={orderModal.quantity} />
     </AnimatedSection>
   )
 }
