@@ -62,8 +62,8 @@ const GALLERY_IMAGES = [
   { src: '/images/banana-chips-flatlay.png', alt: 'Banana Chips Flat Lay', caption: 'Artisanal Quality' },
   { src: '/images/product-label.jpg', alt: 'Product Label', caption: 'Premium Ingredients' },
   { src: '/images/chips-closeup.png', alt: 'Chips Close-up', caption: 'Golden Perfection' },
-  { src: '/images/lifestyle.png', alt: 'Lifestyle', caption: 'Enjoy Anytime' },
-  { src: '/images/logo.jpg', alt: 'Swalty Logo', caption: 'Proudly Filipino' },
+  { src: '/images/raw-banana-slices.png', alt: 'Raw Banana Slices', caption: 'Fresh & Ready' },
+  { src: '/images/crispy-banana-chips.png', alt: 'Crispy Banana Chips', caption: 'Golden & Crunchy' },
 ]
 
 const FAQ_ITEMS = [
@@ -1306,7 +1306,7 @@ function GallerySection() {
           </div>
           <div className="flex items-center justify-center gap-4 mt-6">
             <Button variant="outline" size="icon" onClick={() => setCurrentImg(Math.max(currentImg - 1, 0))} disabled={currentImg === 0} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700 disabled:opacity-30" aria-label="Previous image"><ChevronLeft className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
-            <div className="flex gap-2">{GALLERY_IMAGES.map((_, i) => (<button key={i} onClick={() => setCurrentImg(Math.min(i, maxIndex))} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === currentImg ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} aria-label={`Go to image ${i + 1}`} />))}</div>
+            <div className="flex gap-2">{Array.from({ length: maxIndex + 1 }, (_, i) => (<button key={i} onClick={() => setCurrentImg(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === currentImg ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} aria-label={`Go to page ${i + 1}`} />))}</div>
             <Button variant="outline" size="icon" onClick={() => setCurrentImg(Math.min(currentImg + 1, maxIndex))} disabled={currentImg >= maxIndex} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700 disabled:opacity-30" aria-label="Next image"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
           </div>
         </motion.div>
