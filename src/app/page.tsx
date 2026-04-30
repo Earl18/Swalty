@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
+import { useEffect, useRef, useState, useCallback, useMemo, createContext, useContext } from 'react'
 import { motion, useInView, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import {
   Leaf, Star, Shield, Heart, ChevronDown, Play, Pause,
@@ -9,7 +9,7 @@ import {
   Zap, Globe, Package, Quote, ChevronLeft, ChevronRight,
   Volume2, VolumeX, ArrowUp, Send, Flame, Droplets, Wheat,
   CircleDot, MessageCircle, ShoppingBag, Minus, Plus, Loader2, Crown, Gift, Bot,
-  Share2, Copy, Check, TrendingUp, Store
+  Share2, Copy, Check, TrendingUp, Store, Sun, Moon, Maximize2, Minimize2, ExternalLink
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -31,42 +31,12 @@ const NAV_ITEMS = [
 ]
 
 const FEATURES = [
-  {
-    icon: Leaf,
-    title: '100% Real Bananas',
-    description: 'Made from carefully selected premium bananas grown in the tropical farms of Cebu, Philippines.',
-    color: 'from-green-400 to-emerald-600',
-  },
-  {
-    icon: Shield,
-    title: 'No Artificial Additives',
-    description: 'Zero artificial flavors or preservatives. Just pure, natural goodness in every bite.',
-    color: 'from-amber-400 to-orange-500',
-  },
-  {
-    icon: Zap,
-    title: 'Crispy Perfection',
-    description: 'Sliced thin and cooked to crispy perfection. Every chip delivers a satisfying crunch.',
-    color: 'from-yellow-400 to-amber-500',
-  },
-  {
-    icon: Heart,
-    title: 'For All Ages',
-    description: 'A delicious snack everyone can enjoy — from kids to grandparents. Perfect for any occasion.',
-    color: 'from-rose-400 to-pink-600',
-  },
-  {
-    icon: Globe,
-    title: 'Proudly Filipino',
-    description: 'Made with love in Minglanilla, Cebu. Supporting local farmers and communities.',
-    color: 'from-teal-400 to-cyan-600',
-  },
-  {
-    icon: Package,
-    title: 'Eco-Friendly Packaging',
-    description: 'Food-grade multi-layer paper packaging that\'s safe, oil-resistant, and environmentally conscious.',
-    color: 'from-teal-400 to-cyan-600',
-  },
+  { icon: Leaf, title: '100% Real Bananas', description: 'Made from carefully selected premium bananas grown in the tropical farms of Cebu, Philippines.', color: 'from-green-400 to-emerald-600' },
+  { icon: Shield, title: 'No Artificial Additives', description: 'Zero artificial flavors or preservatives. Just pure, natural goodness in every bite.', color: 'from-amber-400 to-orange-500' },
+  { icon: Zap, title: 'Crispy Perfection', description: 'Sliced thin and cooked to crispy perfection. Every chip delivers a satisfying crunch.', color: 'from-yellow-400 to-amber-500' },
+  { icon: Heart, title: 'For All Ages', description: 'A delicious snack everyone can enjoy — from kids to grandparents. Perfect for any occasion.', color: 'from-rose-400 to-pink-600' },
+  { icon: Globe, title: 'Proudly Filipino', description: 'Made with love in Minglanilla, Cebu. Supporting local farmers and communities.', color: 'from-teal-400 to-cyan-600' },
+  { icon: Package, title: 'Eco-Friendly Packaging', description: 'Food-grade multi-layer paper packaging that\'s safe, oil-resistant, and environmentally conscious.', color: 'from-teal-400 to-cyan-600' },
 ]
 
 const PROCESS_STEPS = [
@@ -124,6 +94,13 @@ const STATS_DATA = [
   { value: 100, suffix: '%', label: 'Natural', icon: Leaf, color: 'from-green-400 to-emerald-500' },
 ]
 
+const STORE_LOCATIONS = [
+  { name: 'Swalty Main Store', address: 'Vizkaya Zen Residences, Calajoan, Minglanilla, Cebu 6046', status: 'Open Daily', statusColor: 'bg-green-500', online: false, link: '' },
+  { name: 'SM City Cebu', address: 'North Reclamation Area, Cebu City — Kiosk Level 2', status: 'Mon-Sun 10AM-9PM', statusColor: 'bg-green-500', online: false, link: '' },
+  { name: 'Shopee Philippines', address: 'Nationwide delivery via Shopee Express', status: 'Available Online', statusColor: 'bg-orange-500', online: true, link: 'https://shopee.ph' },
+  { name: 'Lazada Philippines', address: 'Nationwide delivery via Lazada Logistics', status: 'Available Online', statusColor: 'bg-blue-500', online: true, link: 'https://lazada.com.ph' },
+]
+
 /* ─────────── Animation Helpers ─────────── */
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -140,11 +117,224 @@ const scaleIn = {
   visible: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: 'easeOut' } },
 }
 
-/* ─────────── Seeded Random (deterministic, no hydration mismatch) ─────────── */
+const slideUp = {
+  hidden: { opacity: 0, y: 60 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+}
+
+const slideInLeft = {
+  hidden: { opacity: 0, x: -60 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+}
+
+const slideInRight = {
+  hidden: { opacity: 0, x: 60 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+}
+
+/* ─────────── Toast System ─────────── */
+type ToastItem = { id: number; title: string; description: string; type: 'success' | 'error' | 'info' }
+let toastListeners: Array<(toasts: ToastItem[]) => void> = []
+let toastState: ToastItem[] = []
+let toastIdCounter = 0
+
+function toast(item: Omit<ToastItem, 'id'>) {
+  const newToast = { ...item, id: ++toastIdCounter }
+  toastState = [...toastState, newToast]
+  toastListeners.forEach((fn) => fn([...toastState]))
+  setTimeout(() => {
+    toastState = toastState.filter((t) => t.id !== newToast.id)
+    toastListeners.forEach((fn) => fn([...toastState]))
+  }, 3000)
+}
+
+function ToastContainer() {
+  const [toasts, setToasts] = useState<ToastItem[]>([])
+
+  useEffect(() => {
+    toastListeners.push(setToasts)
+    return () => { toastListeners = toastListeners.filter((fn) => fn !== setToasts) }
+  }, [])
+
+  return (
+    <div className="fixed top-4 right-4 z-[70] flex flex-col gap-2 pointer-events-none">
+      <AnimatePresence>
+        {toasts.map((t) => (
+          <motion.div key={t.id} initial={{ opacity: 0, x: 80, scale: 0.9 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={{ opacity: 0, x: 80, scale: 0.9 }} transition={{ type: 'spring', stiffness: 300, damping: 25 }} className={`pointer-events-auto min-w-[280px] max-w-sm px-4 py-3 rounded-xl shadow-xl border backdrop-blur-xl flex items-start gap-3 ${t.type === 'success' ? 'bg-green-50/95 dark:bg-green-900/90 border-green-200 dark:border-green-800' : t.type === 'error' ? 'bg-red-50/95 dark:bg-red-900/90 border-red-200 dark:border-red-800' : 'bg-amber-50/95 dark:bg-amber-900/90 border-amber-200 dark:border-amber-800'}`}>
+            <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${t.type === 'success' ? 'bg-green-100 dark:bg-green-800' : t.type === 'error' ? 'bg-red-100 dark:bg-red-800' : 'bg-amber-100 dark:bg-amber-800'}`}>
+              {t.type === 'success' ? <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" /> : t.type === 'error' ? <X className="w-4 h-4 text-red-600 dark:text-red-400" /> : <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400" />}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t.title}</p>
+              {t.description && <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t.description}</p>}
+            </div>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/* ─────────── Magnetic Button ─────────── */
+function MagneticButton({ children, className }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [position, setPosition] = useState({ x: 0, y: 0 })
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const rect = ref.current?.getBoundingClientRect()
+    if (!rect) return
+    const x = e.clientX - rect.left - rect.width / 2
+    const y = e.clientY - rect.top - rect.height / 2
+    setPosition({ x: x * 0.15, y: y * 0.15 })
+  }
+
+  const handleMouseLeave = () => setPosition({ x: 0, y: 0 })
+
+  return (
+    <motion.div ref={ref} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} animate={position} transition={{ type: 'spring', stiffness: 150, damping: 15 }} className={className}>
+      {children}
+    </motion.div>
+  )
+}
+
+/* ─────────── Spotlight Card ─────────── */
+function SpotlightCard({ children, className }: { children: React.ReactNode; className?: string }) {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
+  const [isHovered, setIsHovered] = useState(false)
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    setMousePos({ x: e.clientX - rect.left, y: e.clientY - rect.top })
+  }
+
+  return (
+    <div onMouseMove={handleMouseMove} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)} className={className} style={{ position: 'relative' }}>
+      {isHovered && (
+        <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(300px circle at ${mousePos.x}px ${mousePos.y}px, rgba(245,158,11,0.08), transparent)`, pointerEvents: 'none', zIndex: 1, borderRadius: 'inherit' }} />
+      )}
+      {children}
+    </div>
+  )
+}
+
+/* ─────────── Parallax Layer ─────────── */
+function ParallaxLayer({ children, speed = 0.5, className = '' }: { children: React.ReactNode; speed?: number; className?: string }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], [0, speed * -100])
+
+  return (
+    <div ref={ref} className={className}>
+      <motion.div style={{ y }}>{children}</motion.div>
+    </div>
+  )
+}
+
+/* ─────────── Confetti Particle ─────────── */
+function ConfettiBurst() {
+  const particles = useMemo(() =>
+    [...Array(40)].map((_, i) => ({
+      x: 50 + (seededRandom(i * 5 + 100) - 0.5) * 80,
+      y: 50 + (seededRandom(i * 5 + 101) - 0.5) * 20,
+      rotation: seededRandom(i * 5 + 102) * 360,
+      color: ['#f59e0b', '#eab308', '#22c55e', '#ffffff', '#fbbf24'][i % 5],
+      size: 6 + seededRandom(i * 5 + 103) * 6,
+      delay: seededRandom(i * 5 + 104) * 0.3,
+    })),
+  [])
+
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
+      {particles.map((p, i) => (
+        <motion.div key={i} className="absolute" style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.size, height: p.size, backgroundColor: p.color, borderRadius: seededRandom(i * 3 + 200) > 0.5 ? '50%' : '2px' }} initial={{ scale: 0, opacity: 1, rotate: 0 }} animate={{ scale: 1, opacity: 0, y: 200 + seededRandom(i * 3 + 201) * 200, x: (seededRandom(i * 3 + 202) - 0.5) * 200, rotate: p.rotation + 720 }} transition={{ duration: 2, delay: p.delay, ease: 'easeOut' }} />
+      ))}
+    </div>
+  )
+}
+
+/* ─────────── Diagonal Divider ─────────── */
+function DiagonalDivider({ color = '#fff', direction = 'left', className = '' }: { color?: string; direction?: 'left' | 'right'; className?: string }) {
+  return (
+    <div className={`absolute left-0 right-0 w-full overflow-hidden leading-none ${className}`} style={{ zIndex: 1 }}>
+      <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="w-full h-[40px] md:h-[60px]">
+        <path d={direction === 'left' ? 'M0,80 L1440,0 L1440,80 Z' : 'M0,0 L1440,80 L0,80 Z'} fill={color} />
+      </svg>
+    </div>
+  )
+}
+
+/* ─────────── Blob Divider ─────────── */
+function BlobDivider({ color = '#fff', className = '' }: { color?: string; className?: string }) {
+  return (
+    <div className={`absolute left-0 right-0 w-full overflow-hidden leading-none ${className}`} style={{ zIndex: 1 }}>
+      <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="w-full h-[40px] md:h-[60px]">
+        <path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z" fill={color} />
+      </svg>
+    </div>
+  )
+}
+
+/* ─────────── Promo Banner ─────────── */
+function PromoBanner() {
+  const [dismissed, setDismissed] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return localStorage.getItem('swalty-promo-dismissed') === 'true'
+  })
+
+  const dismiss = () => {
+    localStorage.setItem('swalty-promo-dismissed', 'true')
+    setDismissed(true)
+  }
+
+  return (
+    <AnimatePresence>
+      {!dismissed && (
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="relative z-[55] overflow-hidden">
+          <div className="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-400 px-4 py-2.5 flex items-center justify-center gap-3 relative">
+            <span className="text-sm font-semibold text-amber-900 text-center">🎉 Free shipping on orders over ₱200! Use code <span className="font-bold underline">SWALTY200</span></span>
+            <button onClick={dismiss} className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/20 hover:bg-white/40 flex items-center justify-center transition-colors" aria-label="Dismiss banner"><X className="w-3.5 h-3.5 text-amber-900" /></button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/* ─────────── Seeded Random (FIXED: rounded to 4 decimal places) ─────────── */
 function seededRandom(seed: number) {
   const x = Math.sin(seed * 9301 + 49297) * 233280
-  return x - Math.floor(x)
+  return Math.round((x - Math.floor(x)) * 10000) / 10000
 }
+
+/* ─────────── Theme Context ─────────── */
+type Theme = 'light' | 'dark'
+const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({ theme: 'light', toggle: () => {} })
+
+function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = useState<Theme>('light')
+
+  useEffect(() => {
+    const stored = localStorage.getItem('swalty-theme') as Theme | null
+    const initial = stored || 'light'
+    if (initial === 'dark') document.documentElement.classList.add('dark')
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTheme(initial)
+  }, [])
+
+  const toggle = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light'
+      localStorage.setItem('swalty-theme', next)
+      if (next === 'dark') document.documentElement.classList.add('dark')
+      else document.documentElement.classList.remove('dark')
+      return next
+    })
+  }, [])
+
+  return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>
+}
+
+function useTheme() { return useContext(ThemeContext) }
 
 /* ─────────── Animated Counter ─────────── */
 function AnimatedCounter({ target, suffix = '', duration = 2 }: { target: number; suffix?: string; duration?: number }) {
@@ -158,12 +348,8 @@ function AnimatedCounter({ target, suffix = '', duration = 2 }: { target: number
     const step = target / (duration * 60)
     const timer = setInterval(() => {
       start += step
-      if (start >= target) {
-        setCount(target)
-        clearInterval(timer)
-      } else {
-        setCount(Math.floor(start))
-      }
+      if (start >= target) { setCount(target); clearInterval(timer) }
+      else setCount(Math.floor(start))
     }, 1000 / 60)
     return () => clearInterval(timer)
   }, [isInView, target, duration])
@@ -183,12 +369,8 @@ function DecimalCounter({ target, suffix = '', duration = 2 }: { target: number;
     const step = target / (duration * 60)
     const timer = setInterval(() => {
       start += step
-      if (start >= target) {
-        setCount(target)
-        clearInterval(timer)
-      } else {
-        setCount(Math.round(start * 10) / 10)
-      }
+      if (start >= target) { setCount(target); clearInterval(timer) }
+      else setCount(Math.round(start * 10) / 10)
     }, 1000 / 60)
     return () => clearInterval(timer)
   }, [isInView, target, duration])
@@ -202,14 +384,7 @@ function AnimatedSection({ children, className = '', id = '' }: { children: Reac
   const isInView = useInView(ref, { once: true, margin: '-80px' })
 
   return (
-    <motion.section
-      ref={ref}
-      id={id}
-      initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
-      variants={staggerContainer}
-      className={className}
-    >
+    <motion.section ref={ref} id={id} initial="hidden" animate={isInView ? 'visible' : 'hidden'} variants={staggerContainer} className={className}>
       {children}
     </motion.section>
   )
@@ -230,25 +405,18 @@ function WaveDivider({ color = '#fff', flip = false, className = '' }: { color?:
 function FloatingChips() {
   const chips = useMemo(() =>
     [...Array(8)].map((_, i) => ({
-      xInit: `${10 + seededRandom(i * 7 + 1) * 80}%`,
-      xAnim: `${10 + seededRandom(i * 7 + 2) * 80}%`,
+      xInit: `${(10 + seededRandom(i * 7 + 1) * 80).toFixed(4)}%`,
+      xAnim: `${(10 + seededRandom(i * 7 + 2) * 80).toFixed(4)}%`,
       rotateInit: seededRandom(i * 7 + 3) * 360,
       rotateAnim: seededRandom(i * 7 + 4) * 720,
       duration: 15 + seededRandom(i * 7 + 5) * 10,
     })),
-    []
-  )
+  [])
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       {chips.map((chip, i) => (
-        <motion.div
-          key={i}
-          className="absolute text-3xl md:text-4xl opacity-10"
-          initial={{ x: chip.xInit, y: '-10%', rotate: chip.rotateInit }}
-          animate={{ y: '110%', rotate: chip.rotateAnim, x: chip.xAnim }}
-          transition={{ duration: chip.duration, repeat: Infinity, ease: 'linear', delay: i * 2.5 }}
-        >
+        <motion.div key={i} className="absolute text-3xl md:text-4xl opacity-10" initial={{ x: chip.xInit, y: '-10%', rotate: chip.rotateInit }} animate={{ y: '110%', rotate: chip.rotateAnim, x: chip.xAnim }} transition={{ duration: chip.duration, repeat: Infinity, ease: 'linear', delay: i * 2.5 }}>
           🍌
         </motion.div>
       ))}
@@ -260,24 +428,17 @@ function FloatingChips() {
 function SparkleParticles() {
   const particles = useMemo(() =>
     [...Array(20)].map((_, i) => ({
-      left: `${seededRandom(i * 3 + 10) * 100}%`,
-      top: `${seededRandom(i * 3 + 11) * 100}%`,
+      left: `${(seededRandom(i * 3 + 10) * 100).toFixed(4)}%`,
+      top: `${(seededRandom(i * 3 + 11) * 100).toFixed(4)}%`,
       duration: 2 + seededRandom(i * 3 + 12) * 3,
       delay: seededRandom(i * 3 + 13) * 5,
     })),
-    []
-  )
+  [])
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       {particles.map((p, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-1 h-1 bg-yellow-400/40 rounded-full"
-          style={{ left: p.left, top: p.top }}
-          animate={{ opacity: [0, 1, 0], scale: [0, 1.5, 0] }}
-          transition={{ duration: p.duration, repeat: Infinity, delay: p.delay, ease: 'easeInOut' }}
-        />
+        <motion.div key={i} className="absolute w-1 h-1 bg-yellow-400/40 rounded-full" style={{ left: p.left, top: p.top }} animate={{ opacity: [0, 1, 0], scale: [0, 1.5, 0] }} transition={{ duration: p.duration, repeat: Infinity, delay: p.delay, ease: 'easeInOut' }} />
       ))}
     </div>
   )
@@ -290,16 +451,13 @@ function NoiseOverlay() {
   )
 }
 
-/* ─────────── Scroll Progress Bar ─────────── */
+/* ─────────── Scroll Progress Bar (FIXED: viewport-based scroll) ─────────── */
 function ScrollProgressBar() {
   const { scrollYProgress } = useScroll()
   const scaleX = useTransform(scrollYProgress, [0, 1], [0, 1])
 
   return (
-    <motion.div
-      className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 origin-left z-[60]"
-      style={{ scaleX }}
-    />
+    <motion.div className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 origin-left z-[60]" style={{ scaleX }} />
   )
 }
 
@@ -316,16 +474,7 @@ function BackToTopButton() {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.button
-          initial={{ opacity: 0, scale: 0.5, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.5, y: 20 }}
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-amber-500 to-yellow-400 text-amber-900 shadow-xl shadow-amber-400/30 hover:shadow-amber-400/50 flex items-center justify-center transition-shadow"
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          aria-label="Back to top"
-        >
+        <motion.button initial={{ opacity: 0, scale: 0.5, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.5, y: 20 }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-amber-500 to-yellow-400 text-amber-900 shadow-xl shadow-amber-400/30 hover:shadow-amber-400/50 flex items-center justify-center transition-shadow dark:from-amber-600 dark:to-yellow-500" whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Back to top">
           <ArrowUp className="w-5 h-5" />
         </motion.button>
       )}
@@ -337,178 +486,77 @@ function BackToTopButton() {
 function ShareButton() {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
-
   const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
   const shareText = 'Check out Swalty Banana Chips — crispy, fresh, irresistible! 🍌'
 
   const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch { /* fallback */ }
-  }
-
-  const shareFacebook = () => {
-    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank', 'width=600,height=400')
-  }
-
-  const shareTwitter = () => {
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`, '_blank', 'width=600,height=400')
+    try { await navigator.clipboard.writeText(shareUrl); setCopied(true); toast({ title: 'Link Copied!', description: 'Share link has been copied to clipboard.', type: 'success' }); setTimeout(() => setCopied(false), 2000) } catch { /* fallback */ }
   }
 
   return (
     <div className="fixed bottom-6 right-20 z-40">
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 10 }}
-            className="absolute bottom-16 right-0 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-amber-100 p-3 min-w-[180px]"
-          >
-            <div className="text-xs font-bold text-amber-900 px-2 pb-2 mb-1 border-b border-amber-100">Share Swalty 🍌</div>
-            <button onClick={shareFacebook} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-50 transition-colors text-left">
-              <Facebook className="w-4 h-4 text-blue-600" /><span className="text-sm text-amber-900">Facebook</span>
-            </button>
-            <button onClick={shareTwitter} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-50 transition-colors text-left">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              <span className="text-sm text-amber-900">Twitter / X</span>
-            </button>
-            <button onClick={copyLink} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-50 transition-colors text-left">
-              {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4 text-amber-600" />}
-              <span className="text-sm text-amber-900">{copied ? 'Copied!' : 'Copy Link'}</span>
-            </button>
+          <motion.div initial={{ opacity: 0, scale: 0.9, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 10 }} className="absolute bottom-16 right-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-amber-100 dark:border-amber-900/30 p-3 min-w-[180px]">
+            <div className="text-xs font-bold text-amber-900 dark:text-amber-300 px-2 pb-2 mb-1 border-b border-amber-100 dark:border-amber-900/30">Share Swalty 🍌</div>
+            <button onClick={() => { window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank', 'width=600,height=400') }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors text-left"><Facebook className="w-4 h-4 text-blue-600" /><span className="text-sm text-amber-900 dark:text-amber-200">Facebook</span></button>
+            <button onClick={() => { window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`, '_blank', 'width=600,height=400') }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors text-left"><svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span className="text-sm text-amber-900 dark:text-amber-200">Twitter / X</span></button>
+            <button onClick={copyLink} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors text-left">{copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4 text-amber-600" />}<span className="text-sm text-amber-900 dark:text-amber-200">{copied ? 'Copied!' : 'Copy Link'}</span></button>
           </motion.div>
         )}
       </AnimatePresence>
-      <motion.button
-        onClick={() => setOpen(!open)}
-        className="w-12 h-12 rounded-full bg-white/90 backdrop-blur-xl text-amber-700 shadow-lg shadow-amber-900/10 hover:shadow-amber-900/20 flex items-center justify-center border border-amber-100 transition-shadow"
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        aria-label="Share"
-      >
-        <Share2 className="w-5 h-5" />
-      </motion.button>
+      <motion.button onClick={() => setOpen(!open)} className="w-12 h-12 rounded-full bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl text-amber-700 dark:text-amber-400 shadow-lg shadow-amber-900/10 hover:shadow-amber-900/20 flex items-center justify-center border border-amber-100 dark:border-gray-600 transition-shadow" whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Share"><Share2 className="w-5 h-5" /></motion.button>
     </div>
   )
 }
 
 /* ─────────── Order Form Modal ─────────── */
-function OrderFormModal({ open, onClose, variant, quantity: initialQty }: {
-  open: boolean; onClose: () => void; variant: typeof PRODUCT_VARIANTS[0] | null; quantity: number
-}) {
+function OrderFormModal({ open, onClose, variant, quantity: initialQty }: { open: boolean; onClose: () => void; variant: typeof PRODUCT_VARIANTS[0] | null; quantity: number }) {
   const [form, setForm] = useState({ name: '', email: '', phone: '', address: '' })
   const [qty, setQty] = useState(initialQty)
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [wasOpen, setWasOpen] = useState(false)
 
-  if (open && !wasOpen) {
-    setQty(initialQty)
-    setSuccess(false)
-    setSubmitting(false)
-    setWasOpen(true)
-  }
-  if (!open && wasOpen) {
-    setWasOpen(false)
-  }
+  if (open && !wasOpen) { setQty(initialQty); setSuccess(false); setSubmitting(false); setWasOpen(true) }
+  if (!open && wasOpen) { setWasOpen(false) }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!variant) return
     setSubmitting(true)
     try {
-      const res = await fetch('/api/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, variant: variant.name, quantity: qty }),
-      })
-      if (res.ok) {
-        setSuccess(true)
-        setForm({ name: '', email: '', phone: '', address: '' })
-      }
-    } catch { /* error */ }
+      const res = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, variant: variant.name, quantity: qty }) })
+      if (res.ok) { setSuccess(true); setForm({ name: '', email: '', phone: '', address: '' }); toast({ title: 'Order Placed!', description: `Your ${variant.name} order has been submitted.`, type: 'success' }) }
+    } catch { toast({ title: 'Order Failed', description: 'Something went wrong. Please try again.', type: 'error' }) }
     setSubmitting(false)
   }
 
   return (
     <AnimatePresence>
       {open && variant && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={onClose}
-        >
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 30 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 30 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+          <motion.div initial={{ scale: 0.9, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 30 }} transition={{ type: 'spring', stiffness: 300, damping: 25 }} className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             {success ? (
-              <div className="p-8 text-center">
-                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
-                  <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle2 className="w-10 h-10 text-green-500" />
-                  </div>
-                </motion.div>
-                <h3 className="text-2xl font-extrabold text-amber-900 mb-2">Order Placed! 🎉</h3>
-                <p className="text-gray-500 mb-6">Thank you for your order. We&apos;ll reach out to confirm shortly.</p>
-                <Button onClick={onClose} className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold px-8">
-                  Done
-                </Button>
+              <div className="p-8 text-center relative">
+                <ConfettiBurst />
+                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}><div className="w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4"><CheckCircle2 className="w-10 h-10 text-green-500" /></div></motion.div>
+                <h3 className="text-2xl font-extrabold text-amber-900 dark:text-amber-300 mb-2">Order Placed! 🎉</h3>
+                <p className="text-gray-500 dark:text-gray-400 mb-6">Thank you for your order. We&apos;ll reach out to confirm shortly.</p>
+                <Button onClick={onClose} className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold px-8">Done</Button>
               </div>
             ) : (
               <>
                 <div className="bg-gradient-to-r from-amber-500 to-yellow-400 p-6 rounded-t-3xl">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-xl font-extrabold text-amber-900">Place Your Order</h3>
-                      <p className="text-amber-800/70 text-sm">{variant.icon} {variant.name} — {variant.price}</p>
-                    </div>
-                    <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors">
-                      <X className="w-4 h-4 text-amber-900" />
-                    </button>
-                  </div>
+                  <div className="flex items-center justify-between"><div><h3 className="text-xl font-extrabold text-amber-900">Place Your Order</h3><p className="text-amber-800/70 text-sm">{variant.icon} {variant.name} — {variant.price}</p></div><button onClick={onClose} className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors"><X className="w-4 h-4 text-amber-900" /></button></div>
                 </div>
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                  <div>
-                    <label className="text-sm font-medium text-amber-900 mb-1.5 block">Full Name</label>
-                    <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Juan Dela Cruz" className="bg-amber-50/50 border-amber-100 focus:ring-amber-300" />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-amber-900 mb-1.5 block">Email</label>
-                    <Input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@email.com" className="bg-amber-50/50 border-amber-100 focus:ring-amber-300" />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-amber-900 mb-1.5 block">Phone</label>
-                    <Input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="0912-345-6789" className="bg-amber-50/50 border-amber-100 focus:ring-amber-300" />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-amber-900 mb-1.5 block">Delivery Address</label>
-                    <Input required value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Complete address" className="bg-amber-50/50 border-amber-100 focus:ring-amber-300" />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-amber-900 mb-1.5 block">Quantity</label>
-                    <div className="flex items-center gap-3">
-                      <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} className="w-10 h-10 rounded-xl bg-amber-100 hover:bg-amber-200 flex items-center justify-center transition-colors">
-                        <Minus className="w-4 h-4 text-amber-700" />
-                      </button>
-                      <span className="text-lg font-bold text-amber-900 w-10 text-center">{qty}</span>
-                      <button type="button" onClick={() => setQty(Math.min(20, qty + 1))} className="w-10 h-10 rounded-xl bg-amber-100 hover:bg-amber-200 flex items-center justify-center transition-colors">
-                        <Plus className="w-4 h-4 text-amber-700" />
-                      </button>
-                    </div>
-                  </div>
-                  <Button type="submit" disabled={submitting} className="w-full bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold py-6 text-base shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-shadow">
-                    {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : `Order ${qty}x ${variant.name}`}
-                  </Button>
+                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Full Name</label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Juan Dela Cruz" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
+                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Email</label><Input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@email.com" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
+                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Phone</label><Input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="0912-345-6789" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
+                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Delivery Address</label><Input required value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Complete address" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
+                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Quantity</label><div className="flex items-center gap-3"><button type="button" onClick={() => setQty(Math.max(1, qty - 1))} className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors"><Minus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button><span className="text-lg font-bold text-amber-900 dark:text-amber-300 w-10 text-center">{qty}</span><button type="button" onClick={() => setQty(Math.min(20, qty + 1))} className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors"><Plus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button></div></div>
+                  <Button type="submit" disabled={submitting} className="w-full bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold py-6 text-base shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-shadow">{submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : `Order ${qty}x ${variant.name}`}</Button>
                 </form>
               </>
             )}
@@ -520,9 +568,7 @@ function OrderFormModal({ open, onClose, variant, quantity: initialQty }: {
 }
 
 /* ─────────── Image Comparison Slider ─────────── */
-function ImageComparisonSlider({ beforeSrc, afterSrc, beforeLabel, afterLabel }: {
-  beforeSrc: string; afterSrc: string; beforeLabel: string; afterLabel: string
-}) {
+function ImageComparisonSlider({ beforeSrc, afterSrc, beforeLabel, afterLabel }: { beforeSrc: string; afterSrc: string; beforeLabel: string; afterLabel: string }) {
   const [position, setPosition] = useState(50)
   const containerRef = useRef<HTMLDivElement>(null)
   const isDragging = useRef(false)
@@ -530,64 +576,112 @@ function ImageComparisonSlider({ beforeSrc, afterSrc, beforeLabel, afterLabel }:
   const updatePosition = useCallback((clientX: number) => {
     if (!containerRef.current) return
     const rect = containerRef.current.getBoundingClientRect()
-    const x = clientX - rect.left
-    const pct = Math.max(0, Math.min(100, (x / rect.width) * 100))
-    setPosition(pct)
+    setPosition(Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)))
   }, [])
 
-  const handleMove = useCallback((clientX: number) => {
-    if (isDragging.current) updatePosition(clientX)
-  }, [updatePosition])
+  const handleMove = useCallback((clientX: number) => { if (isDragging.current) updatePosition(clientX) }, [updatePosition])
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => handleMove(e.clientX)
     const onTouchMove = (e: TouchEvent) => handleMove(e.touches[0].clientX)
     const onUp = () => { isDragging.current = false }
-    window.addEventListener('mousemove', onMove)
-    window.addEventListener('touchmove', onTouchMove)
-    window.addEventListener('mouseup', onUp)
-    window.addEventListener('touchend', onUp)
-    return () => {
-      window.removeEventListener('mousemove', onMove)
-      window.removeEventListener('touchmove', onTouchMove)
-      window.removeEventListener('mouseup', onUp)
-      window.removeEventListener('touchend', onUp)
-    }
+    window.addEventListener('mousemove', onMove); window.addEventListener('touchmove', onTouchMove); window.addEventListener('mouseup', onUp); window.addEventListener('touchend', onUp)
+    return () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('touchmove', onTouchMove); window.removeEventListener('mouseup', onUp); window.removeEventListener('touchend', onUp) }
   }, [handleMove])
 
   return (
-    <div
-      ref={containerRef}
-      className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden cursor-col-resize select-none group"
-      onMouseDown={(e) => { isDragging.current = true; updatePosition(e.clientX) }}
-      onTouchStart={(e) => { isDragging.current = true; updatePosition(e.touches[0].clientX) }}
-    >
-      {/* After image (full width) */}
+    <div ref={containerRef} className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden cursor-col-resize select-none group" onMouseDown={(e) => { isDragging.current = true; updatePosition(e.clientX) }} onTouchStart={(e) => { isDragging.current = true; updatePosition(e.touches[0].clientX) }}>
       <img src={afterSrc} alt={afterLabel} className="absolute inset-0 w-full h-full object-cover" draggable={false} />
-      {/* Before image (clipped) */}
-      <div className="absolute inset-0 overflow-hidden" style={{ width: `${position}%` }}>
-        <img src={beforeSrc} alt={beforeLabel} className="absolute inset-0 w-full h-full object-cover" draggable={false} />
-      </div>
-      {/* Slider handle */}
-      <div className="absolute top-0 bottom-0 z-10" style={{ left: `${position}%`, transform: 'translateX(-50%)' }}>
-        <div className="w-1 h-full bg-white shadow-lg" />
-        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white shadow-xl flex items-center justify-center border-2 border-amber-400 group-hover:scale-110 transition-transform">
-          <ChevronLeft className="w-4 h-4 text-amber-600" />
-          <ChevronRight className="w-4 h-4 text-amber-600" />
-        </div>
-      </div>
-      {/* Labels */}
+      <div className="absolute inset-0 overflow-hidden" style={{ width: `${position}%` }}><img src={beforeSrc} alt={beforeLabel} className="absolute inset-0 w-full h-full object-cover" draggable={false} /></div>
+      <div className="absolute top-0 bottom-0 z-10" style={{ left: `${position}%`, transform: 'translateX(-50%)' }}><div className="w-1 h-full bg-white shadow-lg" /><div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white shadow-xl flex items-center justify-center border-2 border-amber-400 group-hover:scale-110 transition-transform"><ChevronLeft className="w-4 h-4 text-amber-600" /><ChevronRight className="w-4 h-4 text-amber-600" /></div></div>
       <div className="absolute top-3 left-3 px-2.5 py-1 bg-black/50 backdrop-blur-sm rounded-full text-white text-xs font-medium">{beforeLabel}</div>
       <div className="absolute top-3 right-3 px-2.5 py-1 bg-black/50 backdrop-blur-sm rounded-full text-white text-xs font-medium">{afterLabel}</div>
     </div>
   )
 }
 
-/* ─────────── Navbar (with active section indicator + glassmorphism) ─────────── */
+/* ─────────── Text Reveal (Typewriter effect) ─────────── */
+function TextReveal({ text, className = '', delay = 0 }: { text: string; className?: string; delay?: number }) {
+  const words = text.split(' ')
+  return (
+    <span className={className}>
+      {words.map((word, wi) => (
+        <span key={wi} className="inline-block overflow-hidden mr-[0.25em] align-bottom">
+          <motion.span className="inline-block" initial={{ y: '100%' }} animate={{ y: '0%' }} transition={{ duration: 0.5, delay: delay + wi * 0.15, ease: [0.22, 1, 0.36, 1] }}>
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/* ─────────── Tilt Card (3D mouse-follow) ─────────── */
+function TiltCard({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  const cardRef = useRef<HTMLDivElement>(null)
+  const [transform, setTransform] = useState('perspective(1000px) rotateX(0deg) rotateY(0deg)')
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return
+    const rect = cardRef.current.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    const centerX = rect.width / 2
+    const centerY = rect.height / 2
+    const rotateX = ((y - centerY) / centerY) * -8
+    const rotateY = ((x - centerX) / centerX) * 8
+    setTransform(`perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`)
+  }, [])
+
+  const handleMouseLeave = useCallback(() => {
+    setTransform('perspective(1000px) rotateX(0deg) rotateY(0deg)')
+  }, [])
+
+  return (
+    <div ref={cardRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} className={className} style={{ transform, transition: 'transform 0.15s ease-out', transformStyle: 'preserve-3d' }}>
+      {children}
+    </div>
+  )
+}
+
+/* ─────────── Cookie Consent Banner ─────────── */
+function CookieConsent() {
+  const [visible, setVisible] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return !localStorage.getItem('swalty-cookie-consent')
+  })
+
+  const respond = (accepted: boolean) => {
+    localStorage.setItem('swalty-cookie-consent', accepted ? 'accepted' : 'declined')
+    setVisible(false)
+  }
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div initial={{ y: 100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 100, opacity: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 25 }} className="fixed bottom-0 left-0 right-0 z-[58] p-4">
+          <div className="max-w-4xl mx-auto bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-amber-100 dark:border-gray-700 p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4">
+            <div className="flex-1 text-center sm:text-left">
+              <p className="text-sm text-amber-900 dark:text-amber-200 font-medium">🍪 We use cookies to enhance your experience</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">By continuing, you agree to our use of cookies for analytics and improvements.</p>
+            </div>
+            <div className="flex gap-3 flex-shrink-0">
+              <Button onClick={() => respond(false)} variant="outline" size="sm" className="rounded-full border-amber-200 dark:border-gray-600 text-amber-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700">Decline</Button>
+              <Button onClick={() => respond(true)} size="sm" className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold px-6">Accept</Button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/* ─────────── Navbar (with active section indicator + glassmorphism + dark toggle) ─────────── */
 function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('#hero')
+  const { theme, toggle } = useTheme()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50)
@@ -595,142 +689,60 @@ function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  /* Active section detection with Intersection Observer */
   useEffect(() => {
     const sections = NAV_ITEMS.map((item) => document.querySelector(item.href)).filter(Boolean) as Element[]
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(`#${entry.target.id}`)
-          }
-        })
-      },
-      { rootMargin: '-40% 0px -55% 0px' }
-    )
+    const observer = new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) setActiveSection(`#${entry.target.id}`) }) }, { rootMargin: '-40% 0px -55% 0px' })
     sections.forEach((s) => observer.observe(s))
     return () => observer.disconnect()
   }, [])
 
-  const scrollTo = useCallback((href: string) => {
-    setMobileOpen(false)
-    const el = document.querySelector(href)
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
-  }, [])
+  const scrollTo = useCallback((href: string) => { setMobileOpen(false); const el = document.querySelector(href); if (el) el.scrollIntoView({ behavior: 'smooth' }) }, [])
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? 'bg-white/70 backdrop-blur-2xl shadow-lg shadow-amber-900/5 border-b border-amber-100/30'
-          : 'bg-transparent'
-      }`}
-    >
+    <motion.nav initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-white/70 dark:bg-gray-900/70 backdrop-blur-2xl shadow-lg shadow-amber-900/5 dark:shadow-black/20 border-b border-amber-100/30 dark:border-gray-700/30' : 'bg-transparent'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
-          <motion.button
-            onClick={() => scrollTo('#hero')}
-            className="flex items-center gap-2 group"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            <div className="w-9 h-9 md:w-10 md:h-10 rounded-full overflow-hidden border-2 border-yellow-400/60 shadow-md group-hover:shadow-yellow-400/30 group-hover:shadow-lg transition-shadow">
-              <img src="/images/logo.jpg" alt="Swalty" className="w-full h-full object-cover" />
-            </div>
-            <span className={`text-xl md:text-2xl font-extrabold tracking-tight transition-colors duration-300 ${
-              scrolled ? 'text-amber-800' : 'text-white'
-            }`}>
-              Swalty
-            </span>
+          <motion.button onClick={() => scrollTo('#hero')} className="flex items-center gap-2 group" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+            <div className="w-9 h-9 md:w-10 md:h-10 rounded-full overflow-hidden border-2 border-yellow-400/60 shadow-md group-hover:shadow-yellow-400/30 group-hover:shadow-lg transition-shadow"><img src="/images/logo.jpg" alt="Swalty" className="w-full h-full object-cover" /></div>
+            <span className={`text-xl md:text-2xl font-extrabold tracking-tight transition-colors duration-300 ${scrolled ? 'text-amber-800 dark:text-amber-300' : 'text-white'}`}>Swalty</span>
           </motion.button>
 
           <div className="hidden lg:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.href
               return (
-                <motion.button
-                  key={item.href}
-                  onClick={() => scrollTo(item.href)}
-                  className={`relative px-3 xl:px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-                    isActive
-                      ? scrolled ? 'text-amber-700' : 'text-white'
-                      : scrolled ? 'text-amber-900/70 hover:text-amber-700' : 'text-white/70 hover:text-white'
-                  }`}
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.95 }}
-                >
+                <motion.button key={item.href} onClick={() => scrollTo(item.href)} className={`relative px-3 xl:px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive ? scrolled ? 'text-amber-700 dark:text-amber-400' : 'text-white' : scrolled ? 'text-amber-900/70 dark:text-gray-400 hover:text-amber-700 dark:hover:text-amber-300' : 'text-white/70 hover:text-white'}`} whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
                   {item.label}
-                  {isActive && (
-                    <motion.div
-                      layoutId="navIndicator"
-                      className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-amber-400"
-                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    />
-                  )}
+                  {isActive && <motion.div layoutId="navIndicator" className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-amber-400" transition={{ type: 'spring', stiffness: 300, damping: 30 }} />}
                 </motion.button>
               )
             })}
-            <motion.button
-              onClick={() => scrollTo('#contact')}
-              className="ml-2 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full text-sm font-bold shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-shadow animate-[pulse_3s_ease-in-out_infinite]"
-              whileHover={{ scale: 1.05, y: -1 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              Order Now
+            {/* Dark mode toggle */}
+            <motion.button onClick={toggle} className={`ml-2 p-2 rounded-full transition-colors ${scrolled ? 'text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-gray-700' : 'text-white hover:bg-white/10'}`} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Toggle theme">
+              <AnimatePresence mode="wait">
+                {theme === 'dark' ? <motion.div key="moon" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}><Moon className="w-5 h-5" /></motion.div> : <motion.div key="sun" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }}><Sun className="w-5 h-5" /></motion.div>}
+              </AnimatePresence>
             </motion.button>
+            <motion.button onClick={() => scrollTo('#contact')} className="ml-2 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full text-sm font-bold shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-shadow animate-[pulse_3s_ease-in-out_infinite]" whileHover={{ scale: 1.05, y: -1 }} whileTap={{ scale: 0.95 }}>Order Now</motion.button>
           </div>
 
-          <motion.button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className={`lg:hidden p-2 rounded-xl transition-colors ${
-              scrolled ? 'text-amber-800 hover:bg-amber-50' : 'text-white hover:bg-white/10'
-            }`}
-            whileTap={{ scale: 0.9 }}
-          >
-            {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-          </motion.button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <motion.button onClick={toggle} className={`p-2 rounded-xl transition-colors ${scrolled ? 'text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-gray-700' : 'text-white hover:bg-white/10'}`} whileTap={{ scale: 0.9 }} aria-label="Toggle theme">
+              {theme === 'dark' ? <Moon size={20} /> : <Sun size={20} />}
+            </motion.button>
+            <motion.button onClick={() => setMobileOpen(!mobileOpen)} className={`p-2 rounded-xl transition-colors ${scrolled ? 'text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-gray-700' : 'text-white hover:bg-white/10'}`} whileTap={{ scale: 0.9 }}>
+              {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+            </motion.button>
+          </div>
         </div>
       </div>
 
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="lg:hidden bg-white/95 backdrop-blur-2xl border-t border-amber-100 overflow-hidden"
-          >
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3 }} className="lg:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-2xl border-t border-amber-100 dark:border-gray-700 overflow-hidden">
             <div className="px-4 py-4 space-y-1">
-              {NAV_ITEMS.map((item, i) => {
-                const isActive = activeSection === item.href
-                return (
-                  <motion.button
-                    key={item.href}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.04 }}
-                    onClick={() => scrollTo(item.href)}
-                    className={`block w-full text-left px-4 py-3 rounded-xl font-medium transition-colors ${
-                      isActive ? 'bg-amber-50 text-amber-700' : 'text-amber-900 hover:bg-amber-50'
-                    }`}
-                  >
-                    {item.label}
-                  </motion.button>
-                )
-              })}
-              <motion.button
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: NAV_ITEMS.length * 0.04 }}
-                onClick={() => scrollTo('#contact')}
-                className="w-full mt-2 px-5 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-xl text-sm font-bold"
-              >
-                Order Now 🍌
-              </motion.button>
+              {NAV_ITEMS.map((item, i) => { const isActive = activeSection === item.href; return (<motion.button key={item.href} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }} onClick={() => scrollTo(item.href)} className={`block w-full text-left px-4 py-3 rounded-xl font-medium transition-colors ${isActive ? 'bg-amber-50 dark:bg-gray-800 text-amber-700 dark:text-amber-400' : 'text-amber-900 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-800'}`}>{item.label}</motion.button>) })}
+              <motion.button initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_ITEMS.length * 0.04 }} onClick={() => scrollTo('#contact')} className="w-full mt-2 px-5 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-xl text-sm font-bold">Order Now 🍌</motion.button>
             </div>
           </motion.div>
         )}
@@ -761,74 +773,46 @@ function HeroSection() {
 
       <motion.div className="relative z-10 h-full flex flex-col items-center justify-center px-4 text-center" style={{ y: textY, opacity }}>
         <motion.div initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="mb-6">
-          <motion.div
-            className="w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden border-4 border-yellow-400/60 shadow-2xl shadow-yellow-400/20 mx-auto"
-            animate={{ boxShadow: ['0 25px 50px -12px rgba(250,204,21,0.15)', '0 25px 50px -12px rgba(250,204,21,0.35)', '0 25px 50px -12px rgba(250,204,21,0.15)'] }}
-            transition={{ duration: 3, repeat: Infinity }}
-          >
+          <motion.div className="w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden border-4 border-yellow-400/60 shadow-2xl shadow-yellow-400/20 mx-auto" animate={{ boxShadow: ['0 25px 50px -12px rgba(250,204,21,0.15)', '0 25px 50px -12px rgba(250,204,21,0.35)', '0 25px 50px -12px rgba(250,204,21,0.15)'] }} transition={{ duration: 3, repeat: Infinity }}>
             <img src="/images/logo.jpg" alt="Swalty Logo" className="w-full h-full object-cover" />
           </motion.div>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}>
-          <Badge className="mb-4 bg-yellow-400/20 text-yellow-300 border-yellow-400/30 backdrop-blur-sm px-4 py-1.5 text-sm">
-            <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-            Proudly Made in the Philippines
-          </Badge>
+          <Badge className="mb-4 bg-yellow-400/20 text-yellow-300 border-yellow-400/30 backdrop-blur-sm px-4 py-1.5 text-sm"><Sparkles className="w-3.5 h-3.5 mr-1.5" />Proudly Made in the Philippines</Badge>
         </motion.div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold text-white tracking-tight"
-          style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}
-        >
-          <span className="bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 bg-clip-text text-transparent">
-            Swalty
-          </span>
+        <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }} className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>
+          <span className="bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 bg-clip-text text-transparent">Swalty</span>
           <br />
           <span className="text-white/90" style={{ letterSpacing: '0.02em' }}>Banana Chips</span>
         </motion.h1>
 
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.6 }} className="mt-4 md:mt-6 text-lg sm:text-xl md:text-2xl text-amber-100/80 max-w-2xl font-light" style={{ letterSpacing: '0.05em' }}>
-          Crispy. Fresh. Irresistible.
-        </motion.p>
-
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.8 }} className="mt-2 text-sm sm:text-base text-amber-200/60 max-w-xl">
-          Made from 100% real bananas — no artificial flavors, no preservatives, just pure crunchy goodness.
-        </motion.p>
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1 }} className="mt-8 flex flex-col sm:flex-row gap-4">
-          <Button
-            onClick={() => document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' })}
-            size="lg"
-            className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 hover:from-amber-600 hover:to-yellow-500 font-bold px-8 py-6 text-base rounded-full shadow-xl shadow-amber-400/25 hover:shadow-amber-400/40 transition-all animate-[pulse_3s_ease-in-out_infinite]"
-          >
-            Order Now
-            <ArrowRight className="w-5 h-5 ml-2" />
-          </Button>
-          <Button
-            onClick={() => document.querySelector('#gallery')?.scrollIntoView({ behavior: 'smooth' })}
-            size="lg"
-            variant="outline"
-            className="border-2 border-white/30 text-white hover:bg-white/10 backdrop-blur-sm px-8 py-6 text-base rounded-full"
-          >
-            Explore
-            <ChevronDown className="w-5 h-5 ml-2" />
-          </Button>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.6 }} className="mt-4 md:mt-6 text-lg sm:text-xl md:text-2xl text-amber-100/80 max-w-2xl font-light" style={{ letterSpacing: '0.05em' }}>
+          <TextReveal text="Crispy. Fresh. Irresistible." delay={0.8} />
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.2 }} className="mt-12 md:mt-16 flex items-center gap-8 md:gap-12">
+        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.2 }} className="mt-2 text-sm sm:text-base text-amber-200/60 max-w-xl">Made from 100% real bananas — no artificial flavors, no preservatives, just pure crunchy goodness.</motion.p>
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.4 }} className="mt-8 flex flex-col sm:flex-row gap-4">
+          {/* Animated gradient border CTA */}
+          <MagneticButton className="relative group">
+            <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-full blur-sm opacity-75 group-hover:opacity-100 animate-[spin_3s_linear_infinite] group-hover:blur-md transition-all" style={{ backgroundSize: '200% 200%' }} />
+            <Button onClick={() => document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' })} size="lg" className="relative bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 hover:from-amber-600 hover:to-yellow-500 font-bold px-8 py-6 text-base rounded-full shadow-xl shadow-amber-400/25 hover:shadow-amber-400/40 transition-all">
+              Order Now <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
+          </MagneticButton>
+          <Button onClick={() => document.querySelector('#gallery')?.scrollIntoView({ behavior: 'smooth' })} size="lg" variant="outline" className="border-2 border-white/30 text-white hover:bg-white/10 backdrop-blur-sm px-8 py-6 text-base rounded-full">Explore <ChevronDown className="w-5 h-5 ml-2" /></Button>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.6 }} className="mt-12 md:mt-16 flex items-center gap-8 md:gap-12">
           {[
             { value: 100, suffix: '%', label: 'Real Bananas', color: 'text-yellow-400' },
             { value: 0, suffix: '', label: 'Preservatives', color: 'text-green-400' },
             { value: 5, suffix: '★', label: 'Customer Rating', color: 'text-yellow-400' },
           ].map((stat, i) => (
             <div key={i} className="text-center">
-              <div className={`text-2xl md:text-3xl font-bold ${stat.color}`}>
-                <AnimatedCounter target={stat.value} suffix={stat.suffix} />
-              </div>
+              <div className={`text-2xl md:text-3xl font-bold ${stat.color}`}><AnimatedCounter target={stat.value} suffix={stat.suffix} /></div>
               <div className="text-xs md:text-sm mt-0.5 text-white/60">{stat.label}</div>
             </div>
           ))}
@@ -836,52 +820,63 @@ function HeroSection() {
       </motion.div>
 
       <motion.div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10" animate={{ y: [0, 10, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
-        <button onClick={() => document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })} className="text-white/50 hover:text-white/80 transition-colors">
-          <ChevronDown size={32} />
-        </button>
+        <button onClick={() => document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })} className="text-white/50 hover:text-white/80 transition-colors"><ChevronDown size={32} /></button>
       </motion.div>
     </section>
   )
 }
 
-/* ─────────── About Section ─────────── */
+/* ─────────── About Section (with floating badges) ─────────── */
 function AboutSection() {
+  const floatingBadges = [
+    { text: 'Since 2020', position: 'top-4 left-4 md:top-8 md:left-8', color: 'from-amber-400 to-yellow-500' },
+    { text: 'Handmade', position: 'top-4 right-4 md:top-8 md:right-8', color: 'from-green-400 to-emerald-500' },
+    { text: "Cebu's Finest", position: 'bottom-4 left-4 md:bottom-8 md:left-8', color: 'from-rose-400 to-pink-500' },
+  ]
+
   return (
-    <AnimatedSection id="about" className="relative py-20 md:py-32 bg-white overflow-hidden">
+    <AnimatedSection id="about" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
       <NoiseOverlay />
-      <div className="absolute -top-40 -right-40 w-96 h-96 bg-yellow-100/50 rounded-full blur-3xl animate-[pulse_8s_ease-in-out_infinite]" />
-      <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-green-100/50 rounded-full blur-3xl animate-[pulse_8s_ease-in-out_infinite_2s]" />
+      {/* Animated gradient mesh */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-[10%] w-[500px] h-[500px] bg-gradient-to-br from-yellow-200/30 dark:from-yellow-900/10 rounded-full blur-3xl" style={{ animation: 'meshShift 8s ease-in-out infinite' }} />
+        <div className="absolute bottom-0 right-[5%] w-[400px] h-[400px] bg-gradient-to-br from-amber-200/20 dark:from-amber-900/10 rounded-full blur-3xl" style={{ animation: 'meshShift 10s ease-in-out infinite 2s' }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-br from-green-100/20 dark:from-green-900/5 rounded-full blur-3xl" style={{ animation: 'meshShift 12s ease-in-out infinite 4s' }} />
+      </div>
+      <div className="absolute -top-40 -right-40 w-96 h-96 bg-yellow-100/50 dark:bg-yellow-900/10 rounded-full blur-3xl animate-[pulse_8s_ease-in-out_infinite]" />
+      <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-green-100/50 dark:bg-green-900/10 rounded-full blur-3xl animate-[pulse_8s_ease-in-out_infinite_2s]" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          <ParallaxLayer speed={0.3} className="relative">
           <motion.div variants={fadeUp} className="relative">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-amber-900/10 group">
               <img src="/images/banana-chips-flatlay.png" alt="Swalty Banana Chips" className="w-full h-[400px] md:h-[500px] object-cover transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-amber-900/20 to-transparent" />
             </div>
             <motion.div className="absolute -bottom-4 -right-4 md:bottom-6 md:right-6 bg-gradient-to-br from-green-500 to-emerald-600 text-white rounded-2xl p-4 shadow-xl backdrop-blur-sm bg-opacity-90" variants={scaleIn} whileHover={{ scale: 1.05, rotate: -2 }}>
-              <Leaf className="w-6 h-6 mb-1" />
-              <div className="text-sm font-bold">Natural</div>
-              <div className="text-xs opacity-80">Ingredients</div>
+              <Leaf className="w-6 h-6 mb-1" /><div className="text-sm font-bold">Natural</div><div className="text-xs opacity-80">Ingredients</div>
             </motion.div>
-            <div className="absolute -top-6 -left-6 w-24 h-24 bg-yellow-400/20 rounded-full border-2 border-yellow-400/30" />
+            <div className="absolute -top-6 -left-6 w-24 h-24 bg-yellow-400/20 dark:bg-yellow-500/10 rounded-full border-2 border-yellow-400/30" />
+            {/* Floating badges */}
+            {floatingBadges.map((badge, i) => (
+              <motion.div key={i} className={`absolute ${badge.position} z-10`} animate={{ y: [0, -8, 0] }} transition={{ duration: 3 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.7 }}>
+                <div className={`px-3 py-1.5 bg-gradient-to-r ${badge.color} text-white rounded-full text-xs font-bold shadow-lg`}>{badge.text}</div>
+              </motion.div>
+            ))}
           </motion.div>
+          </ParallaxLayer>
 
           <div>
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-4">
-              <span className="text-5xl font-extrabold text-amber-100">01</span>
-              <Badge className="bg-amber-50 text-amber-700 border-amber-200"><span className="inline-block mr-1">🍌</span>Our Story</Badge>
+              <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">01</span>
+              <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><span className="inline-block mr-1">🍌</span>Our Story</Badge>
             </motion.div>
-            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 tracking-tight" style={{ letterSpacing: '-0.02em' }}>
-              Crafted with Love<br />
-              <span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent">from Cebu</span>
+            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight" style={{ letterSpacing: '-0.02em' }}>
+              Crafted with Love<br /><span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent">from Cebu</span>
             </motion.h2>
-            <motion.p variants={fadeUp} className="mt-6 text-lg text-gray-600 leading-relaxed">
-              Swalty Banana Chips are made from carefully selected bananas, sliced thin and cooked to crispy perfection. A delicious, crunchy snack packed with natural goodness!
-            </motion.p>
-            <motion.p variants={fadeUp} className="mt-4 text-gray-500 leading-relaxed">
-              Born in the heart of Minglanilla, Cebu, our banana chips celebrate the rich agricultural heritage of the Philippines. Every chip carries the warmth of tropical sunshine and the dedication of local farmers.
-            </motion.p>
+            <motion.p variants={fadeUp} className="mt-6 text-lg text-gray-600 dark:text-gray-300 leading-relaxed">Swalty Banana Chips are made from carefully selected bananas, sliced thin and cooked to crispy perfection. A delicious, crunchy snack packed with natural goodness!</motion.p>
+            <motion.p variants={fadeUp} className="mt-4 text-gray-500 dark:text-gray-400 leading-relaxed">Born in the heart of Minglanilla, Cebu, our banana chips celebrate the rich agricultural heritage of the Philippines. Every chip carries the warmth of tropical sunshine and the dedication of local farmers.</motion.p>
 
             <motion.div variants={fadeUp} className="mt-8 grid grid-cols-2 gap-4">
               {[
@@ -891,19 +886,14 @@ function AboutSection() {
                 { icon: Leaf, text: 'Eco-Friendly Pack' },
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-3 group/check">
-                  <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center group-hover/check:bg-amber-200 transition-colors">
-                    <item.icon className="w-4 h-4 text-amber-600" />
-                  </div>
-                  <span className="text-sm font-medium text-amber-900">{item.text}</span>
+                  <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center group-hover/check:bg-amber-200 dark:group-hover/check:bg-amber-800/40 transition-colors"><item.icon className="w-4 h-4 text-amber-600 dark:text-amber-400" /></div>
+                  <span className="text-sm font-medium text-amber-900 dark:text-amber-200">{item.text}</span>
                 </div>
               ))}
             </motion.div>
 
             <motion.div variants={fadeUp} className="mt-8">
-              <Button onClick={() => document.querySelector('#features')?.scrollIntoView({ behavior: 'smooth' })} className="bg-amber-900 hover:bg-amber-800 text-white rounded-full px-6 group">
-                Discover More
-                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
+              <Button onClick={() => document.querySelector('#features')?.scrollIntoView({ behavior: 'smooth' })} className="bg-amber-900 dark:bg-amber-700 hover:bg-amber-800 dark:hover:bg-amber-600 text-white rounded-full px-6 group">Discover More <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" /></Button>
             </motion.div>
           </div>
         </div>
@@ -912,39 +902,41 @@ function AboutSection() {
   )
 }
 
-/* ─────────── Features Section ─────────── */
+/* ─────────── Features Section (with tilt cards) ─────────── */
 function FeaturesSection() {
   return (
-    <AnimatedSection id="features" className="relative py-20 md:py-32 overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(255,251,235,0.5) 0%, white 50%, rgba(255,251,235,0.3) 100%)' }}>
-      <div className="absolute top-20 right-10 text-[12rem] opacity-5 select-none pointer-events-none">🍌</div>
+    <AnimatedSection id="features" className="relative py-20 md:py-32 overflow-hidden dark:bg-gray-800/50" style={{ background: 'linear-gradient(135deg, rgba(255,251,235,0.5) 0%, white 50%, rgba(255,251,235,0.3) 100%)' }}>
+      <div className="absolute top-20 right-10 text-[12rem] opacity-5 select-none pointer-events-none dark:opacity-[0.02]">🍌</div>
       <SparkleParticles />
       <NoiseOverlay />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100">02</span>
-            <Badge className="bg-amber-50 text-amber-700 border-amber-200"><Award className="w-3.5 h-3.5 mr-1" />Why Choose Us</Badge>
+            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">02</span>
+            <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Award className="w-3.5 h-3.5 mr-1" />Why Choose Us</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 tracking-tight">
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
             What Makes Us<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Special</span>
           </motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500">100% real bananas, zero preservatives, and handcrafted with Filipino pride.</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">100% real bananas, zero preservatives, and handcrafted with Filipino pride.</motion.p>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {FEATURES.map((feature, i) => (
             <motion.div key={i} variants={fadeUp}>
-              <Card className="group relative overflow-hidden border-0 shadow-lg shadow-amber-900/5 hover:shadow-xl hover:shadow-amber-900/10 transition-all duration-500 hover:-translate-y-2 bg-white/80 backdrop-blur-sm rounded-2xl" style={{ /* gradient border */ background: 'linear-gradient(white, white) padding-box, linear-gradient(135deg, rgba(245,158,11,0.3), rgba(234,179,8,0.1)) border-box', borderWidth: '1px', borderStyle: 'solid', borderColor: 'transparent' }}>
-                <CardContent className="p-6 md:p-8">
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}>
-                    <feature.icon className="w-7 h-7 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold text-amber-900 mb-3">{feature.title}</h3>
-                  <p className="text-gray-500 leading-relaxed text-sm">{feature.description}</p>
-                </CardContent>
-                <div className="absolute inset-0 bg-gradient-to-t from-amber-50/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-2xl" />
-              </Card>
+              <SpotlightCard className="rounded-2xl">
+              <TiltCard>
+                <Card className="group relative overflow-hidden border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl hover:shadow-amber-900/10 dark:hover:shadow-black/30 transition-all duration-500 hover:-translate-y-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl" style={{ background: 'linear-gradient(white, white) padding-box, linear-gradient(135deg, rgba(245,158,11,0.3), rgba(234,179,8,0.1)) border-box', borderWidth: '1px', borderStyle: 'solid', borderColor: 'transparent' }}>
+                  <CardContent className="p-6 md:p-8">
+                    <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}><feature.icon className="w-7 h-7 text-white" /></div>
+                    <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-3">{feature.title}</h3>
+                    <p className="text-gray-500 dark:text-gray-400 leading-relaxed text-sm">{feature.description}</p>
+                  </CardContent>
+                  <div className="absolute inset-0 bg-gradient-to-t from-amber-50/80 dark:from-amber-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-2xl" />
+                </Card>
+              </TiltCard>
+              </SpotlightCard>
             </motion.div>
           ))}
         </div>
@@ -959,21 +951,12 @@ function StatsSection() {
     <AnimatedSection id="stats" className="relative py-16 md:py-24 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #92400e 50%, #78350f 100%)' }}>
       <NoiseOverlay />
       <SparkleParticles />
-
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
           {STATS_DATA.map((stat, i) => (
             <motion.div key={i} variants={fadeUp} className="text-center group">
-              <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${stat.color} flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}>
-                <stat.icon className="w-7 h-7 text-white" />
-              </div>
-              <div className="text-3xl md:text-4xl font-extrabold text-white">
-                {stat.decimal ? (
-                  <DecimalCounter target={stat.value / 10} suffix={stat.suffix} />
-                ) : (
-                  <AnimatedCounter target={stat.value} suffix={stat.suffix} duration={2.5} />
-                )}
-              </div>
+              <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${stat.color} flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}><stat.icon className="w-7 h-7 text-white" /></div>
+              <div className="text-3xl md:text-4xl font-extrabold text-white">{stat.decimal ? <DecimalCounter target={stat.value / 10} suffix={stat.suffix} /> : <AnimatedCounter target={stat.value} suffix={stat.suffix} duration={2.5} />}</div>
               <div className="text-amber-200/60 text-sm mt-1 uppercase tracking-wider">{stat.label}</div>
             </motion.div>
           ))}
@@ -986,55 +969,73 @@ function StatsSection() {
 /* ─────────── Nutrition Section ─────────── */
 function NutritionSection() {
   return (
-    <AnimatedSection id="nutrition" className="relative py-20 md:py-32 bg-white overflow-hidden">
+    <AnimatedSection id="nutrition" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
       <NoiseOverlay />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           <div>
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-4">
-              <span className="text-5xl font-extrabold text-amber-100">03</span>
-              <Badge className="bg-amber-50 text-amber-700 border-amber-200"><Wheat className="w-3.5 h-3.5 mr-1" />Nutrition & Ingredients</Badge>
+              <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">03</span>
+              <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Wheat className="w-3.5 h-3.5 mr-1" />Nutrition & Ingredients</Badge>
             </motion.div>
-            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 tracking-tight">
-              Simple &<br />
-              <span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent">Transparent</span>
-            </motion.h2>
-            <motion.p variants={fadeUp} className="mt-6 text-lg text-gray-600 leading-relaxed">
-              We believe you deserve to know exactly what you&apos;re eating. Our ingredients are simple, natural, and clearly listed.
-            </motion.p>
-
-            <motion.div variants={fadeUp} className="mt-6 p-5 rounded-2xl bg-amber-50/80 border border-amber-100">
-              <h4 className="font-bold text-amber-900 mb-3 flex items-center gap-2"><span className="text-lg">📋</span> Ingredients</h4>
+            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Simple &<br /><span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent">Transparent</span></motion.h2>
+            <motion.p variants={fadeUp} className="mt-6 text-lg text-gray-600 dark:text-gray-300 leading-relaxed">We believe you deserve to know exactly what you&apos;re eating. Our ingredients are simple, natural, and clearly listed.</motion.p>
+            <motion.div variants={fadeUp} className="mt-6 p-5 rounded-2xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800">
+              <h4 className="font-bold text-amber-900 dark:text-amber-200 mb-3 flex items-center gap-2"><span className="text-lg">📋</span> Ingredients</h4>
               <div className="flex flex-wrap gap-2">
                 {['Fresh Bananas', 'Vegetable Oil', 'Sugar', 'Iodized Salt'].map((item, i) => (
-                  <span key={i} className="px-3 py-1.5 bg-white rounded-full text-sm font-medium text-amber-800 shadow-sm border border-amber-100">{item}</span>
+                  <span key={i} className="px-3 py-1.5 bg-white dark:bg-gray-800 rounded-full text-sm font-medium text-amber-800 dark:text-amber-300 shadow-sm border border-amber-100 dark:border-amber-800">{item}</span>
                 ))}
               </div>
             </motion.div>
           </div>
-
           <motion.div variants={fadeUp} className="grid grid-cols-2 gap-4">
             {NUTRITION_FACTS.map((fact, i) => (
-              <Card key={i} className="border-0 shadow-lg shadow-amber-900/5 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 rounded-2xl bg-gradient-to-br from-white to-amber-50/30">
+              <Card key={i} className="border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 rounded-2xl bg-gradient-to-br from-white to-amber-50/30 dark:from-gray-800 dark:to-amber-900/10">
                 <CardContent className="p-5 md:p-6 text-center">
-                  <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center mx-auto mb-3"><fact.icon className="w-6 h-6 text-amber-600" /></div>
-                  <div className="text-3xl font-extrabold text-amber-900">{fact.value}<span className="text-base font-medium text-amber-600">{fact.unit}</span></div>
-                  <div className="text-xs text-gray-500 mt-1 uppercase tracking-wider">{fact.label}</div>
-                  <div className="text-[10px] text-gray-400 mt-0.5">per serving</div>
+                  <div className="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mx-auto mb-3"><fact.icon className="w-6 h-6 text-amber-600 dark:text-amber-400" /></div>
+                  <div className="text-3xl font-extrabold text-amber-900 dark:text-amber-100">{fact.value}<span className="text-base font-medium text-amber-600 dark:text-amber-400">{fact.unit}</span></div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-wider">{fact.label}</div>
+                  <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">per serving</div>
                 </CardContent>
               </Card>
             ))}
-            <div className="col-span-2 p-4 rounded-2xl bg-gradient-to-r from-green-50 to-emerald-50 border border-green-100 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center flex-shrink-0"><Shield className="w-5 h-5 text-green-600" /></div>
-              <div>
-                <div className="text-sm font-bold text-green-900">Allergen-Friendly</div>
-                <div className="text-xs text-green-700">No nuts, dairy, or gluten-containing ingredients</div>
-              </div>
+            <div className="col-span-2 p-4 rounded-2xl bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-100 dark:border-green-800 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0"><Shield className="w-5 h-5 text-green-600 dark:text-green-400" /></div>
+              <div><div className="text-sm font-bold text-green-900 dark:text-green-300">Allergen-Friendly</div><div className="text-xs text-green-700 dark:text-green-400">No nuts, dairy, or gluten-containing ingredients</div></div>
             </div>
           </motion.div>
         </div>
       </div>
     </AnimatedSection>
+  )
+}
+
+/* ─────────── Image Magnifier (zoom lens on hover) ─────────── */
+function ImageMagnifier({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
+  const [showLens, setShowLens] = useState(false)
+  const [lensPos, setLensPos] = useState({ x: 0, y: 0 })
+  const [bgPos, setBgPos] = useState('0% 0%')
+  const imgRef = useRef<HTMLImageElement>(null)
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!imgRef.current) return
+    const rect = imgRef.current.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    const xPercent = (x / rect.width) * 100
+    const yPercent = (y / rect.height) * 100
+    setLensPos({ x, y })
+    setBgPos(`${xPercent}% ${yPercent}%`)
+  }
+
+  return (
+    <div className={`relative overflow-hidden ${className}`} onMouseEnter={() => setShowLens(true)} onMouseLeave={() => setShowLens(false)} onMouseMove={handleMouseMove}>
+      <img ref={imgRef} src={src} alt={alt} className="w-full h-full object-cover" draggable={false} />
+      {showLens && (
+        <div className="absolute w-28 h-28 rounded-full border-2 border-white shadow-xl pointer-events-none z-20 opacity-90" style={{ left: lensPos.x - 56, top: lensPos.y - 56, backgroundImage: `url(${src})`, backgroundSize: '250% 250%', backgroundPosition: bgPos, backgroundRepeat: 'no-repeat' }} />
+      )}
+    </div>
   )
 }
 
@@ -1045,44 +1046,27 @@ function GallerySection() {
   const [itemsPerView, setItemsPerView] = useState(3)
 
   useEffect(() => {
-    const updateItemsPerView = () => {
-      if (window.innerWidth < 640) setItemsPerView(1)
-      else if (window.innerWidth < 1024) setItemsPerView(2)
-      else setItemsPerView(3)
-    }
-    updateItemsPerView()
-    window.addEventListener('resize', updateItemsPerView)
+    const updateItemsPerView = () => { if (window.innerWidth < 640) setItemsPerView(1); else if (window.innerWidth < 1024) setItemsPerView(2); else setItemsPerView(3) }
+    updateItemsPerView(); window.addEventListener('resize', updateItemsPerView)
     return () => window.removeEventListener('resize', updateItemsPerView)
   }, [])
 
   const maxIndex = Math.max(0, GALLERY_IMAGES.length - itemsPerView)
-  const nextSlide = () => setCurrentImg((p) => Math.min(p + 1, maxIndex))
-  const prevSlide = () => setCurrentImg((p) => Math.max(p - 1, 0))
 
   return (
-    <AnimatedSection id="gallery" className="relative py-20 md:py-32 bg-gradient-to-b from-white to-amber-50/30 overflow-hidden">
+    <AnimatedSection id="gallery" className="relative py-20 md:py-32 bg-gradient-to-b from-white to-amber-50/30 dark:from-gray-900 dark:to-gray-800 overflow-hidden">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100">04</span>
-            <Badge className="bg-amber-50 text-amber-700 border-amber-200"><Sparkles className="w-3.5 h-3.5 mr-1" />Gallery</Badge>
+            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">04</span>
+            <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Sparkles className="w-3.5 h-3.5 mr-1" />Gallery</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 tracking-tight">
-            A Feast for<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> the Eyes</span>
-          </motion.h2>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">A Feast for<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> the Eyes</span></motion.h2>
         </div>
 
-        {/* Image Comparison Slider */}
         <motion.div variants={fadeUp} className="mb-12">
-          <h3 className="text-center text-sm font-bold text-amber-700 uppercase tracking-widest mb-4">Before & After</h3>
-          <div className="max-w-2xl mx-auto">
-            <ImageComparisonSlider
-              beforeSrc="/images/product-label.jpg"
-              afterSrc="/images/chips-closeup.png"
-              beforeLabel="Packaging"
-              afterLabel="Close-up"
-            />
-          </div>
+          <h3 className="text-center text-sm font-bold text-amber-700 dark:text-amber-400 uppercase tracking-widest mb-4">Before & After</h3>
+          <div className="max-w-2xl mx-auto"><ImageComparisonSlider beforeSrc="/images/product-label.jpg" afterSrc="/images/chips-closeup.png" beforeLabel="Packaging" afterLabel="Close-up" /></div>
         </motion.div>
 
         <motion.div variants={fadeUp} className="relative">
@@ -1091,29 +1075,18 @@ function GallerySection() {
               {GALLERY_IMAGES.map((img, i) => (
                 <div key={i} className="flex-shrink-0 px-2" style={{ width: `${100 / itemsPerView}%` }}>
                   <motion.div className="relative group cursor-pointer rounded-2xl overflow-hidden aspect-[4/3]" whileHover={{ scale: 0.97 }} onClick={() => setSelectedIndex(i)}>
-                    <img src={img.src} alt={img.alt} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                    <ImageMagnifier src={img.src} alt={img.alt} className="w-full h-full aspect-[4/3]" />
                     <div className="absolute inset-0 bg-gradient-to-t from-amber-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                      <p className="text-white font-semibold text-sm">{img.caption}</p>
-                    </div>
+                    <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300"><p className="text-white font-semibold text-sm">{img.caption}</p></div>
                   </motion.div>
                 </div>
               ))}
             </motion.div>
           </div>
-
           <div className="flex items-center justify-center gap-4 mt-6">
-            <Button variant="outline" size="icon" onClick={prevSlide} disabled={currentImg === 0} className="rounded-full border-amber-200 hover:bg-amber-50 disabled:opacity-30">
-              <ChevronLeft className="w-5 h-5 text-amber-700" />
-            </Button>
-            <div className="flex gap-2">
-              {GALLERY_IMAGES.map((_, i) => (
-                <button key={i} onClick={() => setCurrentImg(Math.min(i, maxIndex))} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === currentImg ? 'bg-amber-500 w-8' : 'bg-amber-200 hover:bg-amber-300'}`} />
-              ))}
-            </div>
-            <Button variant="outline" size="icon" onClick={nextSlide} disabled={currentImg >= maxIndex} className="rounded-full border-amber-200 hover:bg-amber-50 disabled:opacity-30">
-              <ChevronRight className="w-5 h-5 text-amber-700" />
-            </Button>
+            <Button variant="outline" size="icon" onClick={() => setCurrentImg(Math.max(currentImg - 1, 0))} disabled={currentImg === 0} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700 disabled:opacity-30"><ChevronLeft className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
+            <div className="flex gap-2">{GALLERY_IMAGES.map((_, i) => (<button key={i} onClick={() => setCurrentImg(Math.min(i, maxIndex))} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === currentImg ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} />))}</div>
+            <Button variant="outline" size="icon" onClick={() => setCurrentImg(Math.min(currentImg + 1, maxIndex))} disabled={currentImg >= maxIndex} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700 disabled:opacity-30"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
           </div>
         </motion.div>
       </div>
@@ -1131,31 +1104,44 @@ function GallerySection() {
   )
 }
 
-/* ─────────── Video Section ─────────── */
+/* ─────────── Video Section (with progress bar + fullscreen) ─────────── */
 function VideoSection() {
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(true)
+  const [progress, setProgress] = useState(0)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
 
-  const togglePlay = () => {
-    if (!videoRef.current) return
-    if (isPlaying) videoRef.current.pause()
-    else videoRef.current.play()
-    setIsPlaying(!isPlaying)
+  const togglePlay = () => { if (!videoRef.current) return; if (isPlaying) videoRef.current.pause(); else videoRef.current.play(); setIsPlaying(!isPlaying) }
+  const toggleMute = () => { if (!videoRef.current) return; videoRef.current.muted = !isMuted; setIsMuted(!isMuted) }
+
+  const toggleFullscreen = async () => {
+    if (!containerRef.current) return
+    try {
+      if (!document.fullscreenElement) { await containerRef.current.requestFullscreen(); setIsFullscreen(true) }
+      else { await document.exitFullscreen(); setIsFullscreen(false) }
+    } catch { /* not supported */ }
   }
 
-  const toggleMute = () => {
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    const updateProgress = () => { if (video.duration) setProgress((video.currentTime / video.duration) * 100) }
+    video.addEventListener('timeupdate', updateProgress)
+    return () => video.removeEventListener('timeupdate', updateProgress)
+  }, [])
+
+  const seekTo = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!videoRef.current) return
-    videoRef.current.muted = !isMuted
-    setIsMuted(!isMuted)
+    const rect = e.currentTarget.getBoundingClientRect()
+    const pct = (e.clientX - rect.left) / rect.width
+    videoRef.current.currentTime = pct * videoRef.current.duration
   }
 
   return (
     <AnimatedSection id="video" className="relative py-20 md:py-32 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #451a03 50%, #78350f 100%)' }}>
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute top-10 left-10 text-[8rem]">🍌</div>
-        <div className="absolute bottom-10 right-10 text-[10rem]">🍌</div>
-      </div>
+      <div className="absolute inset-0 opacity-5"><div className="absolute top-10 left-10 text-[8rem]">🍌</div><div className="absolute bottom-10 right-10 text-[10rem]">🍌</div></div>
       <WaveDivider color="rgb(255,251,235)" className="opacity-30" />
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1164,27 +1150,35 @@ function VideoSection() {
             <span className="text-5xl font-extrabold text-amber-400/20">05</span>
             <Badge className="bg-amber-400/20 text-amber-300 border-amber-400/30"><Play className="w-3.5 h-3.5 mr-1" />Watch</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>
-            See the<span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent"> Crunch</span>
-          </motion.h2>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>See the<span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent"> Crunch</span></motion.h2>
           <motion.p variants={fadeUp} className="mt-4 text-amber-200/60 text-lg">Watch how we craft Swalty Banana Chips — from farm to pack</motion.p>
         </div>
 
-        <motion.div variants={fadeUp} className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/30 group/video">
+        <motion.div ref={containerRef} variants={fadeUp} className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/30 group/video">
           <video ref={videoRef} src="/video/promo.mp4" muted={isMuted} loop playsInline className="w-full aspect-video object-cover bg-black" onClick={togglePlay} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} />
           <AnimatePresence>
             {!isPlaying && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 flex items-center justify-center bg-black/30 cursor-pointer" onClick={togglePlay}>
-                <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 hover:bg-white/30 hover:scale-110 transition-all duration-300 shadow-2xl">
-                  <Play className="w-8 h-8 md:w-10 md:h-10 text-white ml-1" fill="white" />
-                </motion.div>
+                <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 hover:bg-white/30 hover:scale-110 transition-all duration-300 shadow-2xl"><Play className="w-8 h-8 md:w-10 md:h-10 text-white ml-1" fill="white" /></motion.div>
               </motion.div>
             )}
           </AnimatePresence>
+          {/* Controls bar with progress */}
           {isPlaying && (
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex items-center justify-between opacity-0 group-hover/video:opacity-100 transition-opacity duration-300">
-              <button onClick={togglePlay} className="text-white/80 hover:text-white transition-colors"><Pause className="w-6 h-6" /></button>
-              <button onClick={toggleMute} className="text-white/80 hover:text-white transition-colors">{isMuted ? <VolumeX className="w-6 h-6" /> : <Volume2 className="w-6 h-6" />}</button>
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-8 opacity-0 group-hover/video:opacity-100 transition-opacity duration-300">
+              {/* Progress bar */}
+              <div className="w-full h-1.5 bg-white/20 rounded-full cursor-pointer mb-3 group/progress hover:h-2.5 transition-all" onClick={seekTo}>
+                <div className="h-full bg-gradient-to-r from-amber-400 to-yellow-400 rounded-full relative transition-all" style={{ width: `${progress}%` }}>
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-lg opacity-0 group-hover/progress:opacity-100 transition-opacity" />
+                </div>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <button onClick={togglePlay} className="text-white/80 hover:text-white transition-colors"><Pause className="w-6 h-6" /></button>
+                  <button onClick={toggleMute} className="text-white/80 hover:text-white transition-colors">{isMuted ? <VolumeX className="w-6 h-6" /> : <Volume2 className="w-6 h-6" />}</button>
+                </div>
+                <button onClick={toggleFullscreen} className="text-white/80 hover:text-white transition-colors">{isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}</button>
+              </div>
             </div>
           )}
         </motion.div>
@@ -1193,32 +1187,49 @@ function VideoSection() {
   )
 }
 
-/* ─────────── Process Section ─────────── */
+/* ─────────── Process Section (with animated connectors) ─────────── */
 function ProcessSection() {
+  const [visibleSteps, setVisibleSteps] = useState<Set<number>>(new Set())
+  const stepsRef = useRef<(HTMLDivElement | null)[]>([])
+
+  useEffect(() => {
+    const observers: IntersectionObserver[] = []
+    stepsRef.current.forEach((el, i) => {
+      if (!el) return
+      const obs = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) setVisibleSteps((prev) => new Set(prev).add(i))
+      }, { threshold: 0.5 })
+      obs.observe(el)
+      observers.push(obs)
+    })
+    return () => observers.forEach((o) => o.disconnect())
+  }, [])
+
   return (
-    <AnimatedSection id="process" className="relative py-20 md:py-32 bg-gradient-to-b from-amber-50/30 to-white overflow-hidden">
+    <AnimatedSection id="process" className="relative py-20 md:py-32 bg-gradient-to-b from-amber-50/30 to-white dark:from-gray-800/30 dark:to-gray-900 overflow-hidden">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100">06</span>
-            <Badge className="bg-amber-50 text-amber-700 border-amber-200"><Clock className="w-3.5 h-3.5 mr-1" />Our Process</Badge>
+            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">06</span>
+            <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Clock className="w-3.5 h-3.5 mr-1" />Our Process</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 tracking-tight">
-            From Farm to<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Your Hands</span>
-          </motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500">Every step of our process is designed to deliver the freshest, crispiest banana chips.</motion.p>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">From Farm to<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Your Hands</span></motion.h2>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Every step of our process is designed to deliver the freshest, crispiest banana chips.</motion.p>
         </div>
 
+        {/* Mobile: vertical timeline */}
         <div className="lg:hidden relative">
-          <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gradient-to-b from-amber-200 via-amber-400 to-amber-200" />
+          <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-amber-100 dark:bg-gray-700">
+            <motion.div className="w-full bg-gradient-to-b from-amber-400 to-yellow-500 rounded-full" initial={{ height: 0 }} animate={{ height: visibleSteps.size >= PROCESS_STEPS.length ? '100%' : `${(visibleSteps.size / PROCESS_STEPS.length) * 100}%` }} transition={{ duration: 0.8, ease: 'easeOut' }} />
+          </div>
           <div className="space-y-6">
             {PROCESS_STEPS.map((step, i) => (
-              <motion.div key={i} variants={fadeUp} className="relative flex items-start gap-5 pl-2">
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-400/30 text-white font-bold text-xs z-10">{step.step}</div>
-                <Card className="flex-1 border-0 shadow-lg shadow-amber-900/5 hover:shadow-xl transition-shadow duration-300 rounded-2xl bg-white">
+              <motion.div key={i} ref={(el) => { stepsRef.current[i] = el }} variants={fadeUp} className="relative flex items-start gap-5 pl-2">
+                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-400/30 text-white font-bold text-xs z-10 ring-4 ring-white dark:ring-gray-900">{step.step}</div>
+                <Card className="flex-1 border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-shadow duration-300 rounded-2xl bg-white dark:bg-gray-800">
                   <CardContent className="p-5">
-                    <div className="flex items-center gap-2 mb-2"><span className="text-xl">{step.icon}</span><h3 className="text-lg font-bold text-amber-900">{step.title}</h3></div>
-                    <p className="text-gray-500 text-sm leading-relaxed">{step.description}</p>
+                    <div className="flex items-center gap-2 mb-2"><span className="text-xl">{step.icon}</span><h3 className="text-lg font-bold text-amber-900 dark:text-amber-100">{step.title}</h3></div>
+                    <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">{step.description}</p>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -1226,22 +1237,25 @@ function ProcessSection() {
           </div>
         </div>
 
+        {/* Desktop: alternating timeline */}
         <div className="hidden lg:block relative">
-          <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-amber-200 via-amber-400 to-amber-200 -translate-x-1/2" />
+          <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-amber-100 dark:bg-gray-700 -translate-x-1/2">
+            <motion.div className="w-full bg-gradient-to-b from-amber-400 to-yellow-500 rounded-full" initial={{ height: 0 }} animate={{ height: visibleSteps.size >= PROCESS_STEPS.length ? '100%' : `${(visibleSteps.size / PROCESS_STEPS.length) * 100}%` }} transition={{ duration: 0.8, ease: 'easeOut' }} />
+          </div>
           <div className="space-y-12">
             {PROCESS_STEPS.map((step, i) => (
-              <motion.div key={i} variants={fadeUp} className={`relative flex items-center gap-12 ${i % 2 === 0 ? 'flex-row' : 'flex-row-reverse'}`}>
+              <motion.div key={i} ref={(el) => { stepsRef.current[i] = el }} variants={fadeUp} className={`relative flex items-center gap-12 ${i % 2 === 0 ? 'flex-row' : 'flex-row-reverse'}`}>
                 <div className={`flex-1 ${i % 2 === 0 ? 'text-right' : 'text-left'}`}>
-                  <Card className="inline-block border-0 shadow-lg shadow-amber-900/5 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 rounded-2xl bg-white">
+                  <Card className="inline-block border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 rounded-2xl bg-white dark:bg-gray-800">
                     <CardContent className="p-6 md:p-8">
                       <div className="text-3xl mb-3">{step.icon}</div>
-                      <div className="text-xs font-bold text-amber-500 tracking-widest mb-1">STEP {step.step}</div>
-                      <h3 className="text-xl font-bold text-amber-900 mb-2">{step.title}</h3>
-                      <p className="text-gray-500 text-sm leading-relaxed max-w-xs">{step.description}</p>
+                      <div className="text-xs font-bold text-amber-500 dark:text-amber-400 tracking-widest mb-1">STEP {step.step}</div>
+                      <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-2">{step.title}</h3>
+                      <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed max-w-xs">{step.description}</p>
                     </CardContent>
                   </Card>
                 </div>
-                <div className="flex-shrink-0 w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-400/30 text-white font-bold text-sm z-10 ring-4 ring-white">{step.step}</div>
+                <div className="flex-shrink-0 w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-400/30 text-white font-bold text-sm z-10 ring-4 ring-white dark:ring-gray-900">{step.step}</div>
                 <div className="flex-1" />
               </motion.div>
             ))}
@@ -1252,60 +1266,47 @@ function ProcessSection() {
   )
 }
 
-/* ─────────── Reviews Section ─────────── */
+/* ─────────── Reviews Section (frosted glass cards) ─────────── */
 function ReviewsSection() {
   const [current, setCurrent] = useState(0)
   const next = () => setCurrent((p) => (p + 1) % REVIEWS.length)
   const prev = () => setCurrent((p) => (p - 1 + REVIEWS.length) % REVIEWS.length)
 
-  useEffect(() => {
-    const timer = setInterval(next, 5000)
-    return () => clearInterval(timer)
-  }, [])
+  useEffect(() => { const timer = setInterval(next, 5000); return () => clearInterval(timer) }, [])
 
   return (
-    <AnimatedSection id="reviews" className="relative py-20 md:py-32 bg-amber-50/50 overflow-hidden">
+    <AnimatedSection id="reviews" className="relative py-20 md:py-32 bg-amber-50/50 dark:bg-gray-800/30 overflow-hidden">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100">07</span>
-            <Badge className="bg-amber-100 text-amber-700 border-amber-200"><Star className="w-3.5 h-3.5 mr-1" />Reviews</Badge>
+            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">07</span>
+            <Badge className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Star className="w-3.5 h-3.5 mr-1" />Reviews</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 tracking-tight">
-            Loved by<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Thousands</span>
-          </motion.h2>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Loved by<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Thousands</span></motion.h2>
         </div>
 
         <motion.div variants={fadeUp} className="relative overflow-hidden">
           <motion.div className="flex" animate={{ x: `-${current * 100}%` }} transition={{ type: 'spring', stiffness: 300, damping: 30 }}>
             {REVIEWS.map((review, i) => (
               <div key={i} className="flex-shrink-0 w-full md:w-1/2 px-3">
-                <Card className="h-full border-0 shadow-lg shadow-amber-900/5 rounded-2xl bg-white/80 backdrop-blur-sm hover:shadow-xl transition-shadow duration-300">
+                <Card className="h-full border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 rounded-2xl bg-white/40 dark:bg-gray-800/40 backdrop-blur-xl border border-white/30 dark:border-gray-700/30 hover:shadow-xl transition-shadow duration-300">
                   <CardContent className="p-6 md:p-8 flex flex-col h-full">
-                    <Quote className="w-8 h-8 text-amber-300 mb-4" />
-                    <p className="text-gray-600 leading-relaxed flex-1">{review.text}</p>
-                    <div className="flex items-center gap-1 mt-4">
-                      {[...Array(review.rating)].map((_, j) => (<Star key={j} className="w-4 h-4 text-yellow-400 fill-yellow-400" />))}
-                    </div>
-                    <div className="flex items-center gap-3 mt-4 pt-4 border-t border-amber-100">
-                      <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-xl">{review.avatar}</div>
-                      <div>
-                        <div className="font-semibold text-amber-900 text-sm">{review.name}</div>
-                        <div className="text-xs text-gray-400 flex items-center gap-1"><MapPin className="w-3 h-3" />{review.location}</div>
-                      </div>
+                    <Quote className="w-8 h-8 text-amber-300 dark:text-amber-500 mb-4" />
+                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed flex-1">{review.text}</p>
+                    <div className="flex items-center gap-1 mt-4">{[...Array(review.rating)].map((_, j) => (<Star key={j} className="w-4 h-4 text-yellow-400 fill-yellow-400" />))}</div>
+                    <div className="flex items-center gap-3 mt-4 pt-4 border-t border-amber-100/50 dark:border-gray-700/50">
+                      <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">{review.avatar}</div>
+                      <div><div className="font-semibold text-amber-900 dark:text-amber-200 text-sm">{review.name}</div><div className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1"><MapPin className="w-3 h-3" />{review.location}</div></div>
                     </div>
                   </CardContent>
                 </Card>
               </div>
             ))}
           </motion.div>
-
           <div className="flex items-center justify-center gap-4 mt-8">
-            <Button variant="outline" size="icon" onClick={prev} className="rounded-full border-amber-200 hover:bg-amber-50"><ChevronLeft className="w-5 h-5 text-amber-700" /></Button>
-            <div className="flex gap-2">
-              {REVIEWS.map((_, i) => (<button key={i} onClick={() => setCurrent(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-amber-500 w-8' : 'bg-amber-200 hover:bg-amber-300'}`} />))}
-            </div>
-            <Button variant="outline" size="icon" onClick={next} className="rounded-full border-amber-200 hover:bg-amber-50"><ChevronRight className="w-5 h-5 text-amber-700" /></Button>
+            <Button variant="outline" size="icon" onClick={prev} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700"><ChevronLeft className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
+            <div className="flex gap-2">{REVIEWS.map((_, i) => (<button key={i} onClick={() => setCurrent(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} />))}</div>
+            <Button variant="outline" size="icon" onClick={next} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
           </div>
         </motion.div>
       </div>
@@ -1318,37 +1319,31 @@ function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   return (
-    <AnimatedSection id="faq" className="relative py-20 md:py-32 bg-white overflow-hidden">
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-yellow-100/30 rounded-full blur-3xl" />
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-amber-100/30 rounded-full blur-3xl" />
-
+    <AnimatedSection id="faq" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
+      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-yellow-100/30 dark:bg-yellow-900/10 rounded-full blur-3xl" />
+      <div className="absolute -top-40 -left-40 w-96 h-96 bg-amber-100/30 dark:bg-amber-900/10 rounded-full blur-3xl" />
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100">08</span>
-            <Badge className="bg-amber-50 text-amber-700 border-amber-200"><CircleDot className="w-3.5 h-3.5 mr-1" />FAQ</Badge>
+            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">08</span>
+            <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><CircleDot className="w-3.5 h-3.5 mr-1" />FAQ</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 tracking-tight">
-            Frequently Asked<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Questions</span>
-          </motion.h2>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Frequently Asked<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Questions</span></motion.h2>
         </div>
-
         <div className="space-y-3">
           {FAQ_ITEMS.map((item, i) => (
             <motion.div key={i} variants={fadeUp}>
-              <div className={`rounded-2xl border transition-all duration-300 overflow-hidden ${openIndex === i ? 'border-amber-200 shadow-lg shadow-amber-900/5 bg-amber-50/50' : 'border-gray-100 bg-white hover:border-amber-100 hover:shadow-md'}`}>
+              <div className={`rounded-2xl border transition-all duration-300 overflow-hidden ${openIndex === i ? 'border-amber-200 dark:border-amber-700 shadow-lg shadow-amber-900/5 dark:shadow-black/20 bg-amber-50/50 dark:bg-amber-900/20' : 'border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-amber-100 dark:hover:border-gray-600 hover:shadow-md'}`}>
                 <button onClick={() => setOpenIndex(openIndex === i ? null : i)} className="w-full flex items-center justify-between p-5 md:p-6 text-left">
-                  <span className={`font-semibold pr-4 transition-colors ${openIndex === i ? 'text-amber-900' : 'text-gray-800'}`}>{item.q}</span>
+                  <span className={`font-semibold pr-4 transition-colors ${openIndex === i ? 'text-amber-900 dark:text-amber-200' : 'text-gray-800 dark:text-gray-200'}`}>{item.q}</span>
                   <motion.div animate={{ rotate: openIndex === i ? 45 : 0 }} transition={{ duration: 0.2 }} className="flex-shrink-0">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${openIndex === i ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-600'}`}>
-                      <X className="w-4 h-4" />
-                    </div>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${openIndex === i ? 'bg-amber-500 text-white' : 'bg-amber-100 dark:bg-gray-700 text-amber-600 dark:text-amber-400'}`}><X className="w-4 h-4" /></div>
                   </motion.div>
                 </button>
                 <AnimatePresence>
                   {openIndex === i && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: 'easeInOut' }}>
-                      <div className="px-5 md:px-6 pb-5 md:pb-6 text-gray-600 leading-relaxed text-sm border-t border-amber-100 pt-4">{item.a}</div>
+                      <div className="px-5 md:px-6 pb-5 md:pb-6 text-gray-600 dark:text-gray-300 leading-relaxed text-sm border-t border-amber-100 dark:border-gray-700 pt-4">{item.a}</div>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -1367,82 +1362,43 @@ function ProductVariantsSection() {
   const [quantities, setQuantities] = useState([1, 1, 1])
   const [orderModal, setOrderModal] = useState<{ open: boolean; variant: typeof PRODUCT_VARIANTS[0] | null; quantity: number }>({ open: false, variant: null, quantity: 1 })
 
-  const openOrderModal = (i: number) => {
-    setOrderModal({ open: true, variant: PRODUCT_VARIANTS[i], quantity: quantities[i] })
-  }
+  const openOrderModal = (i: number) => { setOrderModal({ open: true, variant: PRODUCT_VARIANTS[i], quantity: quantities[i] }) }
 
   return (
-    <AnimatedSection id="products" className="relative py-20 md:py-32 bg-gradient-to-b from-amber-50/30 to-white overflow-hidden">
+    <AnimatedSection id="products" className="relative py-20 md:py-32 bg-gradient-to-b from-amber-50/30 to-white dark:from-gray-800/30 dark:to-gray-900 overflow-hidden">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100">09</span>
-            <Badge className="bg-amber-50 text-amber-700 border-amber-200"><ShoppingBag className="w-3.5 h-3.5 mr-1" />Products</Badge>
+            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">09</span>
+            <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><ShoppingBag className="w-3.5 h-3.5 mr-1" />Products</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 tracking-tight">
-            Choose Your<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Crunch</span>
-          </motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500">
-            Whether you&apos;re snacking solo or feeding a crowd, we&apos;ve got the perfect pack for you.
-          </motion.p>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Choose Your<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Crunch</span></motion.h2>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Whether you&apos;re snacking solo or feeding a crowd, we&apos;ve got the perfect pack for you.</motion.p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6 md:gap-8">
           {PRODUCT_VARIANTS.map((variant, i) => (
             <motion.div key={i} variants={fadeUp}>
-              <Card
-                className={`relative overflow-hidden rounded-2xl transition-all duration-500 cursor-pointer group ${
-                  selectedVariant === i
-                    ? 'border-2 border-amber-400 shadow-xl shadow-amber-400/20 scale-[1.02]'
-                    : 'border border-gray-100 shadow-lg shadow-amber-900/5 hover:shadow-xl hover:border-amber-200'
-                }`}
-                style={selectedVariant === i ? { background: 'linear-gradient(white, white) padding-box, linear-gradient(135deg, #f59e0b, #eab308) border-box', borderWidth: '2px', borderStyle: 'solid', borderColor: 'transparent' } : undefined}
-                onClick={() => setSelectedVariant(i)}
-              >
-                {variant.popular && (
-                  <div className="absolute top-4 right-4 z-10">
-                    <Badge className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 border-0 font-bold shadow-md animate-[pulse_2s_ease-in-out_infinite]">
-                      <Crown className="w-3 h-3 mr-1" />Best Value
-                    </Badge>
-                  </div>
-                )}
+              <Card className={`relative overflow-hidden rounded-2xl transition-all duration-500 cursor-pointer group ${selectedVariant === i ? 'border-2 border-amber-400 shadow-xl shadow-amber-400/20 scale-[1.02]' : 'border border-gray-100 dark:border-gray-700 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl hover:border-amber-200 dark:hover:border-gray-500'}`} style={selectedVariant === i ? { background: 'linear-gradient(white, white) padding-box, linear-gradient(135deg, #f59e0b, #eab308) border-box', borderWidth: '2px', borderStyle: 'solid', borderColor: 'transparent' } : undefined} onClick={() => setSelectedVariant(i)}>
+                {variant.popular && (<div className="absolute top-4 right-4 z-10"><Badge className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 border-0 font-bold shadow-md animate-[pulse_2s_ease-in-out_infinite]"><Crown className="w-3 h-3 mr-1" />Best Value</Badge></div>)}
                 <CardContent className="p-6 md:p-8 text-center">
                   <div className="text-5xl mb-4">{variant.icon}</div>
-                  <h3 className="text-xl font-bold text-amber-900 mb-2">{variant.name}</h3>
-                  <div className="text-4xl font-extrabold text-amber-600 mb-3 animate-[pulse_3s_ease-in-out_infinite]">{variant.price}</div>
-                  <p className="text-gray-500 text-sm leading-relaxed mb-5">{variant.description}</p>
-
-                  <div className="space-y-2 mb-6">
-                    {variant.features.map((feat, j) => (
-                      <div key={j} className="flex items-center gap-2 text-sm text-amber-800">
-                        <CheckCircle2 className="w-4 h-4 text-amber-500 flex-shrink-0" />{feat}
-                      </div>
-                    ))}
-                  </div>
-
+                  <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-2">{variant.name}</h3>
+                  <div className="text-4xl font-extrabold text-amber-600 dark:text-amber-400 mb-3 animate-[pulse_3s_ease-in-out_infinite]">{variant.price}</div>
+                  <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-5">{variant.description}</p>
+                  <div className="space-y-2 mb-6">{variant.features.map((feat, j) => (<div key={j} className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-300"><CheckCircle2 className="w-4 h-4 text-amber-500 flex-shrink-0" />{feat}</div>))}</div>
                   <div className="flex items-center justify-center gap-3 mb-4">
-                    <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.max(1, v - 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 flex items-center justify-center transition-colors">
-                      <Minus className="w-4 h-4 text-amber-700" />
-                    </button>
-                    <span className="text-lg font-bold text-amber-900 w-8 text-center">{quantities[i]}</span>
-                    <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.min(10, v + 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 flex items-center justify-center transition-colors">
-                      <Plus className="w-4 h-4 text-amber-700" />
-                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.max(1, v - 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors"><Minus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button>
+                    <span className="text-lg font-bold text-amber-900 dark:text-amber-200 w-8 text-center">{quantities[i]}</span>
+                    <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.min(10, v + 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors"><Plus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button>
                   </div>
-
-                  <Button
-                    onClick={(e) => { e.stopPropagation(); openOrderModal(i) }}
-                    className={`w-full rounded-full font-bold ${selectedVariant === i ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 shadow-lg shadow-amber-400/25' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}`}
-                  >
-                    Order Now
-                  </Button>
+                  <Button onClick={(e) => { e.stopPropagation(); openOrderModal(i) }} className={`w-full rounded-full font-bold ${selectedVariant === i ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 shadow-lg shadow-amber-400/25' : 'bg-amber-100 dark:bg-gray-700 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-gray-600'}`}>Order Now</Button>
                 </CardContent>
               </Card>
             </motion.div>
           ))}
         </div>
       </div>
-
       <OrderFormModal open={orderModal.open} onClose={() => setOrderModal({ ...orderModal, open: false })} variant={orderModal.variant} quantity={orderModal.quantity} />
     </AnimatedSection>
   )
@@ -1456,40 +1412,81 @@ function NewsletterSection() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email) return
-    try { await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }) } catch { /* Still show success for UX */ }
-    setSubmitted(true)
-    setEmail('')
-    setTimeout(() => setSubmitted(false), 4000)
+    try { await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }); toast({ title: 'Subscribed!', description: 'You\'ll receive the latest Swalty updates.', type: 'success' }) } catch { toast({ title: 'Oops!', description: 'Something went wrong. Please try again.', type: 'error' }) }
+    setSubmitted(true); setEmail(''); setTimeout(() => setSubmitted(false), 4000)
   }
 
   return (
     <AnimatedSection id="newsletter" className="relative py-16 md:py-24 overflow-hidden" style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #eab308 50%, #f59e0b 100%)' }}>
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-0 left-[20%] text-[10rem]">🍌</div>
-        <div className="absolute bottom-0 right-[15%] text-[8rem]">🍌</div>
-      </div>
+      <div className="absolute inset-0 opacity-10"><div className="absolute top-0 left-[20%] text-[10rem]">🍌</div><div className="absolute bottom-0 right-[15%] text-[8rem]">🍌</div></div>
       <SparkleParticles />
       <NoiseOverlay />
-
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <motion.h3 variants={fadeUp} className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-amber-900">Stay in the Loop</motion.h3>
         <motion.p variants={fadeUp} className="mt-3 text-amber-800/70 max-w-lg mx-auto">Get exclusive offers, new flavor announcements, and banana chip tips delivered straight to your inbox.</motion.p>
         <motion.div variants={fadeUp} className="mt-8">
           <AnimatePresence mode="wait">
             {submitted ? (
-              <motion.div key="success" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="inline-flex items-center gap-2 bg-white rounded-full px-6 py-3 shadow-xl">
-                <CheckCircle2 className="w-5 h-5 text-green-500" /><span className="text-amber-900 font-semibold">Thanks for subscribing!</span>
-              </motion.div>
+              <motion.div key="success" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="inline-flex items-center gap-2 bg-white rounded-full px-6 py-3 shadow-xl"><CheckCircle2 className="w-5 h-5 text-green-500" /><span className="text-amber-900 font-semibold">Thanks for subscribing!</span></motion.div>
             ) : (
               <motion.form key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
                 <Input type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required className="flex-1 bg-white/90 border-0 rounded-full px-5 py-3 text-amber-900 placeholder:text-amber-400/60 focus:ring-2 focus:ring-amber-300" />
-                <Button type="submit" className="bg-amber-900 hover:bg-amber-800 text-white rounded-full px-6 py-3 font-bold shadow-lg shadow-amber-900/20 group">
-                  Subscribe<Send className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                </Button>
+                <Button type="submit" className="bg-amber-900 hover:bg-amber-800 text-white rounded-full px-6 py-3 font-bold shadow-lg shadow-amber-900/20 group">Subscribe<Send className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" /></Button>
               </motion.form>
             )}
           </AnimatePresence>
         </motion.div>
+      </div>
+    </AnimatedSection>
+  )
+}
+
+/* ─────────── Store Locator Section ─────────── */
+function StoreLocatorSection() {
+  return (
+    <AnimatedSection id="stores" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
+      <NoiseOverlay />
+      {/* CSS-only decorative map background */}
+      <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.02]" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, #f59e0b 1px, transparent 1px), radial-gradient(circle at 60% 70%, #f59e0b 1px, transparent 1px), radial-gradient(circle at 80% 20%, #f59e0b 0.5px, transparent 0.5px), radial-gradient(circle at 40% 80%, #f59e0b 0.5px, transparent 0.5px)', backgroundSize: '60px 60px, 80px 80px, 40px 40px, 50px 50px' }} />
+      <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'linear-gradient(rgba(245,158,11,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.3) 1px, transparent 1px)', backgroundSize: '100px 100px' }} />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
+            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">10</span>
+            <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><MapPin className="w-3.5 h-3.5 mr-1" />Where to Buy</Badge>
+          </motion.div>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Find Swalty<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Near You</span></motion.h2>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Available at select stores in Cebu and Manila, plus online delivery nationwide.</motion.p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {STORE_LOCATIONS.map((store, i) => (
+            <motion.div key={i} variants={fadeUp}>
+              <SpotlightCard className="rounded-2xl">
+              <Card className="h-full border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm overflow-hidden group">
+                <div className="h-2 bg-gradient-to-r from-amber-400 to-yellow-500" />
+                <CardContent className="p-5">
+                  <div className="flex items-start justify-between mb-3">
+                    <h3 className="text-lg font-bold text-amber-900 dark:text-amber-100">{store.name}</h3>
+                    {store.online && <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-2 py-0.5"><ExternalLink className="w-2.5 h-2.5 mr-1" />Online</Badge>}
+                  </div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-3">{store.address}</p>
+                  <div className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${store.statusColor} animate-pulse`} />
+                    <span className="text-xs font-medium text-gray-600 dark:text-gray-300">{store.status}</span>
+                  </div>
+                  {store.online && store.link && (
+                    <a href={store.link} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors group/link">
+                      Visit Store <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
+                    </a>
+                  )}
+                </CardContent>
+              </Card>
+              </SpotlightCard>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </AnimatedSection>
   )
@@ -1501,21 +1498,15 @@ function ContactSection() {
     <AnimatedSection id="contact" className="relative py-20 md:py-32 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #451a03 100%)' }}>
       <FloatingChips />
       <NoiseOverlay />
-
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           <div>
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-4">
-              <span className="text-5xl font-extrabold text-amber-400/20">10</span>
+              <span className="text-5xl font-extrabold text-amber-400/20">11</span>
               <Badge className="bg-yellow-400/20 text-yellow-300 border-yellow-400/30"><Package className="w-3.5 h-3.5 mr-1" />Order Now</Badge>
             </motion.div>
-            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>
-              Get Your<span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent"> Swalty Fix</span>
-            </motion.h2>
-            <motion.p variants={fadeUp} className="mt-4 text-amber-200/60 text-lg leading-relaxed">
-              Ready to experience the crunch? Contact us to place your order. We offer local delivery across Cebu and shipping nationwide.
-            </motion.p>
-
+            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>Get Your<span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent"> Swalty Fix</span></motion.h2>
+            <motion.p variants={fadeUp} className="mt-4 text-amber-200/60 text-lg leading-relaxed">Ready to experience the crunch? Contact us to place your order. We offer local delivery across Cebu and shipping nationwide.</motion.p>
             <motion.div variants={fadeUp} className="mt-8 space-y-4">
               <a href="tel:09282403319" className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><Phone className="w-5 h-5 text-white" /></div>
@@ -1531,7 +1522,6 @@ function ContactSection() {
               </div>
             </motion.div>
           </div>
-
           <motion.div variants={fadeUp} className="relative">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/30 group">
               <img src="/images/promo.jpg" alt="Swalty Banana Chips" className="w-full aspect-[4/3] object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -1549,44 +1539,42 @@ function ContactSection() {
   )
 }
 
-/* ─────────── Chatbot Widget ─────────── */
+/* ─────────── Chatbot Widget (improved loading) ─────────── */
 function ChatbotWidget() {
   const [open, setOpen] = useState(false)
-  const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([
-    { role: 'assistant', content: 'Hi there! 🍌 I\'m Swalty\'s assistant. Ask me anything about our banana chips!' },
-  ])
+  const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([{ role: 'assistant', content: 'Hi there! 🍌 I\'m Swalty\'s assistant. Ask me anything about our banana chips!' }])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const sendMessage = async () => {
     if (!input.trim() || loading) return
-    const userMsg = input.trim()
-    setInput('')
+    const userMsg = input.trim(); setInput('')
     setMessages((prev) => [...prev, { role: 'user', content: userMsg }])
     setLoading(true)
     try {
       const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: userMsg, history: messages.slice(-6) }) })
       const data = await res.json()
-      setMessages((prev) => [...prev, { role: 'assistant', content: data.reply || 'Sorry, I couldn\'t process that.' }])
-    } catch {
-      setMessages((prev) => [...prev, { role: 'assistant', content: 'Oops! Something went wrong. Please try again.' }])
-    } finally { setLoading(false) }
+      setMessages((prev) => [...prev, { role: 'assistant', content: data.reply || 'Sorry, I couldn\'t process that.' }]); if (!open) setUnreadCount((c) => c + 1)
+    } catch { setMessages((prev) => [...prev, { role: 'assistant', content: 'Oops! Something went wrong. Please try again.' }]); if (!open) setUnreadCount((c) => c + 1) }
+    finally { setLoading(false) }
   }
 
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' }) }, [messages])
 
   return (
     <>
-      <motion.button onClick={() => setOpen(!open)} className="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-amber-500 to-yellow-400 text-amber-900 shadow-xl shadow-amber-400/30 hover:shadow-amber-400/50 flex items-center justify-center transition-shadow" whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Chat with us">
+      <motion.button onClick={() => { setOpen(!open); if (!open) setUnreadCount(0) }} className="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-amber-500 to-yellow-400 text-amber-900 shadow-xl shadow-amber-400/30 hover:shadow-amber-400/50 flex items-center justify-center transition-shadow relative" whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Chat with us">
+        {unreadCount > 0 && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-white text-[10px] font-bold shadow-lg">{unreadCount > 9 ? '9+' : unreadCount}</motion.div>}
         <AnimatePresence mode="wait">
-          {open ? (<motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}><X className="w-6 h-6" /></motion.div>) : (<motion.div key="open" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }}><MessageCircle className="w-6 h-6" /></motion.div>)}
+          {open ? (<motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}><X className="w-6 h-6" /></motion.div>) : (<motion.div key="open" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} className="relative"><MessageCircle className="w-6 h-6" />{unreadCount > 0 && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full" />}</motion.div>)}
         </AnimatePresence>
       </motion.button>
 
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: 20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.95 }} transition={{ duration: 0.2 }} className="fixed bottom-24 left-6 z-40 w-[340px] max-w-[calc(100vw-3rem)] bg-white/95 backdrop-blur-2xl rounded-2xl shadow-2xl shadow-amber-900/10 border border-amber-100 overflow-hidden">
+          <motion.div initial={{ opacity: 0, y: 20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.95 }} transition={{ duration: 0.2 }} className="fixed bottom-24 left-6 z-40 w-[340px] max-w-[calc(100vw-3rem)] bg-white/95 dark:bg-gray-800/95 backdrop-blur-2xl rounded-2xl shadow-2xl shadow-amber-900/10 dark:shadow-black/30 border border-amber-100 dark:border-gray-700 overflow-hidden">
             <div className="bg-gradient-to-r from-amber-500 to-yellow-400 p-4 flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center"><Bot className="w-5 h-5 text-amber-900" /></div>
               <div><div className="font-bold text-amber-900 text-sm">Swalty Assistant</div><div className="text-amber-800/70 text-xs">Ask about our banana chips!</div></div>
@@ -1594,16 +1582,25 @@ function ChatbotWidget() {
             <div ref={scrollRef} className="h-72 overflow-y-auto p-4 space-y-3">
               {messages.map((msg, i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${msg.role === 'user' ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-br-sm' : 'bg-amber-50 text-amber-900 rounded-bl-sm'}`}>{msg.content}</div>
+                  <div className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${msg.role === 'user' ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-br-sm' : 'bg-amber-50 dark:bg-gray-700 text-amber-900 dark:text-amber-200 rounded-bl-sm'}`}>{msg.content}</div>
                 </motion.div>
               ))}
               {loading && (
-                <div className="flex justify-start"><div className="bg-amber-50 px-4 py-3 rounded-2xl rounded-bl-sm"><div className="flex gap-1"><span className="w-2 h-2 bg-amber-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} /><span className="w-2 h-2 bg-amber-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} /><span className="w-2 h-2 bg-amber-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} /></div></div></div>
+                <div className="flex justify-start">
+                  <div className="bg-amber-50 dark:bg-gray-700 px-4 py-3 rounded-2xl rounded-bl-sm">
+                    <div className="flex items-center gap-1">
+                      <span className="text-sm">🍌</span>
+                      <div className="w-20 h-4 bg-amber-200 dark:bg-gray-600 rounded-full overflow-hidden relative">
+                        <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 animate-[shimmer_1.5s_ease-in-out_infinite]" style={{ backgroundSize: '200% 100%' }} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
             </div>
-            <div className="p-3 border-t border-amber-100">
+            <div className="p-3 border-t border-amber-100 dark:border-gray-700">
               <form onSubmit={(e) => { e.preventDefault(); sendMessage() }} className="flex gap-2">
-                <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about Swalty..." className="flex-1 bg-amber-50/50 border-amber-100 focus:ring-amber-300 text-sm" disabled={loading} />
+                <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about Swalty..." className="flex-1 bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 text-sm dark:text-white" disabled={loading} />
                 <Button type="submit" size="icon" disabled={loading || !input.trim()} className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 hover:from-amber-600 hover:to-yellow-500 rounded-xl flex-shrink-0"><Send className="w-4 h-4" /></Button>
               </form>
             </div>
@@ -1614,42 +1611,33 @@ function ChatbotWidget() {
   )
 }
 
-/* ─────────── Footer ─────────── */
+/* ─────────── Footer (with glow effect) ─────────── */
 function Footer() {
   return (
-    <footer className="bg-amber-950 border-t border-amber-900/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <footer className="relative bg-amber-950 dark:bg-gray-950 border-t border-amber-900/50 dark:border-gray-800">
+      {/* Footer glow */}
+      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-amber-500/10 via-yellow-400/5 to-transparent pointer-events-none" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid md:grid-cols-3 gap-8 items-start">
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-full overflow-hidden border border-yellow-400/40"><img src="/images/logo.jpg" alt="" className="w-full h-full object-cover" /></div>
-              <span className="text-2xl font-extrabold text-white">Swalty</span>
-            </div>
+            <div className="flex items-center gap-2 mb-4"><div className="w-8 h-8 rounded-full overflow-hidden border border-yellow-400/40"><img src="/images/logo.jpg" alt="" className="w-full h-full object-cover" /></div><span className="text-2xl font-extrabold text-white">Swalty</span></div>
             <p className="text-amber-200/40 text-sm leading-relaxed">Crispy. Fresh. Irresistible. Made with 100% real bananas from Cebu, Philippines.</p>
           </div>
           <div>
             <h4 className="font-semibold text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
-            <div className="grid grid-cols-2 gap-2">
-              {NAV_ITEMS.map((item) => (<button key={item.href} onClick={() => document.querySelector(item.href)?.scrollIntoView({ behavior: 'smooth' })} className="text-left text-amber-200/40 hover:text-amber-300 transition-colors text-sm py-1">{item.label}</button>))}
-            </div>
+            <div className="grid grid-cols-2 gap-2">{NAV_ITEMS.map((item) => (<button key={item.href} onClick={() => document.querySelector(item.href)?.scrollIntoView({ behavior: 'smooth' })} className="text-left text-amber-200/40 hover:text-amber-300 transition-colors text-sm py-1">{item.label}</button>))}</div>
           </div>
           <div>
             <h4 className="font-semibold text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Follow Us</h4>
             <div className="flex gap-3">
-              {[
-                { icon: Facebook, label: 'Facebook' },
-                { icon: Instagram, label: 'Instagram' },
-                { icon: Mail, label: 'Email' },
-              ].map((social, i) => (
-                <motion.a key={i} href="#" className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-amber-200/40 hover:text-amber-300 transition-colors" whileHover={{ y: -2 }} aria-label={social.label}>
-                  <social.icon className="w-5 h-5" />
-                </motion.a>
+              {[{ icon: Facebook, label: 'Facebook' }, { icon: Instagram, label: 'Instagram' }, { icon: Mail, label: 'Email' }].map((social, i) => (
+                <motion.a key={i} href="#" className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-amber-200/40 hover:text-amber-300 transition-colors" whileHover={{ y: -2 }} aria-label={social.label}><social.icon className="w-5 h-5" /></motion.a>
               ))}
             </div>
             <div className="mt-4 flex items-center gap-2 text-amber-200/40 text-sm"><span>🇵🇭</span><span>Made in the Philippines</span></div>
           </div>
         </div>
-        <div className="mt-10 pt-6 border-t border-amber-900/30 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="mt-10 pt-6 border-t border-amber-900/30 dark:border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-amber-200/30 text-xs">&copy; {new Date().getFullYear()} Swalty Banana Chips. All rights reserved.</p>
           <p className="text-amber-200/20 text-xs">Vizkaya Zen Residences, Calajoan, Minglanilla, Cebu 6046, Philippines</p>
         </div>
@@ -1661,38 +1649,48 @@ function Footer() {
 /* ─────────── Main Page ─────────── */
 export default function Home() {
   return (
-    <>
+    <ThemeProvider>
       <style dangerouslySetInnerHTML={{ __html: `
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #fffbeb; }
         ::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #f59e0b, #eab308); border-radius: 99px; }
         ::-webkit-scrollbar-thumb:hover { background: linear-gradient(to bottom, #d97706, #ca8a04); }
         html { scroll-behavior: smooth; }
+        .dark ::-webkit-scrollbar-track { background: #1a1a2e; }
+        .dark ::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #92400e, #78350f); }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        @keyframes meshShift { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(30px, -20px) scale(1.05); } 50% { transform: translate(-20px, 30px) scale(0.95); } 75% { transform: translate(10px, 10px) scale(1.02); } }
       ` }} />
-      <div className="min-h-screen flex flex-col bg-white">
+      <div className="min-h-screen flex flex-col bg-white dark:bg-gray-900 transition-colors duration-300">
+        <PromoBanner />
         <ScrollProgressBar />
         <Navbar />
+        <ToastContainer />
         <main className="flex-1">
           <HeroSection />
           <WaveDivider color="rgb(255,255,255)" />
           <AboutSection />
           <FeaturesSection />
+          <DiagonalDivider color="rgb(120,53,15)" direction="right" />
           <StatsSection />
           <NutritionSection />
           <GallerySection />
           <VideoSection />
+          <BlobDivider color="rgb(255,255,255)" />
           <ProcessSection />
           <ReviewsSection />
           <FAQSection />
           <ProductVariantsSection />
           <NewsletterSection />
+          <StoreLocatorSection />
           <ContactSection />
         </main>
         <Footer />
         <BackToTopButton />
         <ShareButton />
         <ChatbotWidget />
+        <CookieConsent />
       </div>
-    </>
+    </ThemeProvider>
   )
 }
