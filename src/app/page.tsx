@@ -894,9 +894,33 @@ function Navbar() {
 
   useEffect(() => {
     const sections = NAV_ITEMS.map((item) => document.querySelector(item.href)).filter(Boolean) as Element[]
-    const observer = new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) setActiveSection(`#${entry.target.id}`) }) }, { rootMargin: '-40% 0px -55% 0px' })
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveSection(`#${entry.target.id}`)
+        }
+      })
+    }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 })
     sections.forEach((s) => observer.observe(s))
-    return () => observer.disconnect()
+
+    // Fallback: on scroll, check which section is closest to top
+    const onScroll = () => {
+      const scrollY = window.scrollY + window.innerHeight * 0.3
+      let closest: { id: string; dist: number } | null = null
+      sections.forEach((s) => {
+        const top = (s as HTMLElement).offsetTop
+        const dist = Math.abs(scrollY - top)
+        if (!closest || dist < closest.dist) closest = { id: s.id, dist }
+      })
+      if (closest) setActiveSection(`#${closest.id}`)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [])
 
   const scrollTo = useCallback((href: string) => { setMobileOpen(false); const el = document.querySelector(href); if (el) el.scrollIntoView({ behavior: 'smooth' }) }, [])
