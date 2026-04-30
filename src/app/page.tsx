@@ -2018,7 +2018,7 @@ function StoreLocatorSection() {
 /* ─────────── CTA / Contact Section ─────────── */
 function ContactSection() {
   return (
-    <AnimatedSection id="contact" className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-br from-amber-50 via-amber-100 to-yellow-50 dark:from-[#78350f] dark:to-[#451a03]">
+    <AnimatedSection id="contact" className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-br from-amber-50 via-amber-100 to-yellow-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
       <FloatingChips />
       <NoiseOverlay />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -2028,20 +2028,20 @@ function ContactSection() {
               <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-400/20">11</span>
               <Badge className="bg-amber-100 dark:bg-yellow-400/20 text-amber-700 dark:text-yellow-300 border-amber-200 dark:border-yellow-400/30"><MapPin className="w-3.5 h-3.5 mr-1" />Visit Us</Badge>
             </motion.div>
-            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>Get Your<span className="bg-gradient-to-r from-amber-500 to-yellow-600 dark:from-yellow-300 dark:to-amber-400 bg-clip-text text-transparent"> Swalty Fix</span></motion.h2>
-            <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-amber-200/60 text-lg leading-relaxed">Walk-in only! Visit us at UC South Campus, Room 901 to get your Swalty Banana Chips. No online orders — just come on over and grab yours fresh!</motion.p>
+            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-white tracking-tight">Visit Us &<span className="bg-gradient-to-r from-amber-500 to-yellow-600 dark:from-yellow-300 dark:to-amber-400 bg-clip-text text-transparent"> Grab Your Swalty</span></motion.h2>
+            <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-gray-300 text-lg leading-relaxed">Walk-in only! Visit us at UC South Campus, Room 901 to get your Swalty Banana Chips. No online orders — just come on over and grab yours fresh!</motion.p>
             <motion.div variants={fadeUp} className="mt-8 space-y-4">
               <a href="tel:09282403319" className="flex items-center gap-4 p-4 rounded-2xl bg-amber-100/80 dark:bg-white/5 backdrop-blur-sm hover:bg-amber-200/80 dark:hover:bg-white/10 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><Phone className="w-5 h-5 text-white" /></div>
-                <div><div className="text-xs text-amber-700/60 dark:text-amber-200/50">Call or Text</div><div className="text-amber-900 dark:text-white font-semibold">0928-240-3319</div></div>
+                <div><div className="text-xs text-amber-700/60 dark:text-amber-300/70">Call or Text</div><div className="text-amber-900 dark:text-white font-semibold">0928-240-3319</div></div>
               </a>
               <a href="mailto:swaltybananachips@gmail.com" className="flex items-center gap-4 p-4 rounded-2xl bg-amber-100/80 dark:bg-white/5 backdrop-blur-sm hover:bg-amber-200/80 dark:hover:bg-white/10 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><Mail className="w-5 h-5 text-white" /></div>
-                <div><div className="text-xs text-amber-700/60 dark:text-amber-200/50">Email</div><div className="text-amber-900 dark:text-white font-semibold">swaltybananachips@gmail.com</div></div>
+                <div><div className="text-xs text-amber-700/60 dark:text-amber-300/70">Email</div><div className="text-amber-900 dark:text-white font-semibold">swaltybananachips@gmail.com</div></div>
               </a>
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-amber-100/80 dark:bg-white/5 backdrop-blur-sm">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center shadow-lg"><MapPin className="w-5 h-5 text-white" /></div>
-                <div><div className="text-xs text-amber-700/60 dark:text-amber-200/50">Location</div><div className="text-amber-900 dark:text-white font-semibold text-sm">Vizkaya Zen Residences, Calajoan, Minglanilla, Cebu 6046</div></div>
+                <div><div className="text-xs text-amber-700/60 dark:text-amber-300/70">Location</div><div className="text-amber-900 dark:text-white font-semibold text-sm">Vizkaya Zen Residences, Calajoan, Minglanilla, Cebu 6046</div></div>
               </div>
             </motion.div>
           </div>
