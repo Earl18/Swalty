@@ -2312,9 +2312,9 @@ function FlavorProfileSection() {
               {/* Background glow */}
               <div className="absolute inset-0 rounded-full bg-gradient-to-br from-amber-100/40 to-yellow-100/20 dark:from-amber-900/10 dark:to-yellow-900/5 blur-sm" />
 
-              {/* Orbit rings */}
-              {[18, 28, 38, 48].map((r, i) => (
-                <div key={`orbit-${i}`} className="absolute rounded-full border border-amber-200/30 dark:border-gray-600/30" style={{ inset: `${50 - r}%` }} />
+              {/* Orbit rings - matching planet distances */}
+              {[55, 85, 115, 145].map((r, i) => (
+                <div key={`orbit-${i}`} className="absolute rounded-full border border-amber-200/30 dark:border-gray-600/30" style={{ left: `calc(50% - ${r}px)`, top: `calc(50% - ${r}px)`, width: r * 2, height: r * 2 }} />
               ))}
 
               {/* Orbiting dashed ring decoration */}
@@ -2343,7 +2343,7 @@ function FlavorProfileSection() {
 
               {/* Planets (flavor orbs) orbiting at different distances */}
               {FLAVOR_PROFILES.map((flavor, i) => {
-                const orbitRadius = [18, 28, 38, 48][i] // % from center
+                const orbitRadiusPx = [55, 85, 115, 145][i] // px from center
                 const orbitDuration = [8, 14, 22, 32][i] // seconds per revolution
                 const planetSize = i === 2 ? 44 : i === 0 ? 36 : 38 // Crunchiness is biggest
                 const startAngle = i * 90 // spread them out initially
@@ -2362,9 +2362,9 @@ function FlavorProfileSection() {
                     transition={{ duration: orbitDuration, repeat: Infinity, ease: 'linear' }}
                   >
                     <motion.div
-                      className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer"
-                      style={{ left: 0, top: `${-orbitRadius}%` }}
-                      animate={{ rotate: [0, -startAngle - 360] }}
+                      className="absolute cursor-pointer"
+                      style={{ left: -planetSize / 2, top: -(orbitRadiusPx + planetSize / 2) }}
+                      animate={{ rotate: [0, -(startAngle + 360)] }}
                       transition={{ duration: orbitDuration, repeat: Infinity, ease: 'linear' }}
                       onMouseEnter={() => setHoveredFlavor(i)}
                       onMouseLeave={() => setHoveredFlavor(null)}
