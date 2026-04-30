@@ -1521,36 +1521,33 @@ function ReviewFormModal({ open, onClose, onSubmitted }: { open: boolean; onClos
 /* ─────────── Reviews Types & Card ─────────── */
 type UserReview = { id: string; name: string; location: string; rating: number; text: string; avatar: string; createdAt: string }
 
-const REVIEW_MAX_CHARS = 120
+function ReviewCard({ review, onReadMore }: { review: UserReview; onReadMore: (review: UserReview) => void }) {
+  const textRef = useRef<HTMLParagraphElement>(null)
+  const [isLong, setIsLong] = useState(false)
 
-function ReviewCard({ review }: { review: UserReview }) {
-  const [expanded, setExpanded] = useState(false)
-  const isLong = review.text.length > REVIEW_MAX_CHARS
-  const displayText = isLong && !expanded ? review.text.slice(0, REVIEW_MAX_CHARS).trimEnd() + '…' : review.text
+  useEffect(() => {
+    if (textRef.current) {
+      setIsLong(textRef.current.scrollHeight > textRef.current.clientHeight + 2)
+    }
+  }, [review.text])
 
   return (
     <Card className="h-full border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 rounded-2xl bg-white/40 dark:bg-gray-800/40 backdrop-blur-xl border border-white/30 dark:border-gray-700/30 hover:shadow-xl transition-shadow duration-300 flex flex-col">
-      <CardContent className="p-6 md:p-8 flex flex-col flex-1">
+      <CardContent className="p-6 md:p-8 flex flex-col h-full">
         <div className="flex items-center justify-between mb-4">
           <Quote className="w-8 h-8 text-amber-400 dark:text-amber-500" />
           <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-2 py-0.5"><CheckCircle2 className="w-3 h-3 mr-1" />Verified</Badge>
         </div>
-        <div className="flex-1">
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed">&ldquo;{displayText}&rdquo;</p>
-          {isLong && (
-            <button
-              onClick={() => setExpanded(!expanded)}
-              className="mt-1 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors inline-flex items-center gap-1"
-            >
-              {expanded ? (
-                <><ChevronUp className="w-3.5 h-3.5" />Show less</>
-              ) : (
-                <><ChevronDown className="w-3.5 h-3.5" />Read more</>
-              )}
-            </button>
-          )}
-        </div>
-        <div className="flex items-center gap-1 mt-4">
+        <p ref={textRef} className="text-gray-600 dark:text-gray-300 leading-relaxed line-clamp-3 min-h-[4.5em]">&ldquo;{review.text}&rdquo;</p>
+        {isLong && (
+          <button
+            onClick={() => onReadMore(review)}
+            className="mt-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors inline-flex items-center gap-1"
+          >
+            <ChevronDown className="w-3.5 h-3.5" />Read more
+          </button>
+        )}
+        <div className="flex items-center gap-1 mt-auto pt-4">
           {[...Array(5)].map((_, j) => (
             <Star key={j} className={`w-4 h-4 ${j < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 dark:text-gray-600'}`} />
           ))}
@@ -1568,6 +1565,48 @@ function ReviewCard({ review }: { review: UserReview }) {
   )
 }
 
+/* ─────────── Review Detail Modal ─────────── */
+function ReviewDetailModal({ review, open, onClose }: { review: UserReview | null; open: boolean; onClose: () => void }) {
+  if (!review) return null
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+          <motion.div initial={{ scale: 0.9, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 30 }} transition={{ type: 'spring', stiffness: 300, damping: 25 }} className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-gradient-to-r from-amber-500 to-yellow-400 p-6 rounded-t-3xl">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl">{review.avatar || '🧑'}</div>
+                  <div>
+                    <div className="font-bold text-amber-900">{review.name}</div>
+                    <div className="text-amber-800/70 text-sm flex items-center gap-1"><MapPin className="w-3 h-3" />{review.location}</div>
+                  </div>
+                </div>
+                <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors"><X className="w-4 h-4 text-amber-900" /></button>
+              </div>
+            </div>
+            <div className="p-6 md:p-8 space-y-4">
+              <div className="flex items-center gap-1">
+                {[...Array(5)].map((_, j) => (
+                  <Star key={j} className={`w-5 h-5 ${j < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 dark:text-gray-600'}`} />
+                ))}
+                <span className="ml-2 text-sm font-semibold text-amber-700 dark:text-amber-300">{review.rating}/5</span>
+              </div>
+              <div className="relative">
+                <Quote className="w-10 h-10 text-amber-200 dark:text-amber-700 absolute -top-2 -left-2" />
+                <p className="text-gray-600 dark:text-gray-300 leading-relaxed pl-6">&ldquo;{review.text}&rdquo;</p>
+              </div>
+              <div className="text-xs text-gray-400 dark:text-gray-500 pt-2 border-t border-amber-100/50 dark:border-gray-700/50">
+                {new Date(review.createdAt).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
 /* ─────────── Reviews Section (customer reviews only + write review) ─────────── */
 
 function ReviewsSection() {
@@ -1575,6 +1614,7 @@ function ReviewsSection() {
   const [reviewModalOpen, setReviewModalOpen] = useState(false)
   const [userReviews, setUserReviews] = useState<UserReview[]>([])
   const [cardsPerPage, setCardsPerPage] = useState(1)
+  const [detailReview, setDetailReview] = useState<UserReview | null>(null)
 
   // Responsive: detect how many cards per page
   useEffect(() => {
@@ -1676,7 +1716,7 @@ function ReviewsSection() {
                 {userReviews
                   .slice(safePage * cardsPerPage, safePage * cardsPerPage + cardsPerPage)
                   .map((review, i) => (
-                    <ReviewCard key={review.id || `review-${i}`} review={review} />
+                    <ReviewCard key={review.id || `review-${i}`} review={review} onReadMore={setDetailReview} />
                   ))}
               </motion.div>
             </AnimatePresence>
@@ -1706,6 +1746,7 @@ function ReviewsSection() {
         </motion.div>
       </div>
       <ReviewFormModal open={reviewModalOpen} onClose={() => setReviewModalOpen(false)} onSubmitted={handleReviewSubmitted} />
+      <ReviewDetailModal review={detailReview} open={!!detailReview} onClose={() => setDetailReview(null)} />
     </AnimatedSection>
   )
 }
