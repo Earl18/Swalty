@@ -1287,7 +1287,7 @@ function GallerySection() {
 
         <motion.div variants={fadeUp} className="mb-12">
           <h3 className="text-center text-sm font-bold text-amber-700 dark:text-amber-400 uppercase tracking-widest mb-4">Before & After</h3>
-          <div className="max-w-2xl mx-auto"><ImageComparisonSlider beforeSrc="/images/product-label.jpg" afterSrc="/images/chips-closeup.png" beforeLabel="Packaging" afterLabel="Close-up" /></div>
+          <div className="max-w-2xl mx-auto"><ImageComparisonSlider beforeSrc="/images/raw-banana-slices.png" afterSrc="/images/crispy-banana-chips.png" beforeLabel="Raw Sliced Bananas" afterLabel="Crispy Banana Chips" /></div>
         </motion.div>
 
         <motion.div variants={fadeUp} className="relative">

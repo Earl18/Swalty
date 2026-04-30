@@ -741,3 +741,26 @@ Stage Summary:
 - Uses TrendingUp icon instead of Store icon
 - Animated counter counts from 0.0 to 1.5 with peso prefix
 - Zero errors, lint passing, dev server running
+
+---
+Task ID: 13
+Agent: main
+Task: Replace packaging closeup comparison with raw vs cooked banana before/after images
+
+Work Log:
+- Found ImageComparisonSlider in Gallery section using product-label.jpg (Packaging) and chips-closeup.png (Close-up)
+- Generated two new AI images using z-ai CLI:
+  - `/images/raw-banana-slices.png` — Top-down view of fresh raw banana slices on wooden cutting board
+  - `/images/crispy-banana-chips.png` — Top-down view of golden crispy fried banana chips on ceramic plate
+- Updated ImageComparisonSlider props:
+  - beforeSrc: product-label.jpg → raw-banana-slices.png
+  - afterSrc: chips-closeup.png → crispy-banana-chips.png
+  - beforeLabel: Packaging → Raw Sliced Bananas
+  - afterLabel: Close-up → Crispy Banana Chips
+- Lint passing, dev server compiling successfully
+
+Stage Summary:
+- Before & After comparison now shows the actual transformation: raw uncooked sliced bananas → cooked crispy fried banana chips
+- Two new AI-generated food photography images added to /public/images/
+- Labels updated from Packaging/Close-up to Raw Sliced Bananas/Crispy Banana Chips
+- Zero errors, lint passing, dev server running
