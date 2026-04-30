@@ -63,9 +63,9 @@ const FAQ_ITEMS = [
   { q: 'What ingredients are in Swalty Banana Chips?', a: 'Our banana chips contain just four simple ingredients: fresh bananas, premium vegetable oil, a touch of sugar, and iodized salt. No artificial flavors, colors, or preservatives — ever.' },
   { q: 'Are Swalty Banana Chips suitable for children?', a: 'Absolutely! Our chips are made with natural ingredients and are suitable for all ages. They\'re a great alternative to heavily processed snacks. Just keep in mind they contain natural sugars from bananas.' },
   { q: 'How should I store my banana chips?', a: 'Store in a cool, dry place away from direct sunlight. Once opened, consume within a few days for the best crunch. Reseal the pack tightly to maintain freshness.' },
-  { q: 'Do you offer nationwide shipping?', a: 'Yes! We ship anywhere in the Philippines. For Cebu-based orders, we also offer local delivery. Contact us directly for bulk orders and special arrangements.' },
+  { q: 'Do you offer delivery or shipping?', a: 'We currently operate on a walk-in basis only. Visit us at University of Cebu South Campus, New Building, 9th Floor, Room 901 to grab your Swalty fix! For bulk inquiries, contact us directly.' },
   { q: 'Is the packaging eco-friendly?', a: 'Yes! We use food-grade multi-layer paper packaging that is safe for food contact, oil-resistant, and designed with environmental consciousness in mind.' },
-  { q: 'Can I order in bulk for events or reselling?', a: 'Definitely! We offer special pricing for bulk and wholesale orders. Reach out to us via phone or email, and we\'ll work out the best deal for you.' },
+  { q: 'Can I buy in bulk for events or reselling?', a: 'Definitely! We offer special pricing for bulk and wholesale purchases. Visit us at UC South Campus, Room 901 or reach out via phone or email, and we\'ll work out the best deal for you.' },
 ]
 
 const PRODUCT_VARIANTS = [
@@ -93,7 +93,7 @@ const STORE_LOCATIONS = [
 ]
 
 const RECIPE_PAIRINGS = [
-  { name: 'Morning Coffee Crunch', description: 'Pair with your favorite brew for the perfect breakfast combo. The salty-sweet crunch complements rich coffee beautifully.', icon: Coffee, color: 'from-amber-700 to-yellow-800', emoji: '☕' },
+  { name: 'Morning Coffee Swalty', description: 'Pair with your favorite brew for the perfect breakfast combo. The salty-sweet crunch complements rich coffee beautifully.', icon: Coffee, color: 'from-amber-700 to-yellow-800', emoji: '☕' },
   { name: 'Tropical Sundae Top', description: 'Crush over vanilla ice cream with fresh mango slices for a Filipino-inspired sundae that hits every note.', icon: Cherry, color: 'from-pink-400 to-rose-500', emoji: '🍨' },
   { name: 'Merienda Platter', description: 'Serve alongside dried mangoes, polvoron, and peanuts for the ultimate Filipino snack spread.', icon: Utensils, color: 'from-emerald-500 to-green-600', emoji: '🍽️' },
 ]
@@ -296,7 +296,7 @@ function PromoBanner({ children }: { children: React.ReactNode }) {
           {!dismissed && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0, transition: { duration: 0.25, ease: 'easeInOut' } }} className="overflow-hidden">
               <div className="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 px-4 py-2 flex items-center justify-center gap-3 relative">
-                <span className="text-xs sm:text-sm font-semibold text-amber-900 text-center">🎉 Free shipping on orders over ₱200! Use code <span className="font-bold underline">SWALTY200</span></span>
+                <span className="text-xs sm:text-sm font-semibold text-amber-900 text-center">🍌 Visit us at UC South Campus, Room 901 — Walk-in only!</span>
                 <button onClick={dismiss} className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white/20 hover:bg-white/40 flex items-center justify-center transition-colors" aria-label="Dismiss promotional banner"><X className="w-3 h-3 text-amber-900" /></button>
               </div>
             </motion.div>
@@ -899,7 +899,7 @@ function Navbar() {
                 {theme === 'dark' ? <motion.div key="moon" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}><Moon className="w-5 h-5" /></motion.div> : <motion.div key="sun" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }}><Sun className="w-5 h-5" /></motion.div>}
               </AnimatePresence>
             </motion.button>
-            <motion.button onClick={() => scrollTo('#contact')} className="ml-2 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full text-sm font-bold shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-shadow" whileHover={{ scale: 1.05, y: -1 }} whileTap={{ scale: 0.95 }} aria-label="Order now">Order Now</motion.button>
+            <motion.button onClick={() => scrollTo('#contact')} className="ml-2 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full text-sm font-bold shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-shadow" whileHover={{ scale: 1.05, y: -1 }} whileTap={{ scale: 0.95 }} aria-label="Visit us">Visit Us</motion.button>
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
@@ -918,7 +918,7 @@ function Navbar() {
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="lg:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-2xl border-t border-amber-100 dark:border-gray-700 overflow-hidden">
             <div className="px-4 py-4 space-y-1">
               {NAV_ITEMS.map((item, i) => { const isActive = activeSection === item.href; return (<motion.button key={item.href} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05, duration: 0.3 }} onClick={() => scrollTo(item.href)} className={`block w-full text-left px-4 py-3 rounded-xl font-medium transition-colors ${isActive ? 'bg-amber-50 dark:bg-gray-800 text-amber-700 dark:text-amber-400 shadow-sm' : 'text-amber-900 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-800'}`}>{item.label}</motion.button>) })}
-              <motion.button initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_ITEMS.length * 0.05 }} onClick={() => scrollTo('#contact')} className="w-full mt-2 px-5 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-xl text-sm font-bold">Order Now 🍌</motion.button>
+              <motion.button initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_ITEMS.length * 0.05 }} onClick={() => scrollTo('#contact')} className="w-full mt-2 px-5 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-xl text-sm font-bold">Visit Us 🍌</motion.button>
             </div>
           </motion.div>
         )}
@@ -977,7 +977,7 @@ function HeroSection() {
               <div className="absolute inset-0 animate-[runningBorder_2s_linear_infinite]" style={{ background: 'conic-gradient(from 0deg, #f59e0b, #eab308, #fbbf24, transparent 40%, transparent 60%, #f59e0b)' }} />
             </div>
             <Button onClick={() => document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' })} size="lg" className="relative bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 hover:from-amber-600 hover:to-yellow-500 font-bold px-6 py-4 md:px-8 md:py-5 text-sm md:text-base rounded-full shadow-xl shadow-amber-400/25 hover:shadow-amber-400/40 transition-all">
-              Order Now <ArrowRight className="w-4 h-4 md:w-5 md:h-5 ml-2" />
+              Visit Us <ArrowRight className="w-4 h-4 md:w-5 md:h-5 ml-2" />
             </Button>
           </MagneticButton>
           <Button onClick={() => document.querySelector('#gallery')?.scrollIntoView({ behavior: 'smooth' })} size="lg" variant="outline" className="border-2 border-amber-400/60 dark:border-white/30 text-amber-800 dark:text-white hover:bg-amber-100/50 dark:hover:bg-white/10 backdrop-blur-sm px-6 py-4 md:px-8 md:py-5 text-sm md:text-base rounded-full">Explore <ChevronDown className="w-4 h-4 md:w-5 md:h-5 ml-2" /></Button>
@@ -1329,7 +1329,7 @@ function VideoSection() {
             <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-400/20">05</span>
             <Badge className="bg-amber-100 dark:bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-400/30"><Play className="w-3.5 h-3.5 mr-1" />Watch</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>See the<span className="bg-gradient-to-r from-amber-500 to-yellow-600 dark:from-yellow-300 dark:to-amber-400 bg-clip-text text-transparent"> Crunch</span></motion.h2>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>See the<span className="bg-gradient-to-r from-amber-500 to-yellow-600 dark:from-yellow-300 dark:to-amber-400 bg-clip-text text-transparent"> Swalty</span></motion.h2>
           <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-amber-200/60 text-lg">Watch how we craft Swalty Banana Chips — from farm to pack</motion.p>
         </div>
 
@@ -1840,7 +1840,7 @@ function ProductVariantsSection() {
             <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">09</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><ShoppingBag className="w-3.5 h-3.5 mr-1" />Products</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Grab Your<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Crunch</span></motion.h2>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Grab Your<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Swalty</span></motion.h2>
           <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Our signature 120g pack — crispy, salty, irresistible. Buy more, save more!</motion.p>
         </div>
 
@@ -1868,7 +1868,7 @@ function ProductVariantsSection() {
                     <span className="text-lg font-bold text-amber-900 dark:text-amber-200 w-8 text-center">{quantities[i]}</span>
                     <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.min(10, v + 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors" aria-label="Increase quantity"><Plus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button>
                   </div>
-                  <Button onClick={(e) => { e.stopPropagation(); openOrderModal(i) }} className={`w-full rounded-full font-bold ${selectedVariant === i ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 shadow-lg shadow-amber-400/25' : 'bg-amber-100 dark:bg-gray-700 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-gray-600'}`}>Order Now</Button>
+                  <Button onClick={(e) => { e.stopPropagation(); document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' }) }} className={`w-full rounded-full font-bold ${selectedVariant === i ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 shadow-lg shadow-amber-400/25' : 'bg-amber-100 dark:bg-gray-700 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-gray-600'}`}>Visit Us</Button>
                 </CardContent>
               </Card>
             </motion.div>
@@ -1933,7 +1933,7 @@ function StoreLocatorSection() {
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><MapPin className="w-3.5 h-3.5 mr-1" />Where to Buy</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Find Swalty<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Near You</span></motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Come visit us and grab your crunch fresh!</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Come visit us and grab your Swalty fresh!</motion.p>
         </div>
 
         <motion.div variants={fadeUp} className="max-w-2xl mx-auto">
@@ -1993,10 +1993,10 @@ function ContactSection() {
           <div>
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-4">
               <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-400/20">11</span>
-              <Badge className="bg-amber-100 dark:bg-yellow-400/20 text-amber-700 dark:text-yellow-300 border-amber-200 dark:border-yellow-400/30"><Package className="w-3.5 h-3.5 mr-1" />Order Now</Badge>
+              <Badge className="bg-amber-100 dark:bg-yellow-400/20 text-amber-700 dark:text-yellow-300 border-amber-200 dark:border-yellow-400/30"><MapPin className="w-3.5 h-3.5 mr-1" />Visit Us</Badge>
             </motion.div>
             <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>Get Your<span className="bg-gradient-to-r from-amber-500 to-yellow-600 dark:from-yellow-300 dark:to-amber-400 bg-clip-text text-transparent"> Swalty Fix</span></motion.h2>
-            <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-amber-200/60 text-lg leading-relaxed">Ready to experience the crunch? Contact us to place your order. We offer local delivery across Cebu and shipping nationwide.</motion.p>
+            <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-amber-200/60 text-lg leading-relaxed">Walk-in only! Visit us at UC South Campus, Room 901 to get your Swalty Banana Chips. No online orders — just come on over and grab yours fresh!</motion.p>
             <motion.div variants={fadeUp} className="mt-8 space-y-4">
               <a href="tel:09282403319" className="flex items-center gap-4 p-4 rounded-2xl bg-amber-100/80 dark:bg-white/5 backdrop-blur-sm hover:bg-amber-200/80 dark:hover:bg-white/10 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><Phone className="w-5 h-5 text-white" /></div>
@@ -2136,7 +2136,7 @@ function StickyCTABar() {
                 onClick={() => document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' })}
                 className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold px-5 py-2.5 shadow-lg shadow-amber-400/25 flex-shrink-0 text-sm"
               >
-                Order Now 🍌
+                Visit Us 🍌
               </Button>
             </div>
           </div>
@@ -2338,11 +2338,11 @@ function SocialProofNotification() {
   const [currentProof, setCurrentProof] = useState(0)
 
   const proofs = useMemo(() => [
-    { name: 'Maria from Cebu', action: 'just ordered', item: 'Family Pack', time: '2 min ago', avatar: '👩' },
-    { name: 'Juan from Manila', action: 'purchased', item: 'Party Bundle', time: '5 min ago', avatar: '👨' },
-    { name: 'Anna from Davao', action: 'left a 5-star review', item: '', time: '8 min ago', avatar: '👩‍🦱' },
-    { name: 'Marco from CDO', action: 'just ordered', item: 'Regular Pack x3', time: '12 min ago', avatar: '🧑' },
-    { name: 'Rosa from Iloilo', action: 'purchased', item: 'Family Pack', time: '15 min ago', avatar: '👩‍🦰' },
+    { name: 'Maria from Cebu', action: 'visited and bought', item: '6 Packs', time: '2 min ago', avatar: '👩' },
+    { name: 'Juan from Cebu City', action: 'dropped by for', item: '3 Packs', time: '5 min ago', avatar: '👨' },
+    { name: 'Anna from Cebu', action: 'left a 5-star review', item: '', time: '8 min ago', avatar: '👩‍🦱' },
+    { name: 'Marco from UC', action: 'visited and bought', item: '1 Pack', time: '12 min ago', avatar: '🧑' },
+    { name: 'Rosa from Cebu', action: 'dropped by for', item: '6 Packs', time: '15 min ago', avatar: '👩‍🦰' },
   ], [])
 
   useEffect(() => {
@@ -2505,7 +2505,7 @@ function Footer() {
         <div className="mt-12 pt-6 border-t border-amber-200 dark:border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-amber-700/40 dark:text-amber-200/30 text-xs">&copy; {new Date().getFullYear()} Swalty Banana Chips. All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <span className="text-amber-700/30 dark:text-amber-200/20 text-xs">🍌 Crunch with purpose</span>
+            <span className="text-amber-700/30 dark:text-amber-200/20 text-xs">🍌 Swalty with purpose</span>
             <span className="text-amber-700/30 dark:text-amber-200/20 text-xs">•</span>
             <p className="text-amber-700/30 dark:text-amber-200/20 text-xs">Minglanilla, Cebu 6046</p>
           </div>
