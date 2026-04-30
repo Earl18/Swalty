@@ -2319,10 +2319,16 @@ function FlavorProfileSection() {
                   animate={{ scale: hoveredFlavor !== null ? 1.05 : 1 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <span className="text-5xl block mb-2">{hoveredFlavor !== null ? FLAVOR_PROFILES[hoveredFlavor].icon : '🍌'}</span>
-                  <span className="text-sm font-bold text-amber-900 dark:text-amber-200">
-                    {hoveredFlavor !== null ? FLAVOR_PROFILES[hoveredFlavor].name : 'Swalty'}
-                  </span>
+                  {hoveredFlavor !== null ? (
+                    <>
+                      <span className="text-5xl block mb-2">{FLAVOR_PROFILES[hoveredFlavor].icon}</span>
+                      <span className="text-sm font-bold text-amber-900 dark:text-amber-200">{FLAVOR_PROFILES[hoveredFlavor].name}</span>
+                    </>
+                  ) : (
+                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border-2 border-amber-300/50 shadow-lg shadow-amber-400/20 mx-auto mb-1">
+                      <img src="/images/logo.jpg" alt="Swalty Logo" className="w-full h-full object-cover" />
+                    </div>
+                  )}
                 </motion.div>
               </div>
               {/* Flavor dots positioned around the circle */}
