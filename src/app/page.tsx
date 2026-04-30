@@ -8,7 +8,7 @@ import {
   Sparkles, Award, Clock, Users, ArrowRight, CheckCircle2,
   Zap, Globe, Package, Quote, ChevronLeft, ChevronRight,
   Volume2, VolumeX, ArrowUp, Send, Flame, Droplets, Wheat,
-  CircleDot
+  CircleDot, MessageCircle, ShoppingBag, Minus, Plus, Loader2, Crown, Gift, Bot
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -24,6 +24,7 @@ const NAV_ITEMS = [
   { label: 'Video', href: '#video' },
   { label: 'Process', href: '#process' },
   { label: 'Reviews', href: '#reviews' },
+  { label: 'Products', href: '#products' },
   { label: 'FAQ', href: '#faq' },
   { label: 'Contact', href: '#contact' },
 ]
@@ -178,6 +179,33 @@ const FAQ_ITEMS = [
   {
     q: 'Can I order in bulk for events or reselling?',
     a: 'Definitely! We offer special pricing for bulk and wholesale orders. Reach out to us via phone or email, and we\'ll work out the best deal for you.',
+  },
+]
+
+const PRODUCT_VARIANTS = [
+  {
+    name: 'Regular Pack',
+    price: '₱35',
+    description: 'Perfect for snacking solo. A generous handful of crispy goodness in a convenient pocket-sized pack.',
+    icon: '🍌',
+    features: ['Single serve', 'On-the-go size', 'Resealable pack'],
+    popular: false,
+  },
+  {
+    name: 'Family Pack',
+    price: '₱65',
+    description: 'Ideal for sharing with loved ones. Double the chips, double the joy — perfect for movie nights and bonding.',
+    icon: '👨‍👩‍👧‍👦',
+    features: ['Family size', 'Great for sharing', 'Best value'],
+    popular: true,
+  },
+  {
+    name: 'Party Bundle',
+    price: '₱120',
+    description: 'The ultimate bundle for celebrations, fiestas, and barkada hangouts. Nobody goes home without a crunch!',
+    icon: '🎉',
+    features: ['3 packs included', 'Party-ready', 'Bulk savings'],
+    popular: false,
   },
 ]
 
@@ -1264,13 +1292,21 @@ function NewsletterSection() {
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (email) {
-      setSubmitted(true)
-      setEmail('')
-      setTimeout(() => setSubmitted(false), 4000)
+    if (!email) return
+    try {
+      await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+    } catch {
+      // Still show success for UX
     }
+    setSubmitted(true)
+    setEmail('')
+    setTimeout(() => setSubmitted(false), 4000)
   }
 
   return (
@@ -1417,6 +1453,254 @@ function ContactSection() {
   )
 }
 
+/* ─────────── Product Variants Section ─────────── */
+function ProductVariantsSection() {
+  const [selectedVariant, setSelectedVariant] = useState(1)
+  const [quantities, setQuantities] = useState([1, 1, 1])
+
+  return (
+    <AnimatedSection id="products" className="relative py-20 md:py-32 bg-gradient-to-b from-amber-50/30 to-white overflow-hidden">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <motion.div variants={fadeUp}>
+            <Badge className="mb-4 bg-amber-50 text-amber-700 border-amber-200">
+              <ShoppingBag className="w-3.5 h-3.5 mr-1" />
+              Products
+            </Badge>
+          </motion.div>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 tracking-tight">
+            Choose Your
+            <span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Crunch</span>
+          </motion.h2>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500">
+            Whether you&apos;re snacking solo or feeding a crowd, we&apos;ve got the perfect pack for you.
+          </motion.p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+          {PRODUCT_VARIANTS.map((variant, i) => (
+            <motion.div key={i} variants={fadeUp}>
+              <Card
+                className={`relative overflow-hidden rounded-2xl transition-all duration-500 cursor-pointer group ${
+                  selectedVariant === i
+                    ? 'border-2 border-amber-400 shadow-xl shadow-amber-400/20 scale-[1.02]'
+                    : 'border border-gray-100 shadow-lg shadow-amber-900/5 hover:shadow-xl hover:border-amber-200'
+                }`}
+                onClick={() => setSelectedVariant(i)}
+              >
+                {variant.popular && (
+                  <div className="absolute top-4 right-4 z-10">
+                    <Badge className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 border-0 font-bold shadow-md">
+                      <Crown className="w-3 h-3 mr-1" />
+                      Best Value
+                    </Badge>
+                  </div>
+                )}
+                <CardContent className="p-6 md:p-8 text-center">
+                  <div className="text-5xl mb-4">{variant.icon}</div>
+                  <h3 className="text-xl font-bold text-amber-900 mb-2">{variant.name}</h3>
+                  <div className="text-4xl font-extrabold text-amber-600 mb-3">{variant.price}</div>
+                  <p className="text-gray-500 text-sm leading-relaxed mb-5">{variant.description}</p>
+
+                  <div className="space-y-2 mb-6">
+                    {variant.features.map((feat, j) => (
+                      <div key={j} className="flex items-center gap-2 text-sm text-amber-800">
+                        <CheckCircle2 className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                        {feat}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Quantity Selector */}
+                  <div className="flex items-center justify-center gap-3 mb-4">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setQuantities((q) => q.map((v, idx) => idx === i ? Math.max(1, v - 1) : v))
+                      }}
+                      className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 flex items-center justify-center transition-colors"
+                    >
+                      <Minus className="w-4 h-4 text-amber-700" />
+                    </button>
+                    <span className="text-lg font-bold text-amber-900 w-8 text-center">{quantities[i]}</span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setQuantities((q) => q.map((v, idx) => idx === i ? Math.min(10, v + 1) : v))
+                      }}
+                      className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 flex items-center justify-center transition-colors"
+                    >
+                      <Plus className="w-4 h-4 text-amber-700" />
+                    </button>
+                  </div>
+
+                  <Button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className={`w-full rounded-full font-bold ${
+                      selectedVariant === i
+                        ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 shadow-lg shadow-amber-400/25'
+                        : 'bg-amber-100 text-amber-800 hover:bg-amber-200'
+                    }`}
+                  >
+                    Order Now
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </AnimatedSection>
+  )
+}
+
+/* ─────────── Chatbot Widget ─────────── */
+function ChatbotWidget() {
+  const [open, setOpen] = useState(false)
+  const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([
+    { role: 'assistant', content: 'Hi there! 🍌 I\'m Swalty\'s assistant. Ask me anything about our banana chips!' },
+  ])
+  const [input, setInput] = useState('')
+  const [loading, setLoading] = useState(false)
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  const sendMessage = async () => {
+    if (!input.trim() || loading) return
+    const userMsg = input.trim()
+    setInput('')
+    setMessages((prev) => [...prev, { role: 'user', content: userMsg }])
+    setLoading(true)
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: userMsg,
+          history: messages.slice(-6),
+        }),
+      })
+      const data = await res.json()
+      setMessages((prev) => [...prev, { role: 'assistant', content: data.reply || 'Sorry, I couldn\'t process that.' }])
+    } catch {
+      setMessages((prev) => [...prev, { role: 'assistant', content: 'Oops! Something went wrong. Please try again.' }])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
+  }, [messages])
+
+  return (
+    <>
+      {/* Floating Button */}
+      <motion.button
+        onClick={() => setOpen(!open)}
+        className="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-amber-500 to-yellow-400 text-amber-900 shadow-xl shadow-amber-400/30 hover:shadow-amber-400/50 flex items-center justify-center transition-shadow"
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        aria-label="Chat with us"
+      >
+        <AnimatePresence mode="wait">
+          {open ? (
+            <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
+              <X className="w-6 h-6" />
+            </motion.div>
+          ) : (
+            <motion.div key="open" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }}>
+              <MessageCircle className="w-6 h-6" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.button>
+
+      {/* Chat Panel */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className="fixed bottom-24 left-6 z-40 w-[340px] max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl shadow-amber-900/10 border border-amber-100 overflow-hidden"
+          >
+            {/* Header */}
+            <div className="bg-gradient-to-r from-amber-500 to-yellow-400 p-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                <Bot className="w-5 h-5 text-amber-900" />
+              </div>
+              <div>
+                <div className="font-bold text-amber-900 text-sm">Swalty Assistant</div>
+                <div className="text-amber-800/70 text-xs">Ask about our banana chips!</div>
+              </div>
+            </div>
+
+            {/* Messages */}
+            <div ref={scrollRef} className="h-72 overflow-y-auto p-4 space-y-3">
+              {messages.map((msg, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
+                    msg.role === 'user'
+                      ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-br-sm'
+                      : 'bg-amber-50 text-amber-900 rounded-bl-sm'
+                  }`}>
+                    {msg.content}
+                  </div>
+                </motion.div>
+              ))}
+              {loading && (
+                <div className="flex justify-start">
+                  <div className="bg-amber-50 px-4 py-3 rounded-2xl rounded-bl-sm">
+                    <div className="flex gap-1">
+                      <span className="w-2 h-2 bg-amber-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-2 h-2 bg-amber-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-2 h-2 bg-amber-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Input */}
+            <div className="p-3 border-t border-amber-100">
+              <form
+                onSubmit={(e) => { e.preventDefault(); sendMessage() }}
+                className="flex gap-2"
+              >
+                <Input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask about Swalty..."
+                  className="flex-1 bg-amber-50/50 border-amber-100 focus:ring-amber-300 text-sm"
+                  disabled={loading}
+                />
+                <Button
+                  type="submit"
+                  size="icon"
+                  disabled={loading || !input.trim()}
+                  className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 hover:from-amber-600 hover:to-yellow-500 rounded-xl flex-shrink-0"
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </form>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
+
 /* ─────────── Footer ─────────── */
 function Footer() {
   return (
@@ -1504,11 +1788,13 @@ export default function Home() {
         <ProcessSection />
         <ReviewsSection />
         <FAQSection />
+        <ProductVariantsSection />
         <NewsletterSection />
         <ContactSection />
       </main>
       <Footer />
       <BackToTopButton />
+      <ChatbotWidget />
     </div>
   )
 }
