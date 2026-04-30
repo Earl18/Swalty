@@ -1374,10 +1374,10 @@ function VideoSection() {
           <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-amber-200/60 text-lg">Watch how we craft Swalty Banana Chips — from farm to pack</motion.p>
         </div>
 
-        <motion.div ref={containerRef} variants={fadeUp} className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/30 group/video" style={{ backgroundColor: '#8B6914' }}>
-          <video ref={videoRef} src="/video/promo.mp4" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Crect width='16' height='9' fill='%238B6914'/%3E%3C/svg%3E" muted={isMuted} loop playsInline autoPlay className="w-full aspect-video object-cover" onClick={togglePlay} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} />
-          {/* Golden-brown tint overlay to hide white tears in video */}
-          <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: 'rgba(107, 66, 38, 0.6)' }} />
+        <motion.div ref={containerRef} variants={fadeUp} className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/30 group/video bg-black">
+          <video ref={videoRef} src="/video/promo.mp4" muted={isMuted} loop playsInline autoPlay className="w-full aspect-video object-cover" onClick={togglePlay} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} />
+          {/* Subtle bottom gradient like the review video */}
+          <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-amber-900/50 to-transparent" />
           <AnimatePresence>
             {!isPlaying && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 flex items-center justify-center bg-black/30 cursor-pointer" onClick={togglePlay}>
