@@ -69,9 +69,9 @@ const FAQ_ITEMS = [
 ]
 
 const PRODUCT_VARIANTS = [
-  { name: 'Regular Pack', price: '₱35', description: 'Perfect for snacking solo. A generous handful of crispy goodness in a convenient pocket-sized pack.', icon: '🍌', features: ['Single serve', 'On-the-go size', 'Resealable pack'], popular: false },
-  { name: 'Family Pack', price: '₱65', description: 'Ideal for sharing with loved ones. Double the chips, double the joy — perfect for movie nights and bonding.', icon: '👨‍👩‍👧‍👦', features: ['Family size', 'Great for sharing', 'Best value'], popular: true },
-  { name: 'Party Bundle', price: '₱120', description: 'The ultimate bundle for celebrations, fiestas, and barkada hangouts. Nobody goes home without a crunch!', icon: '🎉', features: ['3 packs included', 'Party-ready', 'Bulk savings'], popular: false },
+  { name: '1 Pack', price: '₱35', weight: '120g', description: 'The perfect snack size. One pack of crispy, salty goodness — great for merienda or on-the-go munching.', icon: '🍌', features: ['120g per pack', 'Resealable pack', 'Perfect for solo snacking'], popular: false },
+  { name: '3 Packs', price: '₱100', weight: '360g', description: 'Save ₱5! Three packs of crunch — ideal for sharing with family or stocking up for the week.', icon: '👨‍👩‍👧‍👦', features: ['3 × 120g packs', 'Save ₱5', 'Great for sharing'], popular: true },
+  { name: '6 Packs', price: '₱190', weight: '720g', description: 'Save ₱20! Half a dozen packs of golden goodness — perfect for parties, fiestas, and barkada hangouts.', icon: '🎉', features: ['6 × 120g packs', 'Save ₱20', 'Best value for groups'], popular: false },
 ]
 
 const NUTRITION_FACTS = [
@@ -1843,8 +1843,8 @@ function ProductVariantsSection() {
             <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">09</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><ShoppingBag className="w-3.5 h-3.5 mr-1" />Products</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Choose Your<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Crunch</span></motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Whether you&apos;re snacking solo or feeding a crowd, we&apos;ve got the perfect pack for you.</motion.p>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Grab Your<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Crunch</span></motion.h2>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Our signature 120g pack — crispy, salty, irresistible. Buy more, save more!</motion.p>
         </div>
 
         {/* Countdown Timer */}
@@ -1861,7 +1861,8 @@ function ProductVariantsSection() {
                 {variant.popular && (<div className="absolute top-4 right-4 z-10"><Badge className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 border-0 font-bold shadow-md animate-[pulse_2s_ease-in-out_infinite]"><Crown className="w-3 h-3 mr-1" />Best Value</Badge></div>)}
                 <CardContent className="p-6 md:p-8 text-center">
                   <div className="text-5xl mb-4">{variant.icon}</div>
-                  <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-2">{variant.name}</h3>
+                  <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-1">{variant.name}</h3>
+                  <div className="text-sm text-amber-600 dark:text-amber-400 font-medium mb-2">{variant.weight}</div>
                   <div className="text-4xl font-extrabold text-amber-600 dark:text-amber-400 mb-3 animate-[pulse_3s_ease-in-out_infinite]">{variant.price}</div>
                   <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-5">{variant.description}</p>
                   <div className="space-y-2 mb-6">{variant.features.map((feat, j) => (<div key={j} className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-300"><CheckCircle2 className="w-4 h-4 text-amber-500 flex-shrink-0" />{feat}</div>))}</div>
