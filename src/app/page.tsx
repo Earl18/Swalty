@@ -2263,46 +2263,187 @@ function FlavorProfileSection() {
           <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Every chip is a perfectly balanced equation of taste, texture, and freshness.</motion.p>
         </div>
 
-        <motion.div variants={fadeUp} className="max-w-2xl mx-auto space-y-6">
-          {FLAVOR_PROFILES.map((flavor, i) => (
-            <motion.div
-              key={i}
-              variants={fadeUp}
-              className={`p-4 rounded-2xl transition-all duration-300 cursor-pointer ${hoveredFlavor === i ? 'bg-amber-50 dark:bg-amber-900/20 shadow-lg -translate-x-2' : 'hover:bg-amber-50/50 dark:hover:bg-amber-900/10'}`}
-              onMouseEnter={() => setHoveredFlavor(i)}
-              onMouseLeave={() => setHoveredFlavor(null)}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">{flavor.icon}</span>
-                  <span className="font-bold text-amber-900 dark:text-amber-100">{flavor.name}</span>
+        <div className="grid md:grid-cols-2 gap-8 items-center">
+          {/* Flavor Bars */}
+          <motion.div variants={fadeUp} className="space-y-6">
+            {FLAVOR_PROFILES.map((flavor, i) => (
+              <motion.div
+                key={i}
+                variants={fadeUp}
+                className={`p-4 rounded-2xl transition-all duration-300 cursor-pointer ${hoveredFlavor === i ? 'bg-amber-50 dark:bg-amber-900/20 shadow-lg -translate-x-2' : 'hover:bg-amber-50/50 dark:hover:bg-amber-900/10'}`}
+                onMouseEnter={() => setHoveredFlavor(i)}
+                onMouseLeave={() => setHoveredFlavor(null)}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{flavor.icon}</span>
+                    <span className="font-bold text-amber-900 dark:text-amber-100">{flavor.name}</span>
+                  </div>
+                  <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{flavor.value}%</span>
                 </div>
-                <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{flavor.value}%</span>
-              </div>
-              <div className="h-3 bg-amber-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div className="h-3 bg-amber-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                  <motion.div
+                    className={`h-full bg-gradient-to-r ${flavor.color} rounded-full`}
+                    initial={{ width: 0 }}
+                    whileInView={{ width: `${flavor.value}%` }}
+                    transition={{ duration: 1.2, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+                    viewport={{ once: true }}
+                  />
+                </div>
+                <AnimatePresence>
+                  {hoveredFlavor === i && (
+                    <motion.p
+                      initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                      animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
+                      exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                      className="text-sm text-gray-500 dark:text-gray-400 overflow-hidden"
+                    >
+                      {flavor.description}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            ))}
+          </motion.div>
+
+          {/* Flavor Solar System Visual */}
+          <motion.div variants={fadeUp} className="relative flex items-center justify-center">
+            <div className="relative w-72 h-72 md:w-96 md:h-96">
+              {/* CSS keyframes for orbit animation */}
+              <style>{`
+                @keyframes orbit-0 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+                @keyframes orbit-1 { from { transform: rotate(90deg); } to { transform: rotate(450deg); } }
+                @keyframes orbit-2 { from { transform: rotate(180deg); } to { transform: rotate(540deg); } }
+                @keyframes orbit-3 { from { transform: rotate(270deg); } to { transform: rotate(630deg); } }
+                @keyframes counter-0 { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(-360deg); } }
+                @keyframes counter-1 { from { transform: translate(-50%, -50%) rotate(-90deg); } to { transform: translate(-50%, -50%) rotate(-450deg); } }
+                @keyframes counter-2 { from { transform: translate(-50%, -50%) rotate(-180deg); } to { transform: translate(-50%, -50%) rotate(-540deg); } }
+                @keyframes counter-3 { from { transform: translate(-50%, -50%) rotate(-270deg); } to { transform: translate(-50%, -50%) rotate(-630deg); } }
+              `}</style>
+
+              {/* Background glow */}
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-amber-100/40 to-yellow-100/20 dark:from-amber-900/10 dark:to-yellow-900/5 blur-sm" />
+
+              {/* Orbit rings */}
+              {[55, 85, 115, 145].map((r, i) => (
+                <div key={`orbit-${i}`} className="absolute rounded-full border border-amber-200/30 dark:border-gray-600/30" style={{ left: `calc(50% - ${r}px)`, top: `calc(50% - ${r}px)`, width: r * 2, height: r * 2 }} />
+              ))}
+
+              {/* Orbiting dashed ring decoration */}
+              <div className="absolute rounded-full border border-dashed border-amber-300/20 dark:border-amber-700/20" style={{ inset: '8%', animation: 'orbit-0 60s linear infinite' }} />
+              <div className="absolute rounded-full border border-dashed border-amber-400/15 dark:border-amber-600/15" style={{ inset: '22%', animation: 'orbit-0 45s linear infinite reverse' }} />
+
+              {/* Sun (center) */}
+              <div className="absolute inset-0 flex items-center justify-center z-10">
                 <motion.div
-                  className={`h-full bg-gradient-to-r ${flavor.color} rounded-full`}
-                  initial={{ width: 0 }}
-                  whileInView={{ width: `${flavor.value}%` }}
-                  transition={{ duration: 1.2, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
-                  viewport={{ once: true }}
-                />
+                  className="relative"
+                  animate={{ scale: hoveredFlavor !== null ? 1.1 : 1 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="absolute -inset-4 rounded-full bg-gradient-to-br from-amber-300/40 to-yellow-400/30 blur-xl animate-pulse" />
+                  <div className="relative w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-amber-400 via-yellow-400 to-amber-500 flex items-center justify-center shadow-2xl shadow-amber-400/40">
+                    <span className="text-3xl md:text-4xl">{hoveredFlavor !== null ? FLAVOR_PROFILES[hoveredFlavor].icon : '🍌'}</span>
+                  </div>
+                  <div className="text-center mt-2">
+                    <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                      {hoveredFlavor !== null ? FLAVOR_PROFILES[hoveredFlavor].name : 'Swalty'}
+                    </span>
+                  </div>
+                </motion.div>
               </div>
-              <AnimatePresence>
-                {hoveredFlavor === i && (
-                  <motion.p
-                    initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                    animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
-                    exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                    className="text-sm text-gray-500 dark:text-gray-400 overflow-hidden"
+
+              {/* Planets (flavor orbs) orbiting at different distances */}
+              {FLAVOR_PROFILES.map((flavor, i) => {
+                const orbitRadiusPx = [55, 85, 115, 145][i]
+                const orbitDuration = [8, 14, 22, 32][i]
+                const planetSize = i === 2 ? 44 : i === 0 ? 36 : 38
+
+                return (
+                  <div
+                    key={i}
+                    className="absolute"
+                    style={{
+                      left: '50%',
+                      top: '50%',
+                      width: 0,
+                      height: 0,
+                      animation: `orbit-${i} ${orbitDuration}s linear infinite`,
+                    }}
                   >
-                    {flavor.description}
-                  </motion.p>
+                    <div
+                      className="absolute cursor-pointer"
+                      style={{
+                        left: -planetSize / 2,
+                        top: -(orbitRadiusPx + planetSize / 2),
+                        width: planetSize,
+                        height: planetSize,
+                        animation: `counter-${i} ${orbitDuration}s linear infinite`,
+                      }}
+                      onMouseEnter={() => setHoveredFlavor(i)}
+                      onMouseLeave={() => setHoveredFlavor(null)}
+                      onClick={() => setHoveredFlavor(hoveredFlavor === i ? null : i)}
+                    >
+                      <motion.div
+                        className={`relative rounded-full bg-gradient-to-br ${flavor.color} flex items-center justify-center shadow-lg transition-all duration-300 ${hoveredFlavor === i ? 'ring-4 ring-amber-300/60 shadow-2xl' : 'hover:shadow-xl'}`}
+                        style={{ width: planetSize, height: planetSize }}
+                        animate={{ scale: hoveredFlavor === i ? 1.3 : 1 }}
+                        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                      >
+                        <span className="text-lg">{flavor.icon}</span>
+                        {/* Planet ring for crunchiness (Saturn-like) */}
+                        {i === 2 && (
+                          <div className="absolute -inset-2 rounded-full border-2 border-amber-300/40 dark:border-amber-500/30 transform -rotate-12 scale-x-150" />
+                        )}
+                      </motion.div>
+                      {/* Label below planet */}
+                      <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap">
+                        <span className={`text-[10px] font-bold transition-colors duration-300 ${hoveredFlavor === i ? 'text-amber-700 dark:text-amber-300' : 'text-amber-600/60 dark:text-amber-400/50'}`}>{flavor.name}</span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+
+              {/* Floating particles / stars */}
+              {[...Array(12)].map((_, i) => {
+                const seed = i * 7 + 500
+                const x = 10 + seededRandom(seed) * 80
+                const y = 10 + seededRandom(seed + 1) * 80
+                const size = 2 + seededRandom(seed + 2) * 3
+                const dur = 2 + seededRandom(seed + 3) * 4
+                const delay = seededRandom(seed + 4) * 3
+                return (
+                  <motion.div
+                    key={`star-${i}`}
+                    className="absolute rounded-full bg-amber-400/30 dark:bg-amber-300/20"
+                    style={{ left: `${x}%`, top: `${y}%`, width: size, height: size }}
+                    animate={{ opacity: [0.2, 0.8, 0.2], scale: [0.8, 1.2, 0.8] }}
+                    transition={{ duration: dur, repeat: Infinity, delay, ease: 'easeInOut' }}
+                  />
+                )
+              })}
+
+              {/* Hovered flavor info popup */}
+              <AnimatePresence>
+                {hoveredFlavor !== null && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl rounded-xl px-4 py-2.5 shadow-xl border border-amber-100 dark:border-gray-700 z-20 min-w-[180px] text-center"
+                  >
+                    <div className="flex items-center justify-center gap-2 mb-1">
+                      <span className="text-lg">{FLAVOR_PROFILES[hoveredFlavor].icon}</span>
+                      <span className="font-bold text-amber-900 dark:text-amber-200 text-sm">{FLAVOR_PROFILES[hoveredFlavor].name}</span>
+                      <span className="text-xs font-bold text-amber-600 dark:text-amber-400">{FLAVOR_PROFILES[hoveredFlavor].value}%</span>
+                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{FLAVOR_PROFILES[hoveredFlavor].description}</p>
+                  </motion.div>
                 )}
               </AnimatePresence>
-            </motion.div>
-          ))}
-        </motion.div>
+            </div>
+          </motion.div>
+        </div>
       </div>
     </AnimatedSection>
   )
