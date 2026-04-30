@@ -842,3 +842,41 @@ Stage Summary:
 - "X customer reviews and counting!" counter displayed
 - Reviews auto-refresh when a new review is submitted
 - Full CRUD flow working: submit review → saved to DB → displayed in carousel
+
+---
+Task ID: 14
+Agent: main
+Task: Remove fake reviews, fix pagination blank pages, make review cards consistent height with expandable text
+
+Work Log:
+- Read ReviewsSection code and identified two issues:
+  1. REVIEWS constant contained 6 fake/static reviews (Maria Santos, Juan Dela Cruz, etc.) mixed with real user reviews
+  2. Carousel pagination used `animate={{ x: \`-${current * 100}%\` }}` which didn't account for cards per page, causing blank sections
+- **Removed REVIEWS constant** entirely (6 fake review objects deleted)
+- **Rewrote ReviewsSection** with proper page-based pagination:
+  - Tracks `page` number instead of individual card index
+  - Computes `totalPages = Math.ceil(userReviews.length / cardsPerPage)`
+  - Responsive cards per page: 1 on mobile, 2 on desktop (resize listener)
+  - Uses `slice(safePage * cardsPerPage, safePage * cardsPerPage + cardsPerPage)` — only renders visible cards, no blank pages possible
+  - `safePage` derived value clamps page to valid range (fixes lint error about setState in effect)
+  - AnimatePresence with slide transitions between pages
+  - Pagination dots only shown when totalPages > 1
+- **Added empty state** when no reviews exist: friendly "No Reviews Yet" message encouraging users
+- **Added average rating display** with aggregate stars, rating number, and review count
+- **Created ReviewCard component** with fixed-height design:
+  - Reviews longer than 120 characters are truncated with "…" 
+  - "Read more" / "Show less" button with ChevronDown/ChevronUp icons
+  - Card uses `flex flex-col` layout so all cards have consistent structure
+  - Text area uses `flex-1` so it expands uniformly
+  - Verified badge, quotation marks, star rating, avatar, location, date all consistent
+- Added ChevronUp to lucide-react imports
+- Fixed lint error: moved type UserReview above ReviewCard component (dependency order)
+- Lint passing, dev server running successfully
+
+Stage Summary:
+- All 6 fake reviews removed — only real customer reviews from database are shown
+- Pagination blank page bug fixed — page-based system with slice() never shows blank sections
+- Review cards now have consistent sizing with expandable text for long reviews
+- Empty state shown when no reviews exist
+- Average rating summary displayed above reviews
+- Zero errors, lint passing, dev server running

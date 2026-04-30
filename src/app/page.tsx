@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback, useMemo, createContext, useContext } from 'react'
 import { motion, useInView, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import {
-  Leaf, Star, Shield, Heart, ChevronDown, Play, Pause,
+  Leaf, Star, Shield, Heart, ChevronDown, ChevronUp, Play, Pause,
   MapPin, Phone, Mail, Instagram, Facebook, Menu, X,
   Sparkles, Award, Clock, Users, ArrowRight, CheckCircle2,
   Zap, Globe, Package, Quote, ChevronLeft, ChevronRight,
@@ -1518,8 +1518,57 @@ function ReviewFormModal({ open, onClose, onSubmitted }: { open: boolean; onClos
   )
 }
 
-/* ─────────── Reviews Section (customer reviews only + write review) ─────────── */
+/* ─────────── Reviews Types & Card ─────────── */
 type UserReview = { id: string; name: string; location: string; rating: number; text: string; avatar: string; createdAt: string }
+
+const REVIEW_MAX_CHARS = 120
+
+function ReviewCard({ review }: { review: UserReview }) {
+  const [expanded, setExpanded] = useState(false)
+  const isLong = review.text.length > REVIEW_MAX_CHARS
+  const displayText = isLong && !expanded ? review.text.slice(0, REVIEW_MAX_CHARS).trimEnd() + '…' : review.text
+
+  return (
+    <Card className="h-full border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 rounded-2xl bg-white/40 dark:bg-gray-800/40 backdrop-blur-xl border border-white/30 dark:border-gray-700/30 hover:shadow-xl transition-shadow duration-300 flex flex-col">
+      <CardContent className="p-6 md:p-8 flex flex-col flex-1">
+        <div className="flex items-center justify-between mb-4">
+          <Quote className="w-8 h-8 text-amber-400 dark:text-amber-500" />
+          <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-2 py-0.5"><CheckCircle2 className="w-3 h-3 mr-1" />Verified</Badge>
+        </div>
+        <div className="flex-1">
+          <p className="text-gray-600 dark:text-gray-300 leading-relaxed">&ldquo;{displayText}&rdquo;</p>
+          {isLong && (
+            <button
+              onClick={() => setExpanded(!expanded)}
+              className="mt-1 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors inline-flex items-center gap-1"
+            >
+              {expanded ? (
+                <><ChevronUp className="w-3.5 h-3.5" />Show less</>
+              ) : (
+                <><ChevronDown className="w-3.5 h-3.5" />Read more</>
+              )}
+            </button>
+          )}
+        </div>
+        <div className="flex items-center gap-1 mt-4">
+          {[...Array(5)].map((_, j) => (
+            <Star key={j} className={`w-4 h-4 ${j < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 dark:text-gray-600'}`} />
+          ))}
+        </div>
+        <div className="flex items-center gap-3 mt-4 pt-4 border-t border-amber-100/50 dark:border-gray-700/50">
+          <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">{review.avatar || '🧑'}</div>
+          <div className="flex-1">
+            <div className="font-semibold text-amber-900 dark:text-amber-200 text-sm">{review.name}</div>
+            <div className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1"><MapPin className="w-3 h-3" />{review.location}</div>
+          </div>
+          <div className="text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap">{new Date(review.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+/* ─────────── Reviews Section (customer reviews only + write review) ─────────── */
 
 function ReviewsSection() {
   const [page, setPage] = useState(0)
@@ -1627,28 +1676,7 @@ function ReviewsSection() {
                 {userReviews
                   .slice(safePage * cardsPerPage, safePage * cardsPerPage + cardsPerPage)
                   .map((review, i) => (
-                    <Card key={review.id || `review-${i}`} className="h-full border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 rounded-2xl bg-white/40 dark:bg-gray-800/40 backdrop-blur-xl border border-white/30 dark:border-gray-700/30 hover:shadow-xl transition-shadow duration-300">
-                      <CardContent className="p-6 md:p-8 flex flex-col h-full">
-                        <div className="flex items-center justify-between mb-4">
-                          <Quote className="w-8 h-8 text-amber-400 dark:text-amber-500" />
-                          <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-2 py-0.5"><CheckCircle2 className="w-3 h-3 mr-1" />Verified</Badge>
-                        </div>
-                        <p className="text-gray-600 dark:text-gray-300 leading-relaxed flex-1">&ldquo;{review.text}&rdquo;</p>
-                        <div className="flex items-center gap-1 mt-4">
-                          {[...Array(5)].map((_, j) => (
-                            <Star key={j} className={`w-4 h-4 ${j < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 dark:text-gray-600'}`} />
-                          ))}
-                        </div>
-                        <div className="flex items-center gap-3 mt-4 pt-4 border-t border-amber-100/50 dark:border-gray-700/50">
-                          <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">{review.avatar || '🧑'}</div>
-                          <div className="flex-1">
-                            <div className="font-semibold text-amber-900 dark:text-amber-200 text-sm">{review.name}</div>
-                            <div className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1"><MapPin className="w-3 h-3" />{review.location}</div>
-                          </div>
-                          <div className="text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap">{new Date(review.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                    <ReviewCard key={review.id || `review-${i}`} review={review} />
                   ))}
               </motion.div>
             </AnimatePresence>
