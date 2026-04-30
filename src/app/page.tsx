@@ -40,13 +40,29 @@ const FEATURES = [
   { icon: Package, title: 'Eco-Friendly Packaging', description: 'Food-grade multi-layer paper packaging that\'s safe, oil-resistant, and environmentally conscious.', color: 'from-teal-400 to-cyan-600' },
 ]
 
-const PROCESS_STEPS = [
-  { step: 1, title: 'Harvest', description: 'Premium bananas are carefully hand-picked from tropical farms in Cebu at peak ripeness.', icon: '🌴' },
-  { step: 2, title: 'Select', description: 'Only the finest bananas pass our quality control — ensuring consistent taste and texture.', icon: '✅' },
-  { step: 3, title: 'Slice', description: 'Each banana is precision-sliced thin for that perfect, satisfying crunch in every chip.', icon: '🔪' },
-  { step: 4, title: 'Cook', description: 'Cooked to golden crispy perfection in premium vegetable oil with natural sea salt seasoning.', icon: '🍳' },
-  { step: 5, title: 'Pack', description: 'Sealed fresh in eco-friendly packaging to lock in flavor and crunch until you\'re ready to enjoy.', icon: '📦' },
+const PROCESS_STEPS_SWEET = [
+  { step: 1, title: 'Wash & Peel', description: 'Wash the bananas thoroughly to remove dirt and impurities. Peel them carefully using a knife.', icon: '🧼' },
+  { step: 2, title: 'Soak', description: 'Immediately soak the peeled bananas in clean water to avoid browning.', icon: '💧' },
+  { step: 3, title: 'Slice Thin', description: 'Using a mandoline slicer, cut the bananas vertically into thin, uniform slices for consistent cooking.', icon: '🔪' },
+  { step: 4, title: 'Mix Glaze', description: 'Combine ½ cup vinegar and 8 tablespoons white sugar in a bowl. Mix well until fully dissolved.', icon: '🥣' },
+  { step: 5, title: 'Fry & Glaze', description: 'Heat vegetable oil on high, fry banana slices in small batches, then gradually add the vinegar-sugar mixture into the pan.', icon: '🍳' },
+  { step: 6, title: 'Caramelize', description: 'Lower heat to medium and continue frying until the sugar caramelizes and the chips turn golden brown and crispy.', icon: '✨' },
+  { step: 7, title: 'Drain & Cool', description: 'Remove chips using a strainer, transfer to paper towels, and allow to cool completely for maximum crispiness.', icon: '🧊' },
+  { step: 8, title: 'Weigh & Pack', description: 'Portion into 120g per pack using a weighing scale, then seal in eco-friendly packaging.', icon: '📦' },
 ]
+
+const PROCESS_STEPS_SALTY = [
+  { step: 1, title: 'Wash & Peel', description: 'Wash the bananas thoroughly to remove dirt and impurities. Peel them carefully using a knife.', icon: '🧼' },
+  { step: 2, title: 'Soak', description: 'Immediately soak the peeled bananas in clean water to avoid browning.', icon: '💧' },
+  { step: 3, title: 'Slice Thin', description: 'Using a mandoline slicer, cut the bananas vertically into thin, uniform slices for consistent cooking.', icon: '🔪' },
+  { step: 4, title: 'Fry', description: 'Heat vegetable oil on high and fry banana slices in small batches to avoid overcrowding.', icon: '🍳' },
+  { step: 5, title: 'Cook Evenly', description: 'Lower heat to medium to prevent burning and allow even cooking until golden brown and crispy.', icon: '🔥' },
+  { step: 6, title: 'Drain & Salt', description: 'Remove chips with a strainer. While still warm, sprinkle iodized salt evenly and gently toss to coat all pieces.', icon: '🧂' },
+  { step: 7, title: 'Weigh & Pack', description: 'Portion into 120g per pack using a weighing scale, then seal in eco-friendly packaging.', icon: '📦' },
+]
+
+const INGREDIENTS_LIST = ['Raw Saba Banana', 'Vegetable Oil', 'White Sugar', 'Vinegar', 'Iodized Salt']
+const TOOLS_LIST = ['Knife', 'Bowl', 'Mandoline Slicer', 'Spoon', 'Measuring Cups', 'Stove', 'Frying Pan', 'Strainer', 'Weighing Scale']
 
 
 
@@ -60,7 +76,7 @@ const GALLERY_IMAGES = [
 ]
 
 const FAQ_ITEMS = [
-  { q: 'What ingredients are in Swalty Banana Chips?', a: 'Our banana chips contain just four simple ingredients: fresh bananas, premium vegetable oil, a touch of sugar, and iodized salt. No artificial flavors, colors, or preservatives — ever.' },
+  { q: 'What ingredients are in Swalty Banana Chips?', a: 'Our banana chips are made with simple, natural ingredients: raw Saba banana, vegetable oil, white sugar, vinegar, and iodized salt. No artificial flavors, colors, or preservatives — ever.' },
   { q: 'Are Swalty Banana Chips suitable for children?', a: 'Absolutely! Our chips are made with natural ingredients and are suitable for all ages. They\'re a great alternative to heavily processed snacks. Just keep in mind they contain natural sugars from bananas.' },
   { q: 'How should I store my banana chips?', a: 'Store in a cool, dry place away from direct sunlight. Once opened, consume within a few days for the best crunch. Reseal the pack tightly to maintain freshness.' },
   { q: 'Do you offer delivery or shipping?', a: 'We currently operate on a walk-in basis only. Visit us at University of Cebu South Campus, New Building, 9th Floor, Room 901 to grab your Swalty fix! For bulk inquiries, contact us directly.' },
@@ -1169,7 +1185,7 @@ function NutritionSection() {
             <motion.div variants={fadeUp} className="mt-6 p-5 rounded-2xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800">
               <h4 className="font-bold text-amber-900 dark:text-amber-200 mb-3 flex items-center gap-2"><span className="text-lg">📋</span> Ingredients</h4>
               <div className="flex flex-wrap gap-2">
-                {['Fresh Bananas', 'Vegetable Oil', 'Sugar', 'Iodized Salt'].map((item, i) => (
+                {INGREDIENTS_LIST.map((item, i) => (
                   <span key={i} className="px-3 py-1.5 bg-white dark:bg-gray-800 rounded-full text-sm font-medium text-amber-800 dark:text-amber-300 shadow-sm border border-amber-100 dark:border-amber-800">{item}</span>
                 ))}
               </div>
@@ -1374,80 +1390,94 @@ function VideoSection() {
   )
 }
 
-/* ─────────── Process Section (with animated connectors) ─────────── */
+/* ─────────── Process Section (with flavor tabs) ─────────── */
 function ProcessSection() {
-  const [visibleSteps, setVisibleSteps] = useState<Set<number>>(new Set())
-  const stepsRef = useRef<(HTMLDivElement | null)[]>([])
-
-  useEffect(() => {
-    const observers: IntersectionObserver[] = []
-    stepsRef.current.forEach((el, i) => {
-      if (!el) return
-      const obs = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) setVisibleSteps((prev) => new Set(prev).add(i))
-      }, { threshold: 0.5 })
-      obs.observe(el)
-      observers.push(obs)
-    })
-    return () => observers.forEach((o) => o.disconnect())
-  }, [])
+  const [activeFlavor, setActiveFlavor] = useState<'sweet' | 'salty'>('salty')
+  const steps = activeFlavor === 'sweet' ? PROCESS_STEPS_SWEET : PROCESS_STEPS_SALTY
 
   return (
     <AnimatedSection id="process" className="relative py-12 md:py-20 bg-gradient-to-b from-amber-50/30 to-white dark:from-gray-800/30 dark:to-gray-900 overflow-hidden">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-12">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
             <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">06</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Clock className="w-3.5 h-3.5 mr-1" />Our Process</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">From Farm to<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Your Hands</span></motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Every step of our process is designed to deliver the freshest, crispiest banana chips.</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Every step is crafted with care to deliver the freshest, crispiest banana chips.</motion.p>
+
+          {/* Flavor Tab Switcher */}
+          <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mt-8">
+            <button onClick={() => setActiveFlavor('salty')} className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm transition-all duration-300 ${activeFlavor === 'salty' ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-400/30 scale-105' : 'bg-amber-100 dark:bg-gray-700 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-gray-600'}`}>
+              🧂 Salty <Badge className={`ml-1 text-[10px] px-1.5 py-0 ${activeFlavor === 'salty' ? 'bg-white/20 text-white border-white/30' : 'bg-amber-200 dark:bg-gray-600 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-gray-500'}`}>Original</Badge>
+            </button>
+            <button onClick={() => setActiveFlavor('sweet')} className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm transition-all duration-300 ${activeFlavor === 'sweet' ? 'bg-gradient-to-r from-yellow-400 to-amber-500 text-amber-900 shadow-lg shadow-yellow-400/30 scale-105' : 'bg-amber-100 dark:bg-gray-700 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-gray-600'}`}>
+              🍯 Sweet <Badge className={`ml-1 text-[10px] px-1.5 py-0 ${activeFlavor === 'sweet' ? 'bg-white/20 text-amber-900 border-white/30' : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800'}`}>New</Badge>
+            </button>
+          </motion.div>
         </div>
 
-        {/* Mobile: vertical timeline */}
-        <div className="lg:hidden relative">
-          <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-amber-100 dark:bg-gray-700">
-            <motion.div className="w-full bg-gradient-to-b from-amber-400 to-yellow-500 rounded-full" initial={{ height: 0 }} animate={{ height: visibleSteps.size >= PROCESS_STEPS.length ? '100%' : `${(visibleSteps.size / PROCESS_STEPS.length) * 100}%` }} transition={{ duration: 0.8, ease: 'easeOut' }} />
-          </div>
-          <div className="space-y-6">
-            {PROCESS_STEPS.map((step, i) => (
-              <motion.div key={i} ref={(el) => { stepsRef.current[i] = el }} variants={fadeUp} className="relative flex items-start gap-5 pl-2">
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-400/30 text-white font-bold text-xs z-10 ring-4 ring-white dark:ring-gray-900">{step.step}</div>
-                <Card className="flex-1 border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-shadow duration-300 rounded-2xl bg-white dark:bg-gray-800">
-                  <CardContent className="p-5">
-                    <div className="flex items-center gap-2 mb-2"><span className="text-xl">{step.icon}</span><h3 className="text-lg font-bold text-amber-900 dark:text-amber-100">{step.title}</h3></div>
-                    <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">{step.description}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+        {/* Steps Timeline */}
+        <AnimatePresence mode="wait">
+          <motion.div key={activeFlavor} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.4 }}>
+            {/* Mobile: vertical timeline */}
+            <div className="lg:hidden relative">
+              <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-amber-100 dark:bg-gray-700">
+                <div className="w-full bg-gradient-to-b from-amber-400 to-yellow-500 rounded-full" style={{ height: '100%' }} />
+              </div>
+              <div className="space-y-6">
+                {steps.map((step, i) => (
+                  <motion.div key={i} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }} className="relative flex items-start gap-5 pl-2">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-400/30 text-white font-bold text-xs z-10 ring-4 ring-white dark:ring-gray-900">{step.step}</div>
+                    <Card className="flex-1 border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-shadow duration-300 rounded-2xl bg-white dark:bg-gray-800">
+                      <CardContent className="p-5">
+                        <div className="flex items-center gap-2 mb-2"><span className="text-xl">{step.icon}</span><h3 className="text-lg font-bold text-amber-900 dark:text-amber-100">{step.title}</h3></div>
+                        <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">{step.description}</p>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
 
-        {/* Desktop: alternating timeline */}
-        <div className="hidden lg:block relative">
-          <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-amber-100 dark:bg-gray-700 -translate-x-1/2">
-            <motion.div className="w-full bg-gradient-to-b from-amber-400 to-yellow-500 rounded-full" initial={{ height: 0 }} animate={{ height: visibleSteps.size >= PROCESS_STEPS.length ? '100%' : `${(visibleSteps.size / PROCESS_STEPS.length) * 100}%` }} transition={{ duration: 0.8, ease: 'easeOut' }} />
+            {/* Desktop: alternating timeline */}
+            <div className="hidden lg:block relative">
+              <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-amber-100 dark:bg-gray-700 -translate-x-1/2">
+                <div className="w-full bg-gradient-to-b from-amber-400 to-yellow-500 rounded-full" style={{ height: '100%' }} />
+              </div>
+              <div className="space-y-10">
+                {steps.map((step, i) => (
+                  <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }} className={`relative flex items-center gap-12 ${i % 2 === 0 ? 'flex-row' : 'flex-row-reverse'}`}>
+                    <div className={`flex-1 ${i % 2 === 0 ? 'text-right' : 'text-left'}`}>
+                      <Card className="inline-block border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 rounded-2xl bg-white dark:bg-gray-800">
+                        <CardContent className="p-6 md:p-8">
+                          <div className="text-3xl mb-3">{step.icon}</div>
+                          <div className="text-xs font-bold text-amber-500 dark:text-amber-400 tracking-widest mb-1">STEP {step.step}</div>
+                          <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-2">{step.title}</h3>
+                          <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed max-w-xs">{step.description}</p>
+                        </CardContent>
+                      </Card>
+                    </div>
+                    <div className="flex-shrink-0 w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-400/30 text-white font-bold text-sm z-10 ring-4 ring-white dark:ring-gray-900">{step.step}</div>
+                    <div className="flex-1" />
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Tools Section */}
+        <motion.div variants={fadeUp} className="mt-16 max-w-3xl mx-auto">
+          <div className="p-6 rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border border-amber-100 dark:border-gray-700 shadow-lg">
+            <h4 className="font-bold text-amber-900 dark:text-amber-200 mb-4 flex items-center gap-2"><span className="text-lg">🛠️</span> Tools We Use</h4>
+            <div className="flex flex-wrap gap-2">
+              {TOOLS_LIST.map((tool, i) => (
+                <span key={i} className="px-3 py-1.5 bg-amber-50 dark:bg-gray-700 rounded-full text-sm font-medium text-amber-800 dark:text-amber-300 border border-amber-100 dark:border-gray-600">{tool}</span>
+              ))}
+            </div>
           </div>
-          <div className="space-y-12">
-            {PROCESS_STEPS.map((step, i) => (
-              <motion.div key={i} ref={(el) => { stepsRef.current[i] = el }} variants={fadeUp} className={`relative flex items-center gap-12 ${i % 2 === 0 ? 'flex-row' : 'flex-row-reverse'}`}>
-                <div className={`flex-1 ${i % 2 === 0 ? 'text-right' : 'text-left'}`}>
-                  <Card className="inline-block border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 rounded-2xl bg-white dark:bg-gray-800">
-                    <CardContent className="p-6 md:p-8">
-                      <div className="text-3xl mb-3">{step.icon}</div>
-                      <div className="text-xs font-bold text-amber-500 dark:text-amber-400 tracking-widest mb-1">STEP {step.step}</div>
-                      <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-2">{step.title}</h3>
-                      <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed max-w-xs">{step.description}</p>
-                    </CardContent>
-                  </Card>
-                </div>
-                <div className="flex-shrink-0 w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-400/30 text-white font-bold text-sm z-10 ring-4 ring-white dark:ring-gray-900">{step.step}</div>
-                <div className="flex-1" />
-              </motion.div>
-            ))}
-          </div>
-        </div>
+        </motion.div>
       </div>
     </AnimatedSection>
   )
