@@ -352,7 +352,7 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('dark')
 
   useEffect(() => {
-    const stored = localStorage.getItem('swalty-theme') as Theme | null
+    const stored = localStorage.getItem('swalty-theme-v2') as Theme | null
     const initial = stored || 'dark'
     if (initial === 'dark') document.documentElement.classList.add('dark')
     else document.documentElement.classList.remove('dark')
@@ -363,7 +363,7 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggle = useCallback(() => {
     setTheme((prev) => {
       const next = prev === 'light' ? 'dark' : 'light'
-      localStorage.setItem('swalty-theme', next)
+      localStorage.setItem('swalty-theme-v2', next)
       if (next === 'dark') document.documentElement.classList.add('dark')
       else document.documentElement.classList.remove('dark')
       return next
