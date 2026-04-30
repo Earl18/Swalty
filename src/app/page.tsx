@@ -758,11 +758,11 @@ function CookieConsent() {
 function ShimmerImage({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
   const [loaded, setLoaded] = useState(false)
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative overflow-hidden ${className}`}>
       {!loaded && (
         <div className="absolute inset-0 bg-gradient-to-r from-amber-100 via-amber-50 to-amber-100 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700 animate-[shimmer_1.5s_ease-in-out_infinite] rounded-[inherit]" style={{ backgroundSize: '200% 100%' }} />
       )}
-      <img src={src} alt={alt} className={`w-full h-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`} onLoad={() => setLoaded(true)} draggable={false} />
+      <img src={src} alt={alt} className={`w-full h-auto min-h-[200px] object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`} onLoad={() => setLoaded(true)} draggable={false} />
     </div>
   )
 }
