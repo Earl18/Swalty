@@ -1144,14 +1144,14 @@ function FeaturesSection() {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {FEATURES.map((feature, i) => (
-            <motion.div key={i} variants={fadeUp}>
-              <SpotlightCard className="rounded-2xl">
-              <TiltCard>
-                <Card className="group relative overflow-hidden border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl hover:shadow-amber-900/10 dark:hover:shadow-black/30 transition-all duration-500 hover:-translate-y-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl" style={{ background: 'linear-gradient(white, white) padding-box, linear-gradient(135deg, rgba(245,158,11,0.3), rgba(234,179,8,0.1)) border-box', borderWidth: '1px', borderStyle: 'solid', borderColor: 'transparent' }}>
-                  <CardContent className="p-6 md:p-8">
+            <motion.div key={i} variants={fadeUp} className="h-full">
+              <SpotlightCard className="rounded-2xl h-full">
+              <TiltCard className="h-full">
+                <Card className="group relative overflow-hidden border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl hover:shadow-amber-900/10 dark:hover:shadow-black/30 transition-all duration-500 hover:-translate-y-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl h-full flex flex-col" style={{ background: 'linear-gradient(white, white) padding-box, linear-gradient(135deg, rgba(245,158,11,0.3), rgba(234,179,8,0.1)) border-box', borderWidth: '1px', borderStyle: 'solid', borderColor: 'transparent' }}>
+                  <CardContent className="p-6 md:p-8 flex flex-col flex-1">
                     <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}><feature.icon className="w-7 h-7 text-white" /></div>
                     <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-3">{feature.title}</h3>
-                    <p className="text-gray-500 dark:text-gray-400 leading-relaxed text-sm">{feature.description}</p>
+                    <p className="text-gray-500 dark:text-gray-400 leading-relaxed text-sm flex-1">{feature.description}</p>
                   </CardContent>
                   <div className="absolute inset-0 bg-gradient-to-t from-amber-50/80 dark:from-amber-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-2xl" />
                 </Card>
