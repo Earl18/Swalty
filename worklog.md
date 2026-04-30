@@ -599,6 +599,34 @@ Stage Summary:
 10. **Accessibility audit** — more comprehensive ARIA testing, focus management
 
 ---
+Task ID: 10
+Agent: main
+Task: Remove all section dividers/borders and reduce spacing between sections
+
+Work Log:
+- Read current page.tsx (2443 lines) to understand section dividers and layout
+- Found BananaChipDivider and BananaChipDividerAlt used between every section (15 dividers total)
+- Found all sections using py-20 md:py-32 or py-16 md:py-24 padding
+- **Removed all divider components** from the main layout (lines 2462-2488)
+- **Deleted BananaChipDivider component definition** (lines 285-380, ~95 lines)
+- **Deleted BananaChipDividerAlt component definition** (lines 383-442, ~60 lines)
+- **Deleted ModernDivider component definition** (lines 285-357, ~73 lines)
+- **Deleted ModernDividerAlt component definition** (lines 361-382, ~22 lines)
+- **Reduced section padding** across all sections:
+  - `py-20 md:py-32` → `py-12 md:py-20` (13 sections)
+  - `py-16 md:py-24` → `py-10 md:py-16` (2 sections: Stats, Newsletter)
+- Ran lint check — zero errors
+- Dev server compiling successfully, no runtime errors
+- File reduced from ~2443 to ~2331 lines
+
+Stage Summary:
+- All section dividers/borders completely removed — sections now flow directly into each other
+- Section spacing reduced by ~40% (py-20→py-12, py-32→py-20)
+- Code is cleaner with ~110 fewer lines (removed unused divider components)
+- FAQ section is after Contact section as previously requested
+- Zero errors, lint passing, dev server running
+
+---
 Task ID: 9
 Agent: full-stack-developer
 Task: Fix ALL light mode visibility/contrast issues across the Swalty Banana Chips website

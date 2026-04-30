@@ -281,165 +281,7 @@ function BlobDivider({ color = '#fff', className = '' }: { color?: string; class
   )
 }
 
-/* ─────────── Banana Chip Divider (main variant) ─────────── */
-function BananaChipDivider() {
-  const bananas = useMemo(() =>
-    [...Array(6)].map((_, i) => ({
-      left: `${(5 + seededRandom(i * 9 + 300) * 90).toFixed(2)}%`,
-      top: `${(10 + seededRandom(i * 9 + 301) * 60).toFixed(2)}%`,
-      rotate: (seededRandom(i * 9 + 302) * 40 - 20).toFixed(1),
-      size: 1.1 + seededRandom(i * 9 + 303) * 0.6,
-      duration: 4 + seededRandom(i * 9 + 304) * 3,
-      delay: seededRandom(i * 9 + 305) * 2,
-    })),
-  [])
 
-  const sparkles = useMemo(() =>
-    [...Array(12)].map((_, i) => ({
-      left: `${(seededRandom(i * 5 + 400) * 100).toFixed(2)}%`,
-      top: `${(seededRandom(i * 5 + 401) * 100).toFixed(2)}%`,
-      size: 2 + seededRandom(i * 5 + 402) * 3,
-      duration: 2 + seededRandom(i * 5 + 403) * 2,
-      delay: seededRandom(i * 5 + 404) * 3,
-    })),
-  [])
-
-  const chipShapes = useMemo(() =>
-    [...Array(4)].map((_, i) => ({
-      left: `${(10 + seededRandom(i * 7 + 500) * 80).toFixed(2)}%`,
-      top: `${(15 + seededRandom(i * 7 + 501) * 50).toFixed(2)}%`,
-      rotate: (seededRandom(i * 7 + 502) * 360).toFixed(0),
-      scale: 0.6 + seededRandom(i * 7 + 503) * 0.5,
-    })),
-  [])
-
-  return (
-    <div className="relative w-full h-[80px] md:h-[120px] bg-amber-50/60 dark:bg-amber-950/30 overflow-hidden border-y border-amber-200/40 dark:border-amber-700/20">
-      {/* Subtle amber gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-amber-100/40 via-amber-50/20 to-amber-100/40 dark:from-amber-900/20 dark:via-amber-950/10 dark:to-amber-900/20" />
-
-      {/* Wavy SVG line with amber gradient */}
-      <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="bananaWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.5" />
-            <stop offset="50%" stopColor="#eab308" stopOpacity="0.8" />
-            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.5" />
-          </linearGradient>
-        </defs>
-        <path d="M0,60 C180,90 360,30 540,60 C720,90 900,30 1080,60 C1260,90 1380,45 1440,60" fill="none" stroke="url(#bananaWaveGrad)" strokeWidth="2.5" />
-        <path d="M0,65 C200,85 400,40 600,65 C800,90 1000,35 1200,65 C1350,80 1400,55 1440,65" fill="none" stroke="url(#bananaWaveGrad)" strokeWidth="1.5" opacity="0.5" />
-      </svg>
-
-      {/* Small banana chip SVG shapes (crescent/golden curves) */}
-      {chipShapes.map((chip, i) => (
-        <svg
-          key={`chip-${i}`}
-          className="absolute opacity-30 dark:opacity-25"
-          style={{ left: chip.left, top: chip.top, transform: `rotate(${chip.rotate}deg) scale(${chip.scale})` }}
-          width="24" height="16" viewBox="0 0 24 16"
-        >
-          <path d="M2,14 C4,4 12,0 22,2 C18,6 10,10 2,14 Z" fill="#f59e0b" />
-          <path d="M4,12 C6,6 12,3 20,4 C17,7 10,9 4,12 Z" fill="#fbbf24" opacity="0.6" />
-        </svg>
-      ))}
-
-      {/* Floating banana emojis */}
-      {bananas.map((b, i) => (
-        <motion.div
-          key={`banana-${i}`}
-          className="absolute select-none pointer-events-none"
-          style={{ left: b.left, top: b.top, fontSize: `${b.size}rem`, opacity: 0.5 }}
-          animate={{
-            y: [0, -6, 0],
-            rotate: [Number(b.rotate), Number(b.rotate) + 8, Number(b.rotate)],
-          }}
-          transition={{
-            duration: b.duration,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: b.delay,
-          }}
-        >
-          🍌
-        </motion.div>
-      ))}
-
-      {/* Twinkling sparkle dots */}
-      {sparkles.map((s, i) => (
-        <motion.div
-          key={`sparkle-${i}`}
-          className="absolute rounded-full bg-amber-400/70 dark:bg-yellow-400/50"
-          style={{ left: s.left, top: s.top, width: s.size, height: s.size }}
-          animate={{ opacity: [0.2, 0.8, 0.2], scale: [0.8, 1.3, 0.8] }}
-          transition={{ duration: s.duration, repeat: Infinity, ease: 'easeInOut', delay: s.delay }}
-        />
-      ))}
-    </div>
-  )
-}
-
-/* ─────────── Banana Chip Divider Alt (simpler variant) ─────────── */
-function BananaChipDividerAlt() {
-  const emojis = useMemo(() =>
-    [...Array(4)].map((_, i) => ({
-      left: `${(12 + i * 24 + seededRandom(i * 6 + 600) * 8).toFixed(2)}%`,
-      top: `${(30 + seededRandom(i * 6 + 601) * 30).toFixed(2)}%`,
-      rotate: (seededRandom(i * 6 + 602) * 20 - 10).toFixed(1),
-      duration: 3.5 + seededRandom(i * 6 + 603) * 2,
-      delay: seededRandom(i * 6 + 604) * 1.5,
-    })),
-  [])
-
-  const dots = useMemo(() =>
-    [...Array(8)].map((_, i) => ({
-      left: `${(seededRandom(i * 4 + 700) * 100).toFixed(2)}%`,
-      top: `${(seededRandom(i * 4 + 701) * 100).toFixed(2)}%`,
-      size: 1.5 + seededRandom(i * 4 + 702) * 2,
-      duration: 2 + seededRandom(i * 4 + 703) * 2,
-      delay: seededRandom(i * 4 + 704) * 2,
-    })),
-  [])
-
-  return (
-    <div className="relative w-full h-[60px] md:h-[80px] bg-amber-50/60 dark:bg-amber-950/30 overflow-hidden border-y border-amber-200/40 dark:border-amber-700/20">
-      {/* Thin gradient line */}
-      <div className="absolute top-1/2 -translate-y-1/2 left-[5%] right-[5%] h-[2px] bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 opacity-50 dark:opacity-40 rounded-full" />
-
-      {/* Evenly-spaced banana emojis along the line */}
-      {emojis.map((e, i) => (
-        <motion.div
-          key={`alt-banana-${i}`}
-          className="absolute select-none pointer-events-none text-lg md:text-xl"
-          style={{ left: e.left, top: e.top, opacity: 0.55, transform: 'translateY(-50%)' }}
-          animate={{
-            y: [0, -4, 0],
-            rotate: [Number(e.rotate), Number(e.rotate) + 6, Number(e.rotate)],
-          }}
-          transition={{
-            duration: e.duration,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: e.delay,
-          }}
-        >
-          🍌
-        </motion.div>
-      ))}
-
-      {/* Small sparkle dots */}
-      {dots.map((d, i) => (
-        <motion.div
-          key={`alt-dot-${i}`}
-          className="absolute rounded-full bg-yellow-400/60 dark:bg-amber-400/40"
-          style={{ left: d.left, top: d.top, width: d.size, height: d.size }}
-          animate={{ opacity: [0.15, 0.6, 0.15], scale: [0.7, 1.2, 0.7] }}
-          transition={{ duration: d.duration, repeat: Infinity, ease: 'easeInOut', delay: d.delay }}
-        />
-      ))}
-    </div>
-  )
-}
 
 /* ─────────── Promo Banner Context ─────────── */
 const PromoBannerContext = createContext<{ visible: boolean }>({ visible: false })
@@ -1212,7 +1054,7 @@ function AboutSection() {
   ]
 
   return (
-    <AnimatedSection id="about" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
+    <AnimatedSection id="about" className="relative py-12 md:py-20 bg-white dark:bg-gray-900 overflow-hidden">
       <NoiseOverlay />
       {/* Animated gradient mesh */}
       <div className="absolute inset-0 pointer-events-none">
@@ -1282,7 +1124,7 @@ function AboutSection() {
 /* ─────────── Features Section (with tilt cards) ─────────── */
 function FeaturesSection() {
   return (
-    <AnimatedSection id="features" className="relative py-20 md:py-32 overflow-hidden dark:bg-gray-800/50" style={{ background: 'linear-gradient(135deg, rgba(255,251,235,0.5) 0%, white 50%, rgba(255,251,235,0.3) 100%)' }}>
+    <AnimatedSection id="features" className="relative py-12 md:py-20 overflow-hidden dark:bg-gray-800/50" style={{ background: 'linear-gradient(135deg, rgba(255,251,235,0.5) 0%, white 50%, rgba(255,251,235,0.3) 100%)' }}>
       <div className="absolute top-20 right-10 text-[12rem] opacity-5 select-none pointer-events-none dark:opacity-[0.02]">🍌</div>
       <DotGrid />
       <SparkleParticles />
@@ -1326,7 +1168,7 @@ function FeaturesSection() {
 /* ─────────── Stats Section ─────────── */
 function StatsSection() {
   return (
-    <AnimatedSection id="stats" className="relative py-16 md:py-24 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #92400e 50%, #78350f 100%)' }}>
+    <AnimatedSection id="stats" className="relative py-10 md:py-16 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #92400e 50%, #78350f 100%)' }}>
       <NoiseOverlay />
       <SparkleParticles />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1347,7 +1189,7 @@ function StatsSection() {
 /* ─────────── Nutrition Section ─────────── */
 function NutritionSection() {
   return (
-    <AnimatedSection id="nutrition" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
+    <AnimatedSection id="nutrition" className="relative py-12 md:py-20 bg-white dark:bg-gray-900 overflow-hidden">
       <DotGrid />
       <NoiseOverlay />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1433,7 +1275,7 @@ function GallerySection() {
   const maxIndex = Math.max(0, GALLERY_IMAGES.length - itemsPerView)
 
   return (
-    <AnimatedSection id="gallery" className="relative py-20 md:py-32 bg-gradient-to-b from-white to-amber-50/30 dark:from-gray-900 dark:to-gray-800 overflow-hidden">
+    <AnimatedSection id="gallery" className="relative py-12 md:py-20 bg-gradient-to-b from-white to-amber-50/30 dark:from-gray-900 dark:to-gray-800 overflow-hidden">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
@@ -1519,7 +1361,7 @@ function VideoSection() {
   }
 
   return (
-    <AnimatedSection id="video" className="relative py-20 md:py-32 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #451a03 50%, #78350f 100%)' }}>
+    <AnimatedSection id="video" className="relative py-12 md:py-20 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #451a03 50%, #78350f 100%)' }}>
       <div className="absolute inset-0 opacity-5"><div className="absolute top-10 left-10 text-[8rem]">🍌</div><div className="absolute bottom-10 right-10 text-[10rem]">🍌</div></div>
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1584,7 +1426,7 @@ function ProcessSection() {
   }, [])
 
   return (
-    <AnimatedSection id="process" className="relative py-20 md:py-32 bg-gradient-to-b from-amber-50/30 to-white dark:from-gray-800/30 dark:to-gray-900 overflow-hidden">
+    <AnimatedSection id="process" className="relative py-12 md:py-20 bg-gradient-to-b from-amber-50/30 to-white dark:from-gray-800/30 dark:to-gray-900 overflow-hidden">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
@@ -1654,7 +1496,7 @@ function ReviewsSection() {
   useEffect(() => { const timer = setInterval(next, 5000); return () => clearInterval(timer) }, [])
 
   return (
-    <AnimatedSection id="reviews" className="relative py-20 md:py-32 bg-amber-50/50 dark:bg-gray-800/30 overflow-hidden">
+    <AnimatedSection id="reviews" className="relative py-12 md:py-20 bg-amber-50/50 dark:bg-gray-800/30 overflow-hidden">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
@@ -1719,7 +1561,7 @@ function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   return (
-    <AnimatedSection id="faq" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
+    <AnimatedSection id="faq" className="relative py-12 md:py-20 bg-white dark:bg-gray-900 overflow-hidden">
       <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-yellow-100/30 dark:bg-yellow-900/10 rounded-full blur-3xl" />
       <div className="absolute -top-40 -left-40 w-96 h-96 bg-amber-100/30 dark:bg-amber-900/10 rounded-full blur-3xl" />
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1765,7 +1607,7 @@ function ProductVariantsSection() {
   const openOrderModal = (i: number) => { setOrderModal({ open: true, variant: PRODUCT_VARIANTS[i], quantity: quantities[i] }) }
 
   return (
-    <AnimatedSection id="products" className="relative py-20 md:py-32 bg-gradient-to-b from-amber-50/30 to-white dark:from-gray-800/30 dark:to-gray-900 overflow-hidden">
+    <AnimatedSection id="products" className="relative py-12 md:py-20 bg-gradient-to-b from-amber-50/30 to-white dark:from-gray-800/30 dark:to-gray-900 overflow-hidden">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
@@ -1824,7 +1666,7 @@ function NewsletterSection() {
   }
 
   return (
-    <AnimatedSection id="newsletter" className="relative py-16 md:py-24 overflow-hidden" style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #eab308 50%, #f59e0b 100%)' }}>
+    <AnimatedSection id="newsletter" className="relative py-10 md:py-16 overflow-hidden" style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #eab308 50%, #f59e0b 100%)' }}>
       <div className="absolute inset-0 opacity-10"><div className="absolute top-0 left-[20%] text-[10rem]">🍌</div><div className="absolute bottom-0 right-[15%] text-[8rem]">🍌</div></div>
       <SparkleParticles />
       <NoiseOverlay />
@@ -1851,7 +1693,7 @@ function NewsletterSection() {
 /* ─────────── Store Locator Section ─────────── */
 function StoreLocatorSection() {
   return (
-    <AnimatedSection id="stores" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
+    <AnimatedSection id="stores" className="relative py-12 md:py-20 bg-white dark:bg-gray-900 overflow-hidden">
       <NoiseOverlay />
       {/* CSS-only decorative map background */}
       <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.02]" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, #f59e0b 1px, transparent 1px), radial-gradient(circle at 60% 70%, #f59e0b 1px, transparent 1px), radial-gradient(circle at 80% 20%, #f59e0b 0.5px, transparent 0.5px), radial-gradient(circle at 40% 80%, #f59e0b 0.5px, transparent 0.5px)', backgroundSize: '60px 60px, 80px 80px, 40px 40px, 50px 50px' }} />
@@ -1902,7 +1744,7 @@ function StoreLocatorSection() {
 /* ─────────── CTA / Contact Section ─────────── */
 function ContactSection() {
   return (
-    <AnimatedSection id="contact" className="relative py-20 md:py-32 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #451a03 100%)' }}>
+    <AnimatedSection id="contact" className="relative py-12 md:py-20 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #451a03 100%)' }}>
       <FloatingChips />
       <NoiseOverlay />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -2091,7 +1933,7 @@ function useKeyboardNavigation() {
 /* ─────────── Recipe Pairings Section (with flip cards) ─────────── */
 function RecipePairingsSection() {
   return (
-    <AnimatedSection id="recipes" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
+    <AnimatedSection id="recipes" className="relative py-12 md:py-20 bg-white dark:bg-gray-900 overflow-hidden">
       <DotGrid />
       <NoiseOverlay />
       <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-amber-100/30 dark:bg-amber-900/10 rounded-full blur-3xl" />
@@ -2130,7 +1972,7 @@ function FlavorProfileSection() {
   const [hoveredFlavor, setHoveredFlavor] = useState<number | null>(null)
 
   return (
-    <AnimatedSection id="flavor" className="relative py-20 md:py-32 bg-gradient-to-b from-white to-amber-50/30 dark:from-gray-900 dark:to-gray-800 overflow-hidden">
+    <AnimatedSection id="flavor" className="relative py-12 md:py-20 bg-gradient-to-b from-white to-amber-50/30 dark:from-gray-900 dark:to-gray-800 overflow-hidden">
       <DotGrid />
       <NoiseOverlay />
       <div className="absolute -top-40 -left-40 w-96 h-96 bg-amber-100/30 dark:bg-amber-900/10 rounded-full blur-3xl" />
@@ -2459,33 +2301,19 @@ export default function Home() {
         <ToastContainer />
         <main className="flex-1">
           <HeroSection />
-          <BananaChipDivider />
           <AboutSection />
-          <BananaChipDividerAlt />
           <FeaturesSection />
-          <BananaChipDivider />
           <StatsSection />
-          <BananaChipDividerAlt />
           <NutritionSection />
-          <BananaChipDivider />
           <GallerySection />
-          <BananaChipDividerAlt />
           <VideoSection />
-          <BananaChipDivider />
           <ProcessSection />
-          <BananaChipDividerAlt />
           <ReviewsSection />
-          <BananaChipDivider />
           <ProductVariantsSection />
-          <BananaChipDividerAlt />
           <NewsletterSection />
-          <BananaChipDivider />
           <StoreLocatorSection />
-          <BananaChipDividerAlt />
           <RecipePairingsSection />
-          <BananaChipDivider />
           <FlavorProfileSection />
-          <BananaChipDividerAlt />
           <ContactSection />
           <FAQSection />
         </main>
