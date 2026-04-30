@@ -1111,7 +1111,7 @@ function AboutSection() {
 /* ─────────── Features Section (with tilt cards) ─────────── */
 function FeaturesSection() {
   return (
-    <AnimatedSection id="features" className="relative py-12 md:py-20 overflow-hidden dark:bg-gray-800/50" style={{ background: 'linear-gradient(135deg, rgba(255,251,235,0.5) 0%, white 50%, rgba(255,251,235,0.3) 100%)' }}>
+    <AnimatedSection id="features" className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-br from-amber-50/50 via-white to-amber-50/30 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800/50">
       <div className="absolute top-20 right-10 text-[12rem] opacity-5 select-none pointer-events-none dark:opacity-[0.02]">🍌</div>
       <DotGrid />
       <SparkleParticles />
@@ -1134,7 +1134,7 @@ function FeaturesSection() {
             <motion.div key={i} variants={fadeUp} className="h-full">
               <SpotlightCard className="rounded-2xl h-full">
               <TiltCard className="h-full">
-                <Card className="group relative overflow-hidden border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl hover:shadow-amber-900/10 dark:hover:shadow-black/30 transition-all duration-500 hover:-translate-y-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl h-full flex flex-col" style={{ background: 'linear-gradient(white, white) padding-box, linear-gradient(135deg, rgba(245,158,11,0.3), rgba(234,179,8,0.1)) border-box', borderWidth: '1px', borderStyle: 'solid', borderColor: 'transparent' }}>
+                <Card className="group relative overflow-hidden border border-amber-200/50 dark:border-amber-700/30 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl hover:shadow-amber-900/10 dark:hover:shadow-black/30 transition-all duration-500 hover:-translate-y-2 bg-white/80 dark:bg-gray-800/90 backdrop-blur-sm rounded-2xl h-full flex flex-col">
                   <CardContent className="p-6 md:p-8 flex flex-col flex-1">
                     <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}><feature.icon className="w-7 h-7 text-white" /></div>
                     <h3 className="text-xl font-bold text-amber-900 dark:text-amber-100 mb-3">{feature.title}</h3>
