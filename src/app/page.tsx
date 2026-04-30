@@ -2236,8 +2236,8 @@ function RecipePairingsSection() {
 
 /* ─────────── Flavor Profile Section ─────────── */
 const FLAVOR_PROFILES = [
-  { name: 'Sweetness', value: 65, color: 'from-yellow-400 to-amber-500', icon: '🍯', description: 'A natural sweetness from real bananas with a touch of sugar' },
-  { name: 'Saltiness', value: 70, color: 'from-amber-500 to-orange-500', icon: '🧂', description: 'Perfectly seasoned with iodized sea salt for that addictive bite' },
+  { name: 'Sweetness', value: 30, color: 'from-yellow-400 to-amber-500', icon: '🍯', description: 'Just the right amount of natural sweetness — not too much, just enough to enjoy guilt-free' },
+  { name: 'Saltiness', value: 25, color: 'from-amber-500 to-orange-500', icon: '🧂', description: 'Lightly seasoned with iodized sea salt — low sodium for healthier snacking' },
   { name: 'Crunchiness', value: 95, color: 'from-amber-400 to-yellow-500', icon: '💪', description: 'The signature satisfying crunch that keeps you coming back' },
   { name: 'Freshness', value: 100, color: 'from-green-400 to-emerald-500', icon: '🌿', description: 'Made fresh from hand-picked Cebu bananas' },
 ]
