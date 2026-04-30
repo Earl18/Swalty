@@ -600,7 +600,7 @@ function OrderFormModal({ open, onClose, variant, quantity: initialQty }: { open
                   <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Email</label><Input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@email.com" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
                   <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Phone</label><Input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="0912-345-6789" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
                   <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Delivery Address</label><Input required value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Complete address" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
-                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Quantity</label><div className="flex items-center gap-3"><button type="button" onClick={() => setQty(Math.max(1, qty - 1))} className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors"><Minus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button><span className="text-lg font-bold text-amber-900 dark:text-amber-300 w-10 text-center">{qty}</span><button type="button" onClick={() => setQty(Math.min(20, qty + 1))} className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors"><Plus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button></div></div>
+                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Quantity</label><div className="flex items-center gap-3"><button type="button" onClick={() => setQty(Math.max(1, qty - 1))} className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors" aria-label="Decrease quantity"><Minus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button><span className="text-lg font-bold text-amber-900 dark:text-amber-300 w-10 text-center">{qty}</span><button type="button" onClick={() => setQty(Math.min(20, qty + 1))} className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors" aria-label="Increase quantity"><Plus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button></div></div>
                   <Button type="submit" disabled={submitting} className="w-full bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold py-6 text-base shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-shadow">{submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : `Order ${qty}x ${variant.name}`}</Button>
                 </form>
               </>
@@ -867,7 +867,7 @@ function HeroSection() {
       </motion.div>
 
       <motion.div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10" animate={{ y: [0, 10, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
-        <button onClick={() => document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })} className="text-white/50 hover:text-white/80 transition-colors"><ChevronDown size={32} /></button>
+        <button onClick={() => document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })} className="text-white/50 hover:text-white/80 transition-colors" aria-label="Scroll down to about section"><ChevronDown size={32} /></button>
       </motion.div>
     </section>
   )
@@ -1133,9 +1133,9 @@ function GallerySection() {
             </motion.div>
           </div>
           <div className="flex items-center justify-center gap-4 mt-6">
-            <Button variant="outline" size="icon" onClick={() => setCurrentImg(Math.max(currentImg - 1, 0))} disabled={currentImg === 0} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700 disabled:opacity-30"><ChevronLeft className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
-            <div className="flex gap-2">{GALLERY_IMAGES.map((_, i) => (<button key={i} onClick={() => setCurrentImg(Math.min(i, maxIndex))} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === currentImg ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} />))}</div>
-            <Button variant="outline" size="icon" onClick={() => setCurrentImg(Math.min(currentImg + 1, maxIndex))} disabled={currentImg >= maxIndex} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700 disabled:opacity-30"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
+            <Button variant="outline" size="icon" onClick={() => setCurrentImg(Math.max(currentImg - 1, 0))} disabled={currentImg === 0} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700 disabled:opacity-30" aria-label="Previous image"><ChevronLeft className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
+            <div className="flex gap-2">{GALLERY_IMAGES.map((_, i) => (<button key={i} onClick={() => setCurrentImg(Math.min(i, maxIndex))} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === currentImg ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} aria-label={`Go to image ${i + 1}`} />))}</div>
+            <Button variant="outline" size="icon" onClick={() => setCurrentImg(Math.min(currentImg + 1, maxIndex))} disabled={currentImg >= maxIndex} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700 disabled:opacity-30" aria-label="Next image"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
           </div>
         </motion.div>
       </div>
@@ -1353,9 +1353,9 @@ function ReviewsSection() {
             ))}
           </motion.div>
           <div className="flex items-center justify-center gap-4 mt-8">
-            <Button variant="outline" size="icon" onClick={prev} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700"><ChevronLeft className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
-            <div className="flex gap-2">{REVIEWS.map((_, i) => (<button key={i} onClick={() => setCurrent(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} />))}</div>
-            <Button variant="outline" size="icon" onClick={next} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
+            <Button variant="outline" size="icon" onClick={prev} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700" aria-label="Previous review"><ChevronLeft className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
+            <div className="flex gap-2">{REVIEWS.map((_, i) => (<button key={i} onClick={() => setCurrent(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} aria-label={`Go to review ${i + 1}`} />))}</div>
+            <Button variant="outline" size="icon" onClick={next} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700" aria-label="Next review"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
           </div>
         </motion.div>
       </div>
@@ -1437,9 +1437,9 @@ function ProductVariantsSection() {
                   <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-5">{variant.description}</p>
                   <div className="space-y-2 mb-6">{variant.features.map((feat, j) => (<div key={j} className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-300"><CheckCircle2 className="w-4 h-4 text-amber-500 flex-shrink-0" />{feat}</div>))}</div>
                   <div className="flex items-center justify-center gap-3 mb-4">
-                    <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.max(1, v - 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors"><Minus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button>
+                    <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.max(1, v - 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors" aria-label="Decrease quantity"><Minus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button>
                     <span className="text-lg font-bold text-amber-900 dark:text-amber-200 w-8 text-center">{quantities[i]}</span>
-                    <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.min(10, v + 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors"><Plus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button>
+                    <button onClick={(e) => { e.stopPropagation(); setQuantities((q) => q.map((v, idx) => idx === i ? Math.min(10, v + 1) : v)) }} className="w-8 h-8 rounded-full bg-amber-100 dark:bg-gray-700 hover:bg-amber-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors" aria-label="Increase quantity"><Plus className="w-4 h-4 text-amber-700 dark:text-amber-300" /></button>
                   </div>
                   <Button onClick={(e) => { e.stopPropagation(); openOrderModal(i) }} className={`w-full rounded-full font-bold ${selectedVariant === i ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 shadow-lg shadow-amber-400/25' : 'bg-amber-100 dark:bg-gray-700 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-gray-600'}`}>Order Now</Button>
                 </CardContent>
@@ -1658,6 +1658,76 @@ function ChatbotWidget() {
       </AnimatePresence>
     </>
   )
+}
+
+/* ─────────── Sticky CTA Bar (appears after scrolling past hero) ─────────── */
+function StickyCTABar() {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.8)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ y: 80, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 80, opacity: 0 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+          className="fixed bottom-0 left-0 right-0 z-[45] lg:hidden"
+        >
+          <div className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border-t border-amber-100 dark:border-gray-700 px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-yellow-400/50 flex-shrink-0">
+                  <img src="/images/logo.jpg" alt="Swalty" className="w-full h-full object-cover" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-amber-900 dark:text-amber-200 truncate">Swalty Banana Chips</p>
+                  <p className="text-xs text-amber-600 dark:text-amber-400">Starting at ₱35</p>
+                </div>
+              </div>
+              <Button
+                onClick={() => document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' })}
+                className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold px-5 py-2.5 shadow-lg shadow-amber-400/25 flex-shrink-0 text-sm"
+              >
+                Order Now 🍌
+              </Button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/* ─────────── Keyboard Navigation Hook ─────────── */
+function useKeyboardNavigation() {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Alt + number keys to navigate sections
+      if (e.altKey && e.key >= '1' && e.key <= '9') {
+        e.preventDefault()
+        const index = parseInt(e.key) - 1
+        if (index < NAV_ITEMS.length) {
+          const el = document.querySelector(NAV_ITEMS[index].href)
+          if (el) el.scrollIntoView({ behavior: 'smooth' })
+        }
+      }
+      // Escape to close modals
+      if (e.key === 'Escape') {
+        // Close any open lightbox
+        const lightbox = document.querySelector('[class*="fixed inset-0 z-50"][class*="bg-black/90"]')
+        if (lightbox) (lightbox as HTMLElement).click()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 }
 
 /* ─────────── Recipe Pairings Section ─────────── */
@@ -2020,6 +2090,7 @@ function Footer() {
 
 /* ─────────── Main Page ─────────── */
 export default function Home() {
+  useKeyboardNavigation()
   return (
     <ThemeProvider>
       <style dangerouslySetInnerHTML={{ __html: `
@@ -2067,6 +2138,7 @@ export default function Home() {
         <ChatbotWidget />
         <SocialProofNotification />
         <SectionNavIndicator />
+        <StickyCTABar />
         <CookieConsent />
       </div>
     </ThemeProvider>
