@@ -764,3 +764,22 @@ Stage Summary:
 - Two new AI-generated food photography images added to /public/images/
 - Labels updated from Packaging/Close-up to Raw Sliced Bananas/Crispy Banana Chips
 - Zero errors, lint passing, dev server running
+
+---
+Task ID: 11
+Agent: main
+Task: Replace VideoSection video with Maria Santos review video (without reviewer name/review overlay) + golden-brown video background
+
+Work Log:
+- Reviewed conversation context for previous changes to VideoSection
+- Found VideoSection at line 1329 and VideoReviewModal at line 854 in page.tsx
+- Both sections use same video file: /video/promo.mp4
+- Current VideoSection already plays /video/promo.mp4 without any reviewer name or review overlay
+- Changed video element background from bg-amber-800 to bg-[#8B6914] (richer golden-brown) to better hide white tears/artifacts in the video
+- Verified lint passing, dev server compiling successfully
+
+Stage Summary:
+- VideoSection confirmed using same video as Maria Santos review (/video/promo.mp4)
+- No reviewer name or review text overlay in VideoSection (clean video playback)
+- Video background changed to golden-brown (#8B6914) to hide white artifacts/tears in video
+- Zero errors, lint passing

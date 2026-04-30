@@ -1375,7 +1375,7 @@ function VideoSection() {
         </div>
 
         <motion.div ref={containerRef} variants={fadeUp} className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/30 group/video">
-          <video ref={videoRef} src="/video/promo.mp4" muted={isMuted} loop playsInline className="w-full aspect-video object-cover bg-amber-800" onClick={togglePlay} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} />
+          <video ref={videoRef} src="/video/promo.mp4" muted={isMuted} loop playsInline className="w-full aspect-video object-cover bg-[#8B6914]" onClick={togglePlay} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} />
           <AnimatePresence>
             {!isPlaying && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 flex items-center justify-center bg-black/30 cursor-pointer" onClick={togglePlay}>
