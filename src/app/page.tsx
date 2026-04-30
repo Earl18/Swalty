@@ -1933,7 +1933,7 @@ function StoreLocatorSection() {
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><MapPin className="w-3.5 h-3.5 mr-1" />Where to Buy</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Find Swalty<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Near You</span></motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Visit us at our campus location or order online for delivery.</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Come visit us! Walk-in only — no online orders.</motion.p>
         </div>
 
         <motion.div variants={fadeUp} className="max-w-2xl mx-auto">
@@ -1968,7 +1968,7 @@ function StoreLocatorSection() {
                   </div>
                 </div>
                 <div className="mt-6 pt-6 border-t border-amber-100/50 dark:border-gray-700/50 flex items-center justify-between">
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Come visit us and grab your crunch fresh!</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Walk-in only — come grab your crunch fresh!</p>
                   <a href="https://maps.google.com/?q=University+of+Cebu+South+Campus+Cebu+City" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors group/link">
                     Get Directions <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
                   </a>
