@@ -1893,7 +1893,7 @@ function ProductVariantsSection() {
         <div className="grid md:grid-cols-3 gap-6 md:gap-8">
           {PRODUCT_VARIANTS.map((variant, i) => (
             <motion.div key={i} variants={fadeUp}>
-              <Card className={`relative overflow-hidden rounded-2xl transition-all duration-500 cursor-pointer group ${selectedVariant === i ? 'border-2 border-amber-400 shadow-xl shadow-amber-400/20 scale-[1.02]' : 'border border-gray-100 dark:border-gray-700 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl hover:border-amber-200 dark:hover:border-gray-500'}`} style={selectedVariant === i ? { background: 'linear-gradient(white, white) padding-box, linear-gradient(135deg, #f59e0b, #eab308) border-box', borderWidth: '2px', borderStyle: 'solid', borderColor: 'transparent' } : undefined} onClick={() => setSelectedVariant(i)}>
+              <Card className={`relative overflow-hidden rounded-2xl transition-all duration-500 cursor-pointer group bg-white dark:bg-gray-800 ${selectedVariant === i ? 'border-2 border-amber-400 dark:border-amber-500 shadow-xl shadow-amber-400/20 dark:shadow-amber-500/10 scale-[1.02]' : 'border border-gray-100 dark:border-gray-700 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl hover:border-amber-200 dark:hover:border-gray-500'}`} onClick={() => setSelectedVariant(i)}>
                 {variant.popular && (<div className="absolute top-4 right-4 z-10"><Badge className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 border-0 font-bold shadow-md animate-[pulse_2s_ease-in-out_infinite]"><Crown className="w-3 h-3 mr-1" />Best Value</Badge></div>)}
                 <CardContent className="p-6 md:p-8 text-center">
                   <div className="text-5xl mb-4">{variant.icon}</div>
