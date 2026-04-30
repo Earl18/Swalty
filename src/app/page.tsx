@@ -307,10 +307,12 @@ function usePromoBanner() { return useContext(PromoBannerContext) }
 
 /* ─────────── Promo Banner ─────────── */
 function PromoBanner({ children }: { children: React.ReactNode }) {
-  const [dismissed, setDismissed] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return localStorage.getItem('swalty-promo-dismissed') === 'true'
-  })
+  const [dismissed, setDismissed] = useState(false)
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDismissed(localStorage.getItem('swalty-promo-dismissed') === 'true')
+  }, [])
 
   const dismiss = () => {
     localStorage.setItem('swalty-promo-dismissed', 'true')
@@ -551,7 +553,12 @@ function BackToTopButton() {
 function ShareButton() {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
+  const [shareUrl, setShareUrl] = useState('')
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setShareUrl(window.location.href)
+  }, [])
   const shareText = 'Check out Swalty Banana Chips — crispy, fresh, irresistible! 🍌'
 
   const copyLink = async () => {
@@ -715,10 +722,12 @@ function TiltCard({ children, className = '' }: { children: React.ReactNode; cla
 
 /* ─────────── Cookie Consent Banner ─────────── */
 function CookieConsent() {
-  const [visible, setVisible] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return !localStorage.getItem('swalty-cookie-consent')
-  })
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setVisible(!localStorage.getItem('swalty-cookie-consent'))
+  }, [])
 
   const respond = (accepted: boolean) => {
     localStorage.setItem('swalty-cookie-consent', accepted ? 'accepted' : 'declined')
