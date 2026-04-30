@@ -34,7 +34,7 @@ const NAV_ITEMS = [
 const FEATURES = [
   { icon: Leaf, title: '100% Real Bananas', description: 'Made from carefully selected premium bananas grown in the tropical farms of Cebu, Philippines.', color: 'from-green-400 to-emerald-600' },
   { icon: Shield, title: 'No Artificial Additives', description: 'Zero artificial flavors or preservatives. Just pure, natural goodness in every bite.', color: 'from-amber-400 to-orange-500' },
-  { icon: Zap, title: 'Crispy Perfection', description: 'Sliced thin and cooked to crispy perfection. Every chip delivers a satisfying crunch.', color: 'from-yellow-400 to-amber-500' },
+  { icon: Zap, title: '2 Flavors: Salty & Sweet', description: 'Choose your vibe — classic Salty with sea salt or Sweet with caramelized banana goodness. Both irresistible!', color: 'from-yellow-400 to-amber-500' },
   { icon: Heart, title: 'For All Ages', description: 'A delicious snack everyone can enjoy — from kids to grandparents. Perfect for any occasion.', color: 'from-rose-400 to-pink-600' },
   { icon: Globe, title: 'Proudly Filipino', description: 'Made with love in Minglanilla, Cebu. Supporting local farmers and communities.', color: 'from-teal-400 to-cyan-600' },
   { icon: Package, title: 'Eco-Friendly Packaging', description: 'Food-grade multi-layer paper packaging that\'s safe, oil-resistant, and environmentally conscious.', color: 'from-teal-400 to-cyan-600' },
@@ -65,13 +65,19 @@ const FAQ_ITEMS = [
   { q: 'How should I store my banana chips?', a: 'Store in a cool, dry place away from direct sunlight. Once opened, consume within a few days for the best crunch. Reseal the pack tightly to maintain freshness.' },
   { q: 'Do you offer delivery or shipping?', a: 'We currently operate on a walk-in basis only. Visit us at University of Cebu South Campus, New Building, 9th Floor, Room 901 to grab your Swalty fix! For bulk inquiries, contact us directly.' },
   { q: 'Is the packaging eco-friendly?', a: 'Yes! We use food-grade multi-layer paper packaging that is safe for food contact, oil-resistant, and designed with environmental consciousness in mind.' },
+  { q: 'What flavors do you offer?', a: 'We have 2 delicious flavors: Salty (our original — perfectly seasoned with sea salt) and Sweet (a delightful twist with caramelized banana sweetness). Both are made from the same premium bananas!' },
   { q: 'Can I buy in bulk for events or reselling?', a: 'Definitely! We offer special pricing for bulk and wholesale purchases. Visit us at UC South Campus, Room 901 or reach out via phone or email, and we\'ll work out the best deal for you.' },
 ]
 
+const FLAVORS = [
+  { name: 'Salty', icon: '🧂', color: 'from-amber-500 to-orange-500', description: 'Classic savory crunch with the perfect touch of sea salt', tag: 'Original' },
+  { name: 'Sweet', icon: '🍯', color: 'from-yellow-400 to-amber-500', description: 'Delightfully sweet with a hint of caramelized banana goodness', tag: 'New' },
+]
+
 const PRODUCT_VARIANTS = [
-  { name: '1 Pack', price: '₱35', weight: '120g', description: 'The perfect snack size. One pack of crispy, salty goodness — great for merienda or on-the-go munching.', icon: '🍌', features: ['120g per pack', 'Resealable pack', 'Perfect for solo snacking'], popular: false },
-  { name: '3 Packs', price: '₱100', weight: '360g', description: 'Save ₱5! Three packs of crunch — ideal for sharing with family or stocking up for the week.', icon: '👨‍👩‍👧‍👦', features: ['3 × 120g packs', 'Save ₱5', 'Great for sharing'], popular: true },
-  { name: '6 Packs', price: '₱190', weight: '720g', description: 'Save ₱20! Half a dozen packs of golden goodness — perfect for parties, fiestas, and barkada hangouts.', icon: '🎉', features: ['6 × 120g packs', 'Save ₱20', 'Best value for groups'], popular: false },
+  { name: '1 Pack', price: '₱35', weight: '120g', description: 'The perfect snack size. One pack of crispy goodness — available in Salty or Sweet!', icon: '🍌', features: ['120g per pack', '2 flavors: Salty & Sweet', 'Resealable pack', 'Perfect for solo snacking'], popular: false },
+  { name: '3 Packs', price: '₱100', weight: '360g', description: 'Save ₱5! Three packs of crunch — mix & match Salty and Sweet flavors!', icon: '👨‍👩‍👧‍👦', features: ['3 × 120g packs', '2 flavors: Salty & Sweet', 'Save ₱5', 'Great for sharing'], popular: true },
+  { name: '6 Packs', price: '₱190', weight: '720g', description: 'Save ₱20! Half a dozen packs — perfect for parties, fiestas, and barkada hangouts!', icon: '🎉', features: ['6 × 120g packs', '2 flavors: Salty & Sweet', 'Save ₱20', 'Best value for groups'], popular: false },
 ]
 
 const NUTRITION_FACTS = [
@@ -1841,7 +1847,26 @@ function ProductVariantsSection() {
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><ShoppingBag className="w-3.5 h-3.5 mr-1" />Products</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Grab Your<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Swalty</span></motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Our signature 120g pack — crispy, salty, irresistible. Buy more, save more!</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Our signature 120g pack in 2 delicious flavors — Salty 🧂 & Sweet 🍯. Buy more, save more!</motion.p>
+
+          {/* Flavor Showcase */}
+          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
+            {FLAVORS.map((flavor, i) => (
+              <motion.div key={flavor.name} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.15 }} className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-lg shadow-amber-900/5 border border-amber-100 dark:border-gray-700 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${flavor.color} flex items-center justify-center shadow-md`}>
+                  <span className="text-lg">{flavor.icon}</span>
+                </div>
+                <div className="text-left">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-amber-900 dark:text-amber-100 text-sm">{flavor.name}</span>
+                    {flavor.tag === 'New' && <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-1.5 py-0">{flavor.tag}</Badge>}
+                    {flavor.tag === 'Original' && <Badge className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800 text-[10px] px-1.5 py-0">{flavor.tag}</Badge>}
+                  </div>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">{flavor.description}</span>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
 
         {/* Countdown Timer */}
