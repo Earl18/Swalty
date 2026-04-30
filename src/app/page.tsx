@@ -1538,8 +1538,8 @@ function ReviewCard({ review, onReadMore }: { review: UserReview; onReadMore: (r
           <Quote className="w-8 h-8 text-amber-400 dark:text-amber-500" />
           <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-2 py-0.5"><CheckCircle2 className="w-3 h-3 mr-1" />Verified</Badge>
         </div>
-        <p ref={textRef} className="text-gray-600 dark:text-gray-300 leading-relaxed line-clamp-3 min-h-[4.5em]">&ldquo;{review.text}&rdquo;</p>
-        <div className="h-7 mt-1.5">
+        <p ref={textRef} className="text-gray-600 dark:text-gray-300 leading-relaxed line-clamp-3 min-h-[5.5em]">&ldquo;{review.text}&rdquo;</p>
+        <div className="h-7 mt-2">
           {isLong ? (
             <button
               onClick={() => onReadMore(review)}
