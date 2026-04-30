@@ -893,34 +893,20 @@ function Navbar() {
   }, [])
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((item) => document.querySelector(item.href)).filter(Boolean) as Element[]
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(`#${entry.target.id}`)
-        }
-      })
-    }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 })
-    sections.forEach((s) => observer.observe(s))
-
-    // Fallback: on scroll, check which section is closest to top
+    const sectionIds = NAV_ITEMS.map((item) => item.href)
     const onScroll = () => {
-      const scrollY = window.scrollY + window.innerHeight * 0.3
-      let closest: { id: string; dist: number } | null = null
-      sections.forEach((s) => {
-        const top = (s as HTMLElement).offsetTop
-        const dist = Math.abs(scrollY - top)
-        if (!closest || dist < closest.dist) closest = { id: s.id, dist }
-      })
-      if (closest) setActiveSection(`#${closest.id}`)
+      const threshold = window.innerHeight * 0.35
+      const scrollPos = window.scrollY + threshold
+      let active = sectionIds[0]
+      for (const id of sectionIds) {
+        const el = document.querySelector(id) as HTMLElement | null
+        if (el && el.offsetTop <= scrollPos) active = id
+      }
+      setActiveSection(active)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', onScroll)
-    }
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   const scrollTo = useCallback((href: string) => { setMobileOpen(false); const el = document.querySelector(href); if (el) el.scrollIntoView({ behavior: 'smooth' }) }, [])
