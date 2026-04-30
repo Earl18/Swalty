@@ -48,14 +48,7 @@ const PROCESS_STEPS = [
   { step: 5, title: 'Pack', description: 'Sealed fresh in eco-friendly packaging to lock in flavor and crunch until you\'re ready to enjoy.', icon: '📦' },
 ]
 
-const REVIEWS = [
-  { name: 'Maria Santos', location: 'Cebu City', rating: 5, text: 'The best banana chips I\'ve ever tasted! Perfectly crispy and not too sweet. My whole family loves them.', avatar: '👩' },
-  { name: 'Juan Dela Cruz', location: 'Manila', rating: 5, text: 'Finally, banana chips that taste like home. Swalty reminds me of my grandmother\'s cooking. Absolutely delicious!', avatar: '👨' },
-  { name: 'Ana Reyes', location: 'Davao', rating: 5, text: 'I love that there are no artificial flavors. Clean ingredients and amazing taste — what more could you ask for?', avatar: '👩‍🦱' },
-  { name: 'Marco Lim', location: 'Cagayan de Oro', rating: 5, text: 'These are my go-to snack for movie nights. The crunch is so satisfying! Will definitely order again.', avatar: '🧑' },
-  { name: 'Rosa Villanueva', location: 'Iloilo', rating: 5, text: 'Bought these as pasalubong and everyone loved them! The packaging is great and the taste is even better.', avatar: '👩‍🦰' },
-  { name: 'Carlo Mendoza', location: 'Baguio', rating: 5, text: 'Perfect with coffee or tea. Not greasy at all unlike other brands. This is now a staple in our pantry!', avatar: '🧔' },
-]
+
 
 const GALLERY_IMAGES = [
   { src: '/images/promo.jpg', alt: 'Swalty Banana Chips Promotional', caption: 'Crispy. Fresh. Irresistible.' },
@@ -1525,14 +1518,24 @@ function ReviewFormModal({ open, onClose, onSubmitted }: { open: boolean; onClos
   )
 }
 
-/* ─────────── Reviews Section (frosted glass cards + write review + user reviews) ─────────── */
+/* ─────────── Reviews Section (customer reviews only + write review) ─────────── */
 type UserReview = { id: string; name: string; location: string; rating: number; text: string; avatar: string; createdAt: string }
 
 function ReviewsSection() {
-  const [current, setCurrent] = useState(0)
+  const [page, setPage] = useState(0)
   const [reviewModalOpen, setReviewModalOpen] = useState(false)
   const [userReviews, setUserReviews] = useState<UserReview[]>([])
+  const [cardsPerPage, setCardsPerPage] = useState(1)
 
+  // Responsive: detect how many cards per page
+  useEffect(() => {
+    const update = () => setCardsPerPage(window.innerWidth >= 768 ? 2 : 1)
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+
+  // Fetch real customer reviews
   useEffect(() => {
     let cancelled = false
     const load = async () => {
@@ -1548,23 +1551,34 @@ function ReviewsSection() {
     return () => { cancelled = true }
   }, [])
 
-  const allReviews = useMemo(() => [
-    ...userReviews.map((r) => ({ name: r.name, location: r.location, rating: r.rating, text: r.text, avatar: r.avatar || '🧑', isUser: true as const, date: r.createdAt })),
-    ...REVIEWS.map((r) => ({ ...r, isUser: false as const, date: '' })),
-  ], [userReviews])
+  const totalPages = Math.max(1, Math.ceil(userReviews.length / cardsPerPage))
 
-  const next = () => setCurrent((p) => (p + 1) % allReviews.length)
-  const prev = () => setCurrent((p) => (p - 1 + allReviews.length) % allReviews.length)
+  // Clamp page to valid range (derived value instead of effect)
+  const safePage = Math.min(page, totalPages - 1)
 
-  useEffect(() => { const timer = setInterval(next, 5000); return () => clearInterval(timer) }, [allReviews.length])
+  // Auto-advance carousel
+  useEffect(() => {
+    if (userReviews.length <= cardsPerPage) return
+    const timer = setInterval(() => {
+      setPage((p) => (p + 1) % totalPages)
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [userReviews.length, cardsPerPage, totalPages])
+
+  const next = () => setPage((p) => (p + 1) % totalPages)
+  const prev = () => setPage((p) => (p - 1 + totalPages) % totalPages)
 
   const handleReviewSubmitted = () => {
-    // Re-fetch reviews from the API after a new review is submitted
     fetch('/api/review')
       .then((res) => res.json())
       .then((data) => { if (data.reviews) setUserReviews(data.reviews) })
       .catch(() => { /* ignore */ })
   }
+
+  // Calculate avg rating
+  const avgRating = userReviews.length > 0
+    ? (userReviews.reduce((sum, r) => sum + r.rating, 0) / userReviews.length).toFixed(1)
+    : null
 
   return (
     <AnimatedSection id="reviews" className="relative py-12 md:py-20 bg-amber-50/50 dark:bg-gray-800/30 overflow-hidden">
@@ -1575,37 +1589,84 @@ function ReviewsSection() {
             <Badge className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Star className="w-3.5 h-3.5 mr-1" />Reviews</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Loved by<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Thousands</span></motion.h2>
-          {userReviews.length > 0 && <motion.p variants={fadeUp} className="mt-3 text-sm text-amber-600 dark:text-amber-400 font-medium">{userReviews.length} customer review{userReviews.length !== 1 ? 's' : ''} and counting!</motion.p>}
+          {userReviews.length > 0 && avgRating && (
+            <motion.div variants={fadeUp} className="mt-4 flex items-center justify-center gap-3">
+              <div className="flex items-center gap-1">
+                {[...Array(5)].map((_, j) => (
+                  <Star key={j} className={`w-5 h-5 ${j < Math.round(Number(avgRating)) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 dark:text-gray-600'}`} />
+                ))}
+              </div>
+              <span className="text-sm font-semibold text-amber-700 dark:text-amber-400">{avgRating} out of 5</span>
+              <span className="text-sm text-gray-400 dark:text-gray-500">·</span>
+              <span className="text-sm text-amber-600 dark:text-amber-400 font-medium">{userReviews.length} review{userReviews.length !== 1 ? 's' : ''}</span>
+            </motion.div>
+          )}
         </div>
 
-        <motion.div variants={fadeUp} className="relative overflow-hidden">
-          <motion.div className="flex" animate={{ x: `-${current * 100}%` }} transition={{ type: 'spring', stiffness: 300, damping: 30 }}>
-            {allReviews.map((review, i) => (
-              <div key={review.isUser ? `user-${review.name}-${i}` : `static-${i}`} className="flex-shrink-0 w-full md:w-1/2 px-3">
-                <Card className="h-full border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 rounded-2xl bg-white/40 dark:bg-gray-800/40 backdrop-blur-xl border border-white/30 dark:border-gray-700/30 hover:shadow-xl transition-shadow duration-300">
-                  <CardContent className="p-6 md:p-8 flex flex-col h-full">
-                    <div className="flex items-center justify-between mb-4">
-                      <Quote className="w-8 h-8 text-amber-400 dark:text-amber-500" />
-                      {review.isUser && <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-2 py-0.5"><CheckCircle2 className="w-3 h-3 mr-1" />Verified</Badge>}
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed flex-1">{review.text}</p>
-                    <div className="flex items-center gap-1 mt-4">{[...Array(5)].map((_, j) => (<Star key={j} className={`w-4 h-4 ${j < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 dark:text-gray-600'}`} />))}</div>
-                    <div className="flex items-center gap-3 mt-4 pt-4 border-t border-amber-100/50 dark:border-gray-700/50">
-                      <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">{review.avatar}</div>
-                      <div className="flex-1"><div className="font-semibold text-amber-900 dark:text-amber-200 text-sm">{review.name}</div><div className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1"><MapPin className="w-3 h-3" />{review.location}</div></div>
-                      {review.isUser && review.date && <div className="text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap">{new Date(review.date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</div>}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            ))}
+        {userReviews.length === 0 ? (
+          /* Empty state */
+          <motion.div variants={fadeUp} className="text-center py-16">
+            <div className="w-24 h-24 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mx-auto mb-6">
+              <MessageCircle className="w-12 h-12 text-amber-400 dark:text-amber-500" />
+            </div>
+            <h3 className="text-xl font-bold text-amber-900 dark:text-amber-200 mb-2">No Reviews Yet</h3>
+            <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-md mx-auto">Be the first to share your Swalty experience! Your review helps other snack lovers discover the crunch.</p>
           </motion.div>
-          <div className="flex items-center justify-center gap-4 mt-8">
-            <Button variant="outline" size="icon" onClick={prev} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700" aria-label="Previous review"><ChevronLeft className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
-            <div className="flex gap-2">{allReviews.map((_, i) => (<button key={i} onClick={() => setCurrent(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300'}`} aria-label={`Go to review ${i + 1}`} />))}</div>
-            <Button variant="outline" size="icon" onClick={next} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700" aria-label="Next review"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
-          </div>
-        </motion.div>
+        ) : (
+          <motion.div variants={fadeUp} className="relative">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={safePage}
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                transition={{ duration: 0.35, ease: 'easeInOut' }}
+                className="grid gap-6"
+                style={{ gridTemplateColumns: `repeat(${cardsPerPage}, 1fr)` }}
+              >
+                {userReviews
+                  .slice(safePage * cardsPerPage, safePage * cardsPerPage + cardsPerPage)
+                  .map((review, i) => (
+                    <Card key={review.id || `review-${i}`} className="h-full border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 rounded-2xl bg-white/40 dark:bg-gray-800/40 backdrop-blur-xl border border-white/30 dark:border-gray-700/30 hover:shadow-xl transition-shadow duration-300">
+                      <CardContent className="p-6 md:p-8 flex flex-col h-full">
+                        <div className="flex items-center justify-between mb-4">
+                          <Quote className="w-8 h-8 text-amber-400 dark:text-amber-500" />
+                          <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-2 py-0.5"><CheckCircle2 className="w-3 h-3 mr-1" />Verified</Badge>
+                        </div>
+                        <p className="text-gray-600 dark:text-gray-300 leading-relaxed flex-1">&ldquo;{review.text}&rdquo;</p>
+                        <div className="flex items-center gap-1 mt-4">
+                          {[...Array(5)].map((_, j) => (
+                            <Star key={j} className={`w-4 h-4 ${j < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 dark:text-gray-600'}`} />
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-3 mt-4 pt-4 border-t border-amber-100/50 dark:border-gray-700/50">
+                          <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">{review.avatar || '🧑'}</div>
+                          <div className="flex-1">
+                            <div className="font-semibold text-amber-900 dark:text-amber-200 text-sm">{review.name}</div>
+                            <div className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1"><MapPin className="w-3 h-3" />{review.location}</div>
+                          </div>
+                          <div className="text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap">{new Date(review.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Pagination controls */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-4 mt-8">
+                <Button variant="outline" size="icon" onClick={prev} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700" aria-label="Previous page"><ChevronLeft className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
+                <div className="flex gap-2">
+                  {[...Array(totalPages)].map((_, i) => (
+                    <button key={i} onClick={() => setPage(i)} className={`h-2.5 rounded-full transition-all duration-300 ${i === safePage ? 'bg-amber-500 w-8' : 'bg-amber-200 dark:bg-gray-600 hover:bg-amber-300 w-2.5'}`} aria-label={`Go to page ${i + 1}`} />
+                  ))}
+                </div>
+                <Button variant="outline" size="icon" onClick={next} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700" aria-label="Next page"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
+              </div>
+            )}
+          </motion.div>
+        )}
 
         {/* Write a Review Button */}
         <motion.div variants={fadeUp} className="mt-12 flex justify-center">
