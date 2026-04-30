@@ -1539,14 +1539,18 @@ function ReviewCard({ review, onReadMore }: { review: UserReview; onReadMore: (r
           <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-2 py-0.5"><CheckCircle2 className="w-3 h-3 mr-1" />Verified</Badge>
         </div>
         <p ref={textRef} className="text-gray-600 dark:text-gray-300 leading-relaxed line-clamp-3 min-h-[4.5em]">&ldquo;{review.text}&rdquo;</p>
-        {isLong && (
-          <button
-            onClick={() => onReadMore(review)}
-            className="mt-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors inline-flex items-center gap-1"
-          >
-            <ChevronDown className="w-3.5 h-3.5" />Read more
-          </button>
-        )}
+        <div className="h-7 mt-1.5">
+          {isLong ? (
+            <button
+              onClick={() => onReadMore(review)}
+              className="text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors inline-flex items-center gap-1"
+            >
+              <ChevronDown className="w-3.5 h-3.5" />Read more
+            </button>
+          ) : (
+            <span className="invisible text-sm font-semibold inline-flex items-center gap-1"><ChevronDown className="w-3.5 h-3.5" />Read more</span>
+          )}
+        </div>
         <div className="flex items-center gap-1 mt-auto pt-4">
           {[...Array(5)].map((_, j) => (
             <Star key={j} className={`w-4 h-4 ${j < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 dark:text-gray-600'}`} />
