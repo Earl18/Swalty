@@ -597,3 +597,55 @@ Stage Summary:
 8. **Image optimization** — use Next.js Image component, WebP format, blur placeholders
 9. **Video section** — could add embedded YouTube/livestream
 10. **Accessibility audit** — more comprehensive ARIA testing, focus management
+
+---
+Task ID: 9
+Agent: full-stack-developer
+Task: Fix ALL light mode visibility/contrast issues across the Swalty Banana Chips website
+
+Work Log:
+- Read worklog.md for project status (8 phases completed, ~2320 lines)
+- Read full page.tsx source code to identify all light mode visibility issues
+- Systematically searched for all light-colored text patterns that would be invisible on white/light backgrounds in light mode:
+  - `text-amber-100` without `dark:` prefix on light backgrounds
+  - `text-amber-200/xx` on light backgrounds
+  - `text-amber-300` without `dark:` prefix on light backgrounds
+  - `text-yellow-300` without `dark:` prefix on light backgrounds
+  - `text-amber-400/xx` on light backgrounds
+  - `text-white` and `text-white/xx` on light backgrounds
+- **Fixed 11 section numbers** (01-13, excluding 05 and 11 which are on dark backgrounds):
+  - All used `text-amber-100 dark:text-amber-900/30` pattern — `text-amber-100` is completely invisible on white backgrounds
+  - Changed all to `text-amber-200/40 dark:text-amber-900/30` — creates a very subtle watermark effect visible in both light and dark modes
+  - Affected sections: About (01), Features (02), Nutrition (03), Gallery (04), Process (06), Reviews (07), FAQ (08), Products (09), Stores (10), Recipes (12), Flavor (13)
+- **Fixed Quote icon in Reviews section**:
+  - Changed from `text-amber-300 dark:text-amber-500` to `text-amber-400 dark:text-amber-500`
+  - `text-amber-300` (#fcd34d) was too light on white review card background in light mode
+  - `text-amber-400` (#fbbf24) is clearly visible on white while maintaining decorative subtlety
+- **Verified all other light-text patterns are on dark backgrounds**:
+  - Hero section (dark bg): `text-amber-100/80`, `text-amber-200/60`, `text-yellow-300` badges — OK
+  - Video section (dark gradient bg): `text-amber-400/20`, `text-amber-200/60`, `text-amber-300` badge — OK
+  - Stats section (dark gradient bg): `text-amber-200/60`, `text-white` — OK
+  - Contact section (dark gradient bg): `text-amber-400/20`, `text-amber-200/50`, `text-amber-200/60`, `text-yellow-300` badge — OK
+  - Footer (dark bg-amber-950): All `text-amber-200/xx` patterns — OK
+  - CountdownTimer (inside dark container): `text-amber-300`, `text-amber-200/50`, `text-amber-400/60` — OK
+  - VideoReviewModal (dark bg): `text-amber-200/60` — OK
+  - Video Review Thumbnail (dark overlay): `text-amber-300`, `text-amber-200`, `text-amber-200/50` — OK
+  - Newsletter section (bright amber gradient bg): no light-text issues
+- **Verified components with proper dark: prefix patterns**:
+  - Social Proof Notification: `bg-white/95 dark:bg-gray-800/95` with proper text contrast — OK
+  - StickyCTABar: `bg-white/95 dark:bg-gray-900/95` with proper text contrast — OK
+  - CookieConsent: `bg-white/95 dark:bg-gray-800/95` with proper text contrast — OK
+  - FlipCard front: `bg-white/90 dark:bg-gray-800/90` with proper `text-amber-900 dark:text-amber-100` — OK
+  - FlipCard back: dark gradient bg with `text-white` — OK
+  - NoiseOverlay: `opacity-[0.03]` — subtle in both modes, OK
+  - DotGrid: `rgba(245,158,11,0.07)` — subtle in both modes, OK
+  - GradientText: amber/yellow gradient visible on both light and dark — OK
+  - SectionNavIndicator: fixed right-side, always visible — OK
+- Ran lint check — zero errors
+
+Stage Summary:
+- **12 light mode visibility fixes** applied:
+  - 11 section numbers: `text-amber-100` → `text-amber-200/40 dark:text-amber-900/30` (visible watermark in both modes)
+  - 1 Quote icon: `text-amber-300` → `text-amber-400` (visible on white review cards)
+- All other light-colored text verified to be on dark backgrounds (no fix needed)
+- Zero lint errors, dev server running

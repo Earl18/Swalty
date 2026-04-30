@@ -1007,7 +1007,7 @@ function HeroSection() {
               Order Now <ArrowRight className="w-4 h-4 md:w-5 md:h-5 ml-2" />
             </Button>
           </MagneticButton>
-          <Button onClick={() => document.querySelector('#gallery')?.scrollIntoView({ behavior: 'smooth' })} size="lg" variant="outline" className="border-2 border-white/30 text-white hover:bg-white/10 backdrop-blur-sm px-6 py-4 md:px-8 md:py-5 text-sm md:text-base rounded-full">Explore <ChevronDown className="w-4 h-4 md:w-5 md:h-5 ml-2" /></Button>
+          <Button onClick={() => document.querySelector('#gallery')?.scrollIntoView({ behavior: 'smooth' })} size="lg" variant="outline" className="border-2 border-amber-400/60 dark:border-white/30 text-amber-800 dark:text-white hover:bg-amber-100/50 dark:hover:bg-white/10 backdrop-blur-sm px-6 py-4 md:px-8 md:py-5 text-sm md:text-base rounded-full">Explore <ChevronDown className="w-4 h-4 md:w-5 md:h-5 ml-2" /></Button>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.6 }} className="flex items-center gap-6 md:gap-10 mt-2">
@@ -1074,7 +1074,7 @@ function AboutSection() {
 
           <div>
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-4">
-              <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">01</span>
+              <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">01</span>
               <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><span className="inline-block mr-1">🍌</span>Our Story</Badge>
             </motion.div>
             <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
@@ -1119,7 +1119,7 @@ function FeaturesSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">02</span>
+            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">02</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Award className="w-3.5 h-3.5 mr-1" />Why Choose Us</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
@@ -1182,7 +1182,7 @@ function NutritionSection() {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           <div>
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-4">
-              <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">03</span>
+              <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">03</span>
               <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Wheat className="w-3.5 h-3.5 mr-1" />Nutrition & Ingredients</Badge>
             </motion.div>
             <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Simple &<br /><span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent">Transparent</span></motion.h2>
@@ -1265,7 +1265,7 @@ function GallerySection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">04</span>
+            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">04</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Sparkles className="w-3.5 h-3.5 mr-1" />Gallery</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">A Feast for<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> the Eyes</span></motion.h2>
@@ -1416,7 +1416,7 @@ function ProcessSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">06</span>
+            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">06</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Clock className="w-3.5 h-3.5 mr-1" />Our Process</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">From Farm to<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Your Hands</span></motion.h2>
@@ -1486,7 +1486,7 @@ function ReviewsSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">07</span>
+            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">07</span>
             <Badge className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Star className="w-3.5 h-3.5 mr-1" />Reviews</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Loved by<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Thousands</span></motion.h2>
@@ -1498,7 +1498,7 @@ function ReviewsSection() {
               <div key={i} className="flex-shrink-0 w-full md:w-1/2 px-3">
                 <Card className="h-full border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 rounded-2xl bg-white/40 dark:bg-gray-800/40 backdrop-blur-xl border border-white/30 dark:border-gray-700/30 hover:shadow-xl transition-shadow duration-300">
                   <CardContent className="p-6 md:p-8 flex flex-col h-full">
-                    <Quote className="w-8 h-8 text-amber-300 dark:text-amber-500 mb-4" />
+                    <Quote className="w-8 h-8 text-amber-400 dark:text-amber-500 mb-4" />
                     <p className="text-gray-600 dark:text-gray-300 leading-relaxed flex-1">{review.text}</p>
                     <div className="flex items-center gap-1 mt-4">{[...Array(review.rating)].map((_, j) => (<Star key={j} className="w-4 h-4 text-yellow-400 fill-yellow-400" />))}</div>
                     <div className="flex items-center gap-3 mt-4 pt-4 border-t border-amber-100/50 dark:border-gray-700/50">
@@ -1553,7 +1553,7 @@ function FAQSection() {
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">08</span>
+            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">08</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><CircleDot className="w-3.5 h-3.5 mr-1" />FAQ</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Frequently Asked<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Questions</span></motion.h2>
@@ -1597,7 +1597,7 @@ function ProductVariantsSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">09</span>
+            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">09</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><ShoppingBag className="w-3.5 h-3.5 mr-1" />Products</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Choose Your<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Crunch</span></motion.h2>
@@ -1688,7 +1688,7 @@ function StoreLocatorSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">10</span>
+            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">10</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><MapPin className="w-3.5 h-3.5 mr-1" />Where to Buy</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Find Swalty<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Near You</span></motion.h2>
@@ -1927,7 +1927,7 @@ function RecipePairingsSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">12</span>
+            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">12</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Utensils className="w-3.5 h-3.5 mr-1" />Pairings</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
@@ -1966,7 +1966,7 @@ function FlavorProfileSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">13</span>
+            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">13</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Eye className="w-3.5 h-3.5 mr-1" />Taste Profile</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
