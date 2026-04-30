@@ -43,26 +43,32 @@ const FEATURES = [
 const PROCESS_STEPS_SWEET = [
   { step: 1, title: 'Wash & Peel', description: 'Wash the bananas thoroughly to remove dirt and impurities. Peel them carefully using a knife.', icon: '🧼' },
   { step: 2, title: 'Soak', description: 'Immediately soak the peeled bananas in clean water to avoid browning.', icon: '💧' },
-  { step: 3, title: 'Slice Thin', description: 'Using a mandoline slicer, cut the bananas vertically into thin, uniform slices for consistent cooking.', icon: '🔪' },
-  { step: 4, title: 'Mix Glaze', description: 'Combine ½ cup vinegar and 8 tablespoons white sugar in a bowl. Mix well until fully dissolved.', icon: '🥣' },
-  { step: 5, title: 'Fry & Glaze', description: 'Heat vegetable oil on high, fry banana slices in small batches, then gradually add the vinegar-sugar mixture into the pan.', icon: '🍳' },
-  { step: 6, title: 'Caramelize', description: 'Lower heat to medium and continue frying until the sugar caramelizes and the chips turn golden brown and crispy.', icon: '✨' },
-  { step: 7, title: 'Drain & Cool', description: 'Remove chips using a strainer, transfer to paper towels, and allow to cool completely for maximum crispiness.', icon: '🧊' },
-  { step: 8, title: 'Weigh & Pack', description: 'Portion into 120g per pack using a weighing scale, then seal in eco-friendly packaging.', icon: '📦' },
+  { step: 3, title: 'Slice Thin', description: 'Using a mandoline slicer, cut the bananas vertically into thin, uniform slices to ensure consistent cooking.', icon: '🔪' },
+  { step: 4, title: 'Mix Glaze', description: 'In a bowl, combine ½ cup vinegar (helps extend shelf life) and 8 tablespoons white sugar. Mix well until fully dissolved.', icon: '🥣' },
+  { step: 5, title: 'Heat Oil', description: 'Pour vegetable oil into a frying pan and heat it on high until it reaches the ideal frying temperature (hot enough for crisping).', icon: '🔥' },
+  { step: 6, title: 'Fry in Batches', description: 'Add the banana slices into the hot oil in small batches to avoid overcrowding.', icon: '🍳' },
+  { step: 7, title: 'Add Glaze', description: 'While frying, gradually add about 4 tablespoons of the vinegar-sugar mixture into the pan.', icon: '🍯' },
+  { step: 8, title: 'Lower Heat', description: 'Lower the heat to medium to prevent burning and allow even cooking.', icon: '⬇️' },
+  { step: 9, title: 'Caramelize', description: 'Continue frying until the sugar caramelizes and the chips turn golden brown and crispy.', icon: '✨' },
+  { step: 10, title: 'Drain', description: 'Remove the banana chips using a strainer and transfer them to a bowl or tray lined with paper towels.', icon: '🫕' },
+  { step: 11, title: 'Cool & Dry', description: 'Allow the chips to cool completely and dry to achieve maximum crispiness.', icon: '🧊' },
+  { step: 12, title: 'Weigh & Pack', description: 'Using a weighing scale, portion the banana chips into 120 grams per pack, then seal them in your packaging.', icon: '📦' },
 ]
 
 const PROCESS_STEPS_SALTY = [
   { step: 1, title: 'Wash & Peel', description: 'Wash the bananas thoroughly to remove dirt and impurities. Peel them carefully using a knife.', icon: '🧼' },
   { step: 2, title: 'Soak', description: 'Immediately soak the peeled bananas in clean water to avoid browning.', icon: '💧' },
-  { step: 3, title: 'Slice Thin', description: 'Using a mandoline slicer, cut the bananas vertically into thin, uniform slices for consistent cooking.', icon: '🔪' },
-  { step: 4, title: 'Fry', description: 'Heat vegetable oil on high and fry banana slices in small batches to avoid overcrowding.', icon: '🍳' },
-  { step: 5, title: 'Cook Evenly', description: 'Lower heat to medium to prevent burning and allow even cooking until golden brown and crispy.', icon: '🔥' },
-  { step: 6, title: 'Drain & Salt', description: 'Remove chips with a strainer. While still warm, sprinkle iodized salt evenly and gently toss to coat all pieces.', icon: '🧂' },
-  { step: 7, title: 'Weigh & Pack', description: 'Portion into 120g per pack using a weighing scale, then seal in eco-friendly packaging.', icon: '📦' },
+  { step: 3, title: 'Slice Thin', description: 'Using a mandoline slicer, cut the bananas vertically into thin, uniform slices to ensure consistent cooking.', icon: '🔪' },
+  { step: 4, title: 'Heat Oil', description: 'Pour vegetable oil into a frying pan and heat it on high until it reaches the ideal frying temperature (hot enough for crisping).', icon: '🔥' },
+  { step: 5, title: 'Fry in Batches', description: 'Add the banana slices into the hot oil in small batches to avoid overcrowding.', icon: '🍳' },
+  { step: 6, title: 'Lower Heat', description: 'Lower the heat to medium to prevent burning and allow even cooking.', icon: '⬇️' },
+  { step: 7, title: 'Cook Golden', description: 'Continue frying until the chips turn golden brown and crispy.', icon: '✨' },
+  { step: 8, title: 'Drain', description: 'Remove the banana chips using a strainer and transfer them to a bowl or tray lined with paper towels.', icon: '🫕' },
+  { step: 9, title: 'Season with Salt', description: 'Transfer the freshly fried banana chips into a clean bowl. While still warm, evenly sprinkle iodized salt over the chips and gently toss to ensure all pieces are well-coated.', icon: '🧂' },
+  { step: 10, title: 'Weigh & Pack', description: 'Using a weighing scale, portion the banana chips into 120 grams per pack, then seal them in your packaging.', icon: '📦' },
 ]
 
 const INGREDIENTS_LIST = ['Raw Saba Banana', 'Vegetable Oil', 'White Sugar', 'Vinegar', 'Iodized Salt']
-const TOOLS_LIST = ['Knife', 'Bowl', 'Mandoline Slicer', 'Spoon', 'Measuring Cups', 'Stove', 'Frying Pan', 'Strainer', 'Weighing Scale']
 
 
 
@@ -1467,17 +1473,6 @@ function ProcessSection() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Tools Section */}
-        <motion.div variants={fadeUp} className="mt-16 max-w-3xl mx-auto">
-          <div className="p-6 rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border border-amber-100 dark:border-gray-700 shadow-lg">
-            <h4 className="font-bold text-amber-900 dark:text-amber-200 mb-4 flex items-center gap-2"><span className="text-lg">🛠️</span> Tools We Use</h4>
-            <div className="flex flex-wrap gap-2">
-              {TOOLS_LIST.map((tool, i) => (
-                <span key={i} className="px-3 py-1.5 bg-amber-50 dark:bg-gray-700 rounded-full text-sm font-medium text-amber-800 dark:text-amber-300 border border-amber-100 dark:border-gray-600">{tool}</span>
-              ))}
-            </div>
-          </div>
-        </motion.div>
       </div>
     </AnimatedSection>
   )
