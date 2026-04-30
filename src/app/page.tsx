@@ -1361,17 +1361,17 @@ function VideoSection() {
   }
 
   return (
-    <AnimatedSection id="video" className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-br from-amber-800 via-amber-900 to-yellow-900 dark:from-[#451a03] dark:via-[#78350f] dark:to-[#451a03]">
+    <AnimatedSection id="video" className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-br from-amber-50 via-amber-100 to-yellow-50 dark:from-[#78350f] dark:via-[#451a03] dark:to-[#78350f]">
       <div className="absolute inset-0 opacity-5"><div className="absolute top-10 left-10 text-[8rem]">🍌</div><div className="absolute bottom-10 right-10 text-[10rem]">🍌</div></div>
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-200/20 dark:text-amber-400/20">05</span>
-            <Badge className="bg-amber-200/20 text-amber-100 border-amber-400/30"><Play className="w-3.5 h-3.5 mr-1" />Watch</Badge>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-400/20">05</span>
+            <Badge className="bg-amber-100 dark:bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-400/30"><Play className="w-3.5 h-3.5 mr-1" />Watch</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>See the<span className="bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent"> Crunch</span></motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-amber-200/60 text-lg">Watch how we craft Swalty Banana Chips — from farm to pack</motion.p>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>See the<span className="bg-gradient-to-r from-amber-500 to-yellow-600 dark:from-yellow-300 dark:to-amber-400 bg-clip-text text-transparent"> Crunch</span></motion.h2>
+          <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-amber-200/60 text-lg">Watch how we craft Swalty Banana Chips — from farm to pack</motion.p>
         </div>
 
         <motion.div ref={containerRef} variants={fadeUp} className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/30 group/video">
