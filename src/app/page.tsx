@@ -10,7 +10,7 @@ import {
   Volume2, VolumeX, ArrowUp, Send, Flame, Droplets, Wheat,
   CircleDot, MessageCircle, ShoppingBag, Minus, Plus, Loader2, Crown, Gift, Bot,
   Share2, Copy, Check, TrendingUp, Store, Sun, Moon, Maximize2, Minimize2, ExternalLink,
-  Coffee, Utensils, Cherry, Timer, Eye, ThumbsUp, Map
+  Coffee, Utensils, Cherry, Timer, Eye, ThumbsUp, Map, RotateCcw, Video
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -299,10 +299,10 @@ function PromoBanner({ children }: { children: React.ReactNode }) {
 
   return (
     <PromoBannerContext.Provider value={{ visible: !dismissed }}>
-      <div className="fixed top-0 left-0 right-0 z-[60]">
+      <div className="fixed top-0 left-0 right-0 z-[60] transition-all duration-300">
         <AnimatePresence>
           {!dismissed && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0, transition: { duration: 0.25, ease: 'easeInOut' } }} className="overflow-hidden">
               <div className="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 px-4 py-2 flex items-center justify-center gap-3 relative">
                 <span className="text-xs sm:text-sm font-semibold text-amber-900 text-center">🎉 Free shipping on orders over ₱200! Use code <span className="font-bold underline">SWALTY200</span></span>
                 <button onClick={dismiss} className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white/20 hover:bg-white/40 flex items-center justify-center transition-colors" aria-label="Dismiss promotional banner"><X className="w-3 h-3 text-amber-900" /></button>
@@ -661,10 +661,11 @@ function TextReveal({ text, className = '', delay = 0 }: { text: string; classNa
   )
 }
 
-/* ─────────── Tilt Card (3D mouse-follow) ─────────── */
+/* ─────────── Tilt Card (3D mouse-follow — enhanced) ─────────── */
 function TiltCard({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const cardRef = useRef<HTMLDivElement>(null)
-  const [transform, setTransform] = useState('perspective(1000px) rotateX(0deg) rotateY(0deg)')
+  const [transform, setTransform] = useState('perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)')
+  const [glarePos, setGlarePos] = useState({ x: 50, y: 50, opacity: 0 })
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return
@@ -673,17 +674,20 @@ function TiltCard({ children, className = '' }: { children: React.ReactNode; cla
     const y = e.clientY - rect.top
     const centerX = rect.width / 2
     const centerY = rect.height / 2
-    const rotateX = ((y - centerY) / centerY) * -8
-    const rotateY = ((x - centerX) / centerX) * 8
-    setTransform(`perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`)
+    const rotateX = ((y - centerY) / centerY) * -12
+    const rotateY = ((x - centerX) / centerX) * 12
+    setTransform(`perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03,1.03,1.03)`)
+    setGlarePos({ x: (x / rect.width) * 100, y: (y / rect.height) * 100, opacity: 0.15 })
   }, [])
 
   const handleMouseLeave = useCallback(() => {
-    setTransform('perspective(1000px) rotateX(0deg) rotateY(0deg)')
+    setTransform('perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)')
+    setGlarePos({ x: 50, y: 50, opacity: 0 })
   }, [])
 
   return (
-    <div ref={cardRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} className={className} style={{ transform, transition: 'transform 0.15s ease-out', transformStyle: 'preserve-3d' }}>
+    <div ref={cardRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} className={className} style={{ transform, transition: 'transform 0.2s ease-out', transformStyle: 'preserve-3d', position: 'relative' }}>
+      <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(circle at ${glarePos.x}% ${glarePos.y}%, rgba(255,255,255,${glarePos.opacity}), transparent 60%)`, pointerEvents: 'none', borderRadius: 'inherit', zIndex: 2, transition: 'opacity 0.2s' }} />
       {children}
     </div>
   )
@@ -721,6 +725,160 @@ function CookieConsent() {
   )
 }
 
+/* ─────────── Shimmer Image (loading skeleton) ─────────── */
+function ShimmerImage({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
+  const [loaded, setLoaded] = useState(false)
+  return (
+    <div className={`relative ${className}`}>
+      {!loaded && (
+        <div className="absolute inset-0 bg-gradient-to-r from-amber-100 via-amber-50 to-amber-100 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700 animate-[shimmer_1.5s_ease-in-out_infinite] rounded-[inherit]" style={{ backgroundSize: '200% 100%' }} />
+      )}
+      <img src={src} alt={alt} className={`w-full h-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`} onLoad={() => setLoaded(true)} draggable={false} />
+    </div>
+  )
+}
+
+/* ─────────── Countdown Timer ─────────── */
+function CountdownDigitBox({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative w-14 h-16 md:w-16 md:h-20 bg-amber-900/80 dark:bg-amber-950/80 rounded-xl border border-amber-400/30 flex items-center justify-center overflow-hidden shadow-lg">
+        <div className="absolute top-1/2 left-0 right-0 h-px bg-amber-400/10" />
+        <AnimatePresence mode="popLayout">
+          <motion.span key={value} initial={{ y: -20, opacity: 0, rotateX: -90 }} animate={{ y: 0, opacity: 1, rotateX: 0 }} exit={{ y: 20, opacity: 0, rotateX: 90 }} transition={{ duration: 0.3 }} className="text-2xl md:text-3xl font-extrabold text-amber-300" style={{ perspective: '200px' }}>
+            {String(value).padStart(2, '0')}
+          </motion.span>
+        </AnimatePresence>
+      </div>
+      <span className="text-[10px] md:text-xs text-amber-200/50 uppercase tracking-wider mt-1.5">{label}</span>
+    </div>
+  )
+}
+
+function CountdownTimer() {
+  const targetDate = useMemo(() => {
+    const d = new Date()
+    d.setDate(d.getDate() + 3)
+    d.setHours(23, 59, 59, 0)
+    return d
+  }, [])
+
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date().getTime()
+      const distance = targetDate.getTime() - now
+      if (distance <= 0) return
+      setTimeLeft({
+        days: Math.floor(distance / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+        minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
+        seconds: Math.floor((distance % (1000 * 60)) / 1000),
+      })
+    }
+    update()
+    const interval = setInterval(update, 1000)
+    return () => clearInterval(interval)
+  }, [targetDate])
+
+  return (
+    <motion.div variants={fadeUp} className="mt-8 inline-flex flex-col items-center">
+      <div className="flex items-center gap-2 mb-3">
+        <Zap className="w-5 h-5 text-amber-400" />
+        <span className="text-sm font-bold text-amber-200 uppercase tracking-widest">Flash Sale Ends In</span>
+      </div>
+      <div className="flex items-center gap-2 md:gap-3">
+        <CountdownDigitBox value={timeLeft.days} label="Days" />
+        <span className="text-2xl font-bold text-amber-400/60 mt-[-1.2rem]">:</span>
+        <CountdownDigitBox value={timeLeft.hours} label="Hours" />
+        <span className="text-2xl font-bold text-amber-400/60 mt-[-1.2rem]">:</span>
+        <CountdownDigitBox value={timeLeft.minutes} label="Mins" />
+        <span className="text-2xl font-bold text-amber-400/60 mt-[-1.2rem]">:</span>
+        <CountdownDigitBox value={timeLeft.seconds} label="Secs" />
+      </div>
+    </motion.div>
+  )
+}
+
+/* ─────────── Flip Card for Recipe Pairings ─────────── */
+function FlipCard({ recipe, index }: { recipe: typeof RECIPE_PAIRINGS[0]; index: number }) {
+  const [flipped, setFlipped] = useState(false)
+
+  return (
+    <motion.div variants={fadeUp} className="relative group" style={{ perspective: '1000px' }}>
+      <motion.div
+        className="relative w-full cursor-pointer"
+        style={{ transformStyle: 'preserve-3d' }}
+        animate={{ rotateY: flipped ? 180 : 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        onClick={() => setFlipped(!flipped)}
+        whileHover={{ scale: 1.02 }}
+      >
+        {/* Front */}
+        <Card className="border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 rounded-2xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm overflow-hidden" style={{ backfaceVisibility: 'hidden' }}>
+          <div className={`h-32 bg-gradient-to-br ${recipe.color} flex items-center justify-center relative overflow-hidden`}>
+            <span className="text-6xl relative z-10">{recipe.emoji}</span>
+            <div className="absolute inset-0 bg-black/10" />
+            <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-white/10 rounded-full" />
+            <motion.div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center" animate={{ rotateY: flipped ? 180 : 0 }}><RotateCcw className="w-4 h-4 text-white/70" /></motion.div>
+          </div>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3 mb-3">
+              <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${recipe.color} flex items-center justify-center shadow-lg`}><recipe.icon className="w-5 h-5 text-white" /></div>
+              <h3 className="text-lg font-bold text-amber-900 dark:text-amber-100">{recipe.name}</h3>
+            </div>
+            <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">{recipe.description}</p>
+          </CardContent>
+        </Card>
+        {/* Back */}
+        <Card className="border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 rounded-2xl overflow-hidden absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
+          <div className={`h-full bg-gradient-to-br ${recipe.color} p-6 flex flex-col items-center justify-center text-center`}>
+            <span className="text-5xl mb-4">{recipe.emoji}</span>
+            <h3 className="text-xl font-extrabold text-white mb-3">{recipe.name}</h3>
+            <p className="text-white/80 text-sm leading-relaxed mb-4">{recipe.description}</p>
+            <div className="flex items-center gap-2 text-white/60 text-xs">
+              <RotateCcw className="w-3 h-3" />
+              <span>Tap to flip back</span>
+            </div>
+          </div>
+        </Card>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+/* ─────────── Video Review Modal ─────────── */
+function VideoReviewModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[55] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+          <motion.div initial={{ scale: 0.85, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.85, opacity: 0, y: 30 }} transition={{ type: 'spring', stiffness: 300, damping: 25 }} className="bg-amber-900 dark:bg-gray-800 rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="relative aspect-video bg-black flex items-center justify-center">
+              <video src="/video/promo.mp4" muted loop playsInline autoPlay className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-amber-900/50 to-transparent" />
+              <div className="absolute bottom-4 left-4 right-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">👩</div>
+                  <div>
+                    <p className="text-white font-semibold text-sm">Maria Santos</p>
+                    <p className="text-amber-200/60 text-xs">⭐⭐⭐⭐⭐ Video Review</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="p-4 flex items-center justify-between">
+              <p className="text-amber-200/60 text-sm">🎬 Swalty Banana Chips — Customer Review</p>
+              <Button onClick={onClose} size="sm" className="bg-white/10 hover:bg-white/20 text-white rounded-full border-0">Close</Button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
 /* ─────────── Navbar (with active section indicator + glassmorphism + dark toggle) ─────────── */
 function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -744,19 +902,19 @@ function Navbar() {
   const scrollTo = useCallback((href: string) => { setMobileOpen(false); const el = document.querySelector(href); if (el) el.scrollIntoView({ behavior: 'smooth' }) }, [])
 
   return (
-    <motion.nav initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} className={`transition-all duration-500 ${scrolled ? 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-2xl shadow-lg shadow-amber-900/5 dark:shadow-black/20 border-b border-amber-100/30 dark:border-gray-700/30' : 'bg-amber-950/40 backdrop-blur-md'}`}>
+    <motion.nav initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} className={`transition-all duration-500 ${scrolled ? 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-2xl shadow-lg shadow-amber-900/5 dark:shadow-black/20 border-b border-amber-100/30 dark:border-gray-700/30' : 'bg-amber-950/70 dark:bg-gray-950/60 backdrop-blur-xl shadow-md shadow-black/10 border-b border-white/5'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           <motion.button onClick={() => scrollTo('#hero')} className="flex items-center gap-2 group" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} aria-label="Go to homepage">
             <div className="w-9 h-9 md:w-10 md:h-10 rounded-full overflow-hidden border-2 border-yellow-400/60 shadow-md group-hover:shadow-yellow-400/30 group-hover:shadow-lg transition-shadow"><img src="/images/logo.jpg" alt="Swalty" className="w-full h-full object-cover" /></div>
-            <span className={`text-xl md:text-2xl font-extrabold tracking-tight transition-colors duration-300 ${scrolled ? 'text-amber-800 dark:text-amber-300' : 'text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)]'}`}>Swalty</span>
+            <span className={`text-xl md:text-2xl font-extrabold tracking-tight transition-colors duration-300 ${scrolled ? 'text-amber-800 dark:text-amber-300' : 'text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]'}`}>Swalty</span>
           </motion.button>
 
           <div className="hidden lg:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.href
               return (
-                <motion.button key={item.href} onClick={() => scrollTo(item.href)} className={`relative px-3 xl:px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive ? scrolled ? 'text-amber-700 dark:text-amber-400' : 'text-white' : scrolled ? 'text-amber-900/70 dark:text-gray-400 hover:text-amber-700 dark:hover:text-amber-300' : 'text-white/80 hover:text-white'}`} whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }} aria-label={`Navigate to ${item.label}`}>
+                <motion.button key={item.href} onClick={() => scrollTo(item.href)} className={`relative px-3 xl:px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive ? scrolled ? 'text-amber-700 dark:text-amber-400' : 'text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]' : scrolled ? 'text-amber-900/70 dark:text-gray-400 hover:text-amber-700 dark:hover:text-amber-300' : 'text-white/90 hover:text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.3)]'}`} whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }} aria-label={`Navigate to ${item.label}`}>
                   {item.label}
                   {isActive && (
                     <motion.div layoutId="navIndicator" className="absolute bottom-0.5 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-amber-400" style={{ width: '60%' }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} />
@@ -786,10 +944,10 @@ function Navbar() {
 
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3 }} className="lg:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-2xl border-t border-amber-100 dark:border-gray-700 overflow-hidden">
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="lg:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-2xl border-t border-amber-100 dark:border-gray-700 overflow-hidden">
             <div className="px-4 py-4 space-y-1">
-              {NAV_ITEMS.map((item, i) => { const isActive = activeSection === item.href; return (<motion.button key={item.href} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }} onClick={() => scrollTo(item.href)} className={`block w-full text-left px-4 py-3 rounded-xl font-medium transition-colors ${isActive ? 'bg-amber-50 dark:bg-gray-800 text-amber-700 dark:text-amber-400' : 'text-amber-900 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-800'}`}>{item.label}</motion.button>) })}
-              <motion.button initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_ITEMS.length * 0.04 }} onClick={() => scrollTo('#contact')} className="w-full mt-2 px-5 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-xl text-sm font-bold">Order Now 🍌</motion.button>
+              {NAV_ITEMS.map((item, i) => { const isActive = activeSection === item.href; return (<motion.button key={item.href} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05, duration: 0.3 }} onClick={() => scrollTo(item.href)} className={`block w-full text-left px-4 py-3 rounded-xl font-medium transition-colors ${isActive ? 'bg-amber-50 dark:bg-gray-800 text-amber-700 dark:text-amber-400 shadow-sm' : 'text-amber-900 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-800'}`}>{item.label}</motion.button>) })}
+              <motion.button initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: NAV_ITEMS.length * 0.05 }} onClick={() => scrollTo('#contact')} className="w-full mt-2 px-5 py-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-xl text-sm font-bold">Order Now 🍌</motion.button>
             </div>
           </motion.div>
         )}
@@ -898,7 +1056,7 @@ function AboutSection() {
           <ParallaxLayer speed={0.3} className="relative">
           <motion.div variants={fadeUp} className="relative">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-amber-900/10 group">
-              <img src="/images/banana-chips-flatlay.png" alt="Swalty Banana Chips" className="w-full h-[400px] md:h-[500px] object-cover transition-transform duration-700 group-hover:scale-105" />
+              <ShimmerImage src="/images/banana-chips-flatlay.png" alt="Swalty Banana Chips" className="w-full h-[400px] md:h-[500px] transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-amber-900/20 to-transparent" />
             </div>
             <motion.div className="absolute -bottom-4 -right-4 md:bottom-6 md:right-6 bg-gradient-to-br from-green-500 to-emerald-600 text-white rounded-2xl p-4 shadow-xl backdrop-blur-sm bg-opacity-90" variants={scaleIn} whileHover={{ scale: 1.05, rotate: -2 }}>
@@ -1315,9 +1473,10 @@ function ProcessSection() {
   )
 }
 
-/* ─────────── Reviews Section (frosted glass cards) ─────────── */
+/* ─────────── Reviews Section (frosted glass cards + video review) ─────────── */
 function ReviewsSection() {
   const [current, setCurrent] = useState(0)
+  const [videoModalOpen, setVideoModalOpen] = useState(false)
   const next = () => setCurrent((p) => (p + 1) % REVIEWS.length)
   const prev = () => setCurrent((p) => (p - 1 + REVIEWS.length) % REVIEWS.length)
 
@@ -1358,7 +1517,28 @@ function ReviewsSection() {
             <Button variant="outline" size="icon" onClick={next} className="rounded-full border-amber-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-gray-700" aria-label="Next review"><ChevronRight className="w-5 h-5 text-amber-700 dark:text-amber-400" /></Button>
           </div>
         </motion.div>
+
+        {/* Video Review Thumbnail */}
+        <motion.div variants={fadeUp} className="mt-12 flex justify-center">
+          <motion.button onClick={() => setVideoModalOpen(true)} className="group relative rounded-2xl overflow-hidden shadow-xl shadow-amber-900/10 dark:shadow-black/20 border-2 border-amber-200/50 dark:border-amber-700/30 hover:border-amber-400 transition-colors" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} aria-label="Watch video review">
+            <div className="relative w-72 md:w-80 aspect-video bg-gradient-to-br from-amber-900 to-amber-950 flex items-center justify-center">
+              <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "url('/images/promo.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }} />
+              <div className="absolute inset-0 bg-gradient-to-t from-amber-950/80 via-transparent to-amber-900/30" />
+              <motion.div className="relative z-10 w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 group-hover:bg-white/30 group-hover:scale-110 transition-all duration-300 shadow-2xl" animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }}>
+                <Play className="w-7 h-7 text-white ml-1" fill="white" />
+              </motion.div>
+              <div className="absolute bottom-3 left-3 right-3 z-10">
+                <div className="flex items-center gap-2">
+                  <Video className="w-3.5 h-3.5 text-amber-300" />
+                  <span className="text-xs text-amber-200 font-medium">Watch Video Review</span>
+                </div>
+                <p className="text-[10px] text-amber-200/50 mt-0.5">⭐⭐⭐⭐⭐ Maria from Cebu</p>
+              </div>
+            </div>
+          </motion.button>
+        </motion.div>
       </div>
+      <VideoReviewModal open={videoModalOpen} onClose={() => setVideoModalOpen(false)} />
     </AnimatedSection>
   )
 }
@@ -1423,6 +1603,13 @@ function ProductVariantsSection() {
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Choose Your<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Crunch</span></motion.h2>
           <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Whether you&apos;re snacking solo or feeding a crowd, we&apos;ve got the perfect pack for you.</motion.p>
+        </div>
+
+        {/* Countdown Timer */}
+        <div className="flex justify-center mb-10">
+          <div className="px-6 py-5 rounded-2xl bg-gradient-to-r from-amber-900/90 via-amber-800/90 to-amber-900/90 dark:from-gray-800 dark:via-gray-700 dark:to-gray-800 shadow-xl border border-amber-400/20">
+            <CountdownTimer />
+          </div>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6 md:gap-8">
@@ -1573,7 +1760,7 @@ function ContactSection() {
           </div>
           <motion.div variants={fadeUp} className="relative">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/30 group">
-              <img src="/images/promo.jpg" alt="Swalty Banana Chips" className="w-full aspect-[4/3] object-cover transition-transform duration-700 group-hover:scale-105" />
+              <ShimmerImage src="/images/promo.jpg" alt="Swalty Banana Chips" className="w-full aspect-[4/3] transition-transform duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-amber-950/50 to-transparent" />
             </div>
             <motion.div className="absolute -top-4 -right-4 md:top-6 md:right-6 bg-gradient-to-br from-amber-400 to-yellow-500 text-amber-900 rounded-2xl p-5 shadow-xl backdrop-blur-sm animate-[pulse_3s_ease-in-out_infinite]" variants={scaleIn} whileHover={{ scale: 1.05, rotate: 3 }}>
@@ -1730,7 +1917,7 @@ function useKeyboardNavigation() {
   }, [])
 }
 
-/* ─────────── Recipe Pairings Section ─────────── */
+/* ─────────── Recipe Pairings Section (with flip cards) ─────────── */
 function RecipePairingsSection() {
   return (
     <AnimatedSection id="recipes" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
@@ -1747,29 +1934,12 @@ function RecipePairingsSection() {
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
             Perfect <GradientText>Pairings</GradientText>
           </motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Swalty Banana Chips aren&apos;t just a snack — they&apos;re an ingredient for delicious moments.</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Swalty Banana Chips aren&apos;t just a snack — they&apos;re an ingredient for delicious moments. <span className="text-amber-600 dark:text-amber-400 font-medium">Tap a card to flip it!</span></motion.p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6 md:gap-8">
           {RECIPE_PAIRINGS.map((recipe, i) => (
-            <motion.div key={i} variants={fadeUp}>
-              <SpotlightCard className="rounded-2xl">
-              <Card className="group relative overflow-hidden border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-all duration-500 hover:-translate-y-2 rounded-2xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
-                <div className={`h-32 bg-gradient-to-br ${recipe.color} flex items-center justify-center relative overflow-hidden`}>
-                  <span className="text-6xl relative z-10">{recipe.emoji}</span>
-                  <div className="absolute inset-0 bg-black/10" />
-                  <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-white/10 rounded-full" />
-                </div>
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${recipe.color} flex items-center justify-center shadow-lg`}><recipe.icon className="w-5 h-5 text-white" /></div>
-                    <h3 className="text-lg font-bold text-amber-900 dark:text-amber-100">{recipe.name}</h3>
-                  </div>
-                  <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">{recipe.description}</p>
-                </CardContent>
-              </Card>
-              </SpotlightCard>
-            </motion.div>
+            <FlipCard key={i} recipe={recipe} index={i} />
           ))}
         </div>
       </div>
@@ -2037,19 +2207,22 @@ function SectionNavIndicator() {
   )
 }
 
-/* ─────────── Footer (with glow effect) ─────────── */
+/* ─────────── Footer (enhanced with gradient + rich visuals) ─────────── */
 function Footer() {
   return (
-    <footer className="relative bg-amber-950 dark:bg-gray-950 border-t border-amber-900/50 dark:border-gray-800">
-      {/* Footer glow */}
-      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-amber-500/10 via-yellow-400/5 to-transparent pointer-events-none" />
+    <footer className="relative bg-amber-950 dark:bg-gray-950 border-t border-amber-900/50 dark:border-gray-800 overflow-hidden">
+      {/* Footer gradient glow */}
+      <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-amber-500/10 via-yellow-400/5 to-transparent pointer-events-none" />
+      {/* Animated gradient orbs */}
+      <div className="absolute top-0 left-[10%] w-[400px] h-[400px] bg-amber-600/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 right-[10%] w-[300px] h-[300px] bg-yellow-500/5 rounded-full blur-3xl pointer-events-none" />
       {/* Decorative dot pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, rgba(250,204,21,0.5) 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid md:grid-cols-4 gap-8 items-start">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12">
+        <div className="grid md:grid-cols-4 gap-10 items-start">
           <div className="md:col-span-1">
-            <div className="flex items-center gap-2 mb-4"><div className="w-10 h-10 rounded-full overflow-hidden border-2 border-yellow-400/40 shadow-md"><img src="/images/logo.jpg" alt="Swalty" className="w-full h-full object-cover" /></div><span className="text-2xl font-extrabold text-white">Swalty</span></div>
+            <div className="flex items-center gap-2 mb-5"><div className="w-10 h-10 rounded-full overflow-hidden border-2 border-yellow-400/40 shadow-md"><img src="/images/logo.jpg" alt="Swalty" className="w-full h-full object-cover" /></div><span className="text-2xl font-extrabold text-white">Swalty</span></div>
             <p className="text-amber-200/40 text-sm leading-relaxed mb-4">Crispy. Fresh. Irresistible. Made with 100% real bananas from Cebu, Philippines.</p>
             <div className="flex items-center gap-2 text-amber-200/40 text-sm"><span>🇵🇭</span><span>Made in the Philippines</span></div>
           </div>
@@ -2075,7 +2248,7 @@ function Footer() {
             <p className="text-amber-200/30 text-xs">Follow us for the latest updates, promos, and new flavors!</p>
           </div>
         </div>
-        <div className="mt-10 pt-6 border-t border-amber-900/30 dark:border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="mt-12 pt-6 border-t border-amber-900/30 dark:border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-amber-200/30 text-xs">&copy; {new Date().getFullYear()} Swalty Banana Chips. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <span className="text-amber-200/20 text-xs">🍌 Crunch with purpose</span>
@@ -2091,6 +2264,7 @@ function Footer() {
 /* ─────────── Main Page ─────────── */
 export default function Home() {
   useKeyboardNavigation()
+
   return (
     <ThemeProvider>
       <style dangerouslySetInnerHTML={{ __html: `
@@ -2113,7 +2287,6 @@ export default function Home() {
         <ToastContainer />
         <main className="flex-1">
           <HeroSection />
-          <WaveDivider color="rgb(255,255,255)" />
           <AboutSection />
           <FeaturesSection />
           <DiagonalDivider color="rgb(120,53,15)" direction="right" />
