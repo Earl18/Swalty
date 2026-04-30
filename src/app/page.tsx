@@ -976,7 +976,7 @@ function HeroSection() {
       <FloatingChips />
       <SparkleParticles />
 
-      <motion.div className="relative z-10 h-full flex flex-col items-center justify-center px-4 text-center" style={{ y: textY, opacity }}>
+      <motion.div className="relative z-10 h-full flex flex-col items-center justify-start pt-24 md:pt-28 px-4 text-center" style={{ y: textY, opacity }}>
         <motion.div initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="mb-6">
           <motion.div className="w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden border-4 border-yellow-400/60 shadow-2xl shadow-yellow-400/20 mx-auto" animate={{ boxShadow: ['0 25px 50px -12px rgba(250,204,21,0.15)', '0 25px 50px -12px rgba(250,204,21,0.35)', '0 25px 50px -12px rgba(250,204,21,0.15)'] }} transition={{ duration: 3, repeat: Infinity }}>
             <img src="/images/logo.jpg" alt="Swalty Logo" className="w-full h-full object-cover" />
