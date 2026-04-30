@@ -1349,7 +1349,6 @@ function VideoSection() {
   return (
     <AnimatedSection id="video" className="relative py-20 md:py-32 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #451a03 50%, #78350f 100%)' }}>
       <div className="absolute inset-0 opacity-5"><div className="absolute top-10 left-10 text-[8rem]">🍌</div><div className="absolute bottom-10 right-10 text-[10rem]">🍌</div></div>
-      <WaveDivider color="rgb(255,251,235)" className="opacity-30" />
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12">
@@ -2294,7 +2293,6 @@ export default function Home() {
           <NutritionSection />
           <GallerySection />
           <VideoSection />
-          <BlobDivider color="rgb(255,255,255)" />
           <ProcessSection />
           <ReviewsSection />
           <FAQSection />
