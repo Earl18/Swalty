@@ -2263,206 +2263,46 @@ function FlavorProfileSection() {
           <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Every chip is a perfectly balanced equation of taste, texture, and freshness.</motion.p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 items-center">
-          {/* Flavor Bars */}
-          <motion.div variants={fadeUp} className="space-y-6">
-            {FLAVOR_PROFILES.map((flavor, i) => (
-              <motion.div
-                key={i}
-                variants={fadeUp}
-                className={`p-4 rounded-2xl transition-all duration-300 cursor-pointer ${hoveredFlavor === i ? 'bg-amber-50 dark:bg-amber-900/20 shadow-lg -translate-x-2' : 'hover:bg-amber-50/50 dark:hover:bg-amber-900/10'}`}
-                onMouseEnter={() => setHoveredFlavor(i)}
-                onMouseLeave={() => setHoveredFlavor(null)}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{flavor.icon}</span>
-                    <span className="font-bold text-amber-900 dark:text-amber-100">{flavor.name}</span>
-                  </div>
-                  <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{flavor.value}%</span>
+        <motion.div variants={fadeUp} className="max-w-2xl mx-auto space-y-6">
+          {FLAVOR_PROFILES.map((flavor, i) => (
+            <motion.div
+              key={i}
+              variants={fadeUp}
+              className={`p-4 rounded-2xl transition-all duration-300 cursor-pointer ${hoveredFlavor === i ? 'bg-amber-50 dark:bg-amber-900/20 shadow-lg -translate-x-2' : 'hover:bg-amber-50/50 dark:hover:bg-amber-900/10'}`}
+              onMouseEnter={() => setHoveredFlavor(i)}
+              onMouseLeave={() => setHoveredFlavor(null)}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{flavor.icon}</span>
+                  <span className="font-bold text-amber-900 dark:text-amber-100">{flavor.name}</span>
                 </div>
-                <div className="h-3 bg-amber-100 dark:bg-gray-700 rounded-full overflow-hidden">
-                  <motion.div
-                    className={`h-full bg-gradient-to-r ${flavor.color} rounded-full`}
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${flavor.value}%` }}
-                    transition={{ duration: 1.2, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
-                    viewport={{ once: true }}
-                  />
-                </div>
-                <AnimatePresence>
-                  {hoveredFlavor === i && (
-                    <motion.p
-                      initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                      animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
-                      exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                      className="text-sm text-gray-500 dark:text-gray-400 overflow-hidden"
-                    >
-                      {flavor.description}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {/* Flavor Ring Chart Visual */}
-          <motion.div variants={fadeUp} className="relative flex items-center justify-center">
-            <div className="relative w-72 h-72 md:w-96 md:h-96">
-              {/* Background glow */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-amber-100/40 to-yellow-100/20 dark:from-amber-900/10 dark:to-yellow-900/5 blur-sm" />
-
-              {/* Concentric flavor rings */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90">
-                  {/* Background circles */}
-                  {FLAVOR_PROFILES.map((_, i) => {
-                    const radius = 30 + i * 18
-                    return (
-                      <circle
-                        key={`bg-ring-${i}`}
-                        cx="100"
-                        cy="100"
-                        r={radius}
-                        fill="none"
-                        stroke="rgba(245,158,11,0.1)"
-                        strokeWidth="10"
-                        className="dark:stroke-[rgba(245,158,11,0.08)]"
-                      />
-                    )
-                  })}
-                  {/* Progress arcs */}
-                  {FLAVOR_PROFILES.map((flavor, i) => {
-                    const radius = 30 + i * 18
-                    const circumference = 2 * Math.PI * radius
-                    const offset = circumference - (flavor.value / 100) * circumference
-                    const colors = [
-                      '#facc15', // Sweetness - yellow
-                      '#f59e0b', // Saltiness - amber
-                      '#eab308', // Crunchiness - yellow-500
-                      '#22c55e', // Freshness - green
-                    ]
-                    return (
-                      <motion.circle
-                        key={`progress-ring-${i}`}
-                        cx="100"
-                        cy="100"
-                        r={radius}
-                        fill="none"
-                        stroke={colors[i]}
-                        strokeWidth="10"
-                        strokeLinecap="round"
-                        strokeDasharray={circumference}
-                        initial={{ strokeDashoffset: circumference }}
-                        whileInView={{ strokeDashoffset: offset }}
-                        transition={{ duration: 1.5, delay: i * 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        viewport={{ once: true }}
-                        style={{ cursor: 'pointer', filter: hoveredFlavor === i ? `drop-shadow(0 0 6px ${colors[i]})` : 'none' }}
-                        className="transition-all duration-300"
-                      />
-                    )
-                  })}
-                </svg>
+                <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{flavor.value}%</span>
               </div>
-
-              {/* Center banana icon */}
-              <div className="absolute inset-0 flex items-center justify-center z-10">
+              <div className="h-3 bg-amber-100 dark:bg-gray-700 rounded-full overflow-hidden">
                 <motion.div
-                  className="relative"
-                  animate={{ scale: hoveredFlavor !== null ? 1.1 : 1 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <div className="absolute -inset-3 rounded-full bg-gradient-to-br from-amber-300/30 to-yellow-400/20 blur-lg animate-pulse" />
-                  <div className="relative w-14 h-14 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-amber-400 via-yellow-400 to-amber-500 flex items-center justify-center shadow-xl shadow-amber-400/30">
-                    <span className="text-2xl md:text-3xl">{hoveredFlavor !== null ? FLAVOR_PROFILES[hoveredFlavor].icon : '🍌'}</span>
-                  </div>
-                  <div className="text-center mt-1.5">
-                    <span className="text-[10px] md:text-xs font-bold text-amber-900 dark:text-amber-200">
-                      {hoveredFlavor !== null ? FLAVOR_PROFILES[hoveredFlavor].name : 'Swalty'}
-                    </span>
-                  </div>
-                </motion.div>
+                  className={`h-full bg-gradient-to-r ${flavor.color} rounded-full`}
+                  initial={{ width: 0 }}
+                  whileInView={{ width: `${flavor.value}%` }}
+                  transition={{ duration: 1.2, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+                  viewport={{ once: true }}
+                />
               </div>
-
-              {/* Flavor nodes positioned around the rings */}
-              {FLAVOR_PROFILES.map((flavor, i) => {
-                const radius = 30 + i * 18
-                const angles = [-45, 45, 135, -135] // 4 quadrants
-                const angle = (angles[i] * Math.PI) / 180
-                const cx = 100 + radius * Math.cos(angle)
-                const cy = 100 + radius * Math.sin(angle)
-                // Convert SVG coords to percentage
-                const leftPct = cx / 2
-                const topPct = cy / 2
-
-                return (
-                  <motion.div
-                    key={`node-${i}`}
-                    className="absolute z-20 cursor-pointer"
-                    style={{ left: `${leftPct}%`, top: `${topPct}%`, transform: 'translate(-50%, -50%)' }}
-                    initial={{ opacity: 0, scale: 0 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5, delay: 0.8 + i * 0.15 }}
-                    viewport={{ once: true }}
-                    onMouseEnter={() => setHoveredFlavor(i)}
-                    onMouseLeave={() => setHoveredFlavor(null)}
-                    onClick={() => setHoveredFlavor(hoveredFlavor === i ? null : i)}
-                  >
-                    <motion.div
-                      className={`relative rounded-full bg-gradient-to-br ${flavor.color} flex items-center justify-center shadow-lg transition-all duration-300 ${hoveredFlavor === i ? 'ring-3 ring-amber-300/60 shadow-2xl' : 'hover:shadow-xl'}`}
-                      style={{ width: 40, height: 40 }}
-                      animate={{ scale: hoveredFlavor === i ? 1.2 : 1 }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                    >
-                      <span className="text-base">{flavor.icon}</span>
-                    </motion.div>
-                    <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">
-                      <span className={`text-[9px] font-bold transition-colors duration-300 ${hoveredFlavor === i ? 'text-amber-700 dark:text-amber-300' : 'text-amber-600/60 dark:text-amber-400/50'}`}>{flavor.name} {flavor.value}%</span>
-                    </div>
-                  </motion.div>
-                )
-              })}
-
-              {/* Floating sparkle particles */}
-              {[...Array(8)].map((_, i) => {
-                const seed = i * 7 + 500
-                const x = 10 + seededRandom(seed) * 80
-                const y = 10 + seededRandom(seed + 1) * 80
-                const size = 2 + seededRandom(seed + 2) * 3
-                const dur = 2 + seededRandom(seed + 3) * 4
-                const delay = seededRandom(seed + 4) * 3
-                return (
-                  <motion.div
-                    key={`star-${i}`}
-                    className="absolute rounded-full bg-amber-400/30 dark:bg-amber-300/20"
-                    style={{ left: `${x}%`, top: `${y}%`, width: size, height: size }}
-                    animate={{ opacity: [0.2, 0.8, 0.2], scale: [0.8, 1.2, 0.8] }}
-                    transition={{ duration: dur, repeat: Infinity, delay, ease: 'easeInOut' }}
-                  />
-                )
-              })}
-
-              {/* Hovered flavor info popup */}
               <AnimatePresence>
-                {hoveredFlavor !== null && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl rounded-xl px-4 py-2.5 shadow-xl border border-amber-100 dark:border-gray-700 z-20 min-w-[180px] text-center"
+                {hoveredFlavor === i && (
+                  <motion.p
+                    initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                    animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
+                    exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                    className="text-sm text-gray-500 dark:text-gray-400 overflow-hidden"
                   >
-                    <div className="flex items-center justify-center gap-2 mb-1">
-                      <span className="text-lg">{FLAVOR_PROFILES[hoveredFlavor].icon}</span>
-                      <span className="font-bold text-amber-900 dark:text-amber-200 text-sm">{FLAVOR_PROFILES[hoveredFlavor].name}</span>
-                      <span className="text-xs font-bold text-amber-600 dark:text-amber-400">{FLAVOR_PROFILES[hoveredFlavor].value}%</span>
-                    </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{FLAVOR_PROFILES[hoveredFlavor].description}</p>
-                  </motion.div>
+                    {flavor.description}
+                  </motion.p>
                 )}
               </AnimatePresence>
-            </div>
-          </motion.div>
-        </div>
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
     </AnimatedSection>
   )
