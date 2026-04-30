@@ -2307,7 +2307,7 @@ export default function Home() {
         <BackToTopButton />
         <ShareButton />
         <ChatbotWidget />
-        <SocialProofNotification />
+
         <SectionNavIndicator />
         <StickyCTABar />
         <CookieConsent />
