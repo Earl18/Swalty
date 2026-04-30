@@ -27,8 +27,8 @@ const NAV_ITEMS = [
   { label: 'Process', href: '#process' },
   { label: 'Reviews', href: '#reviews' },
   { label: 'Products', href: '#products' },
-  { label: 'FAQ', href: '#faq' },
   { label: 'Contact', href: '#contact' },
+  { label: 'FAQ', href: '#faq' },
 ]
 
 const FEATURES = [
@@ -412,6 +412,102 @@ function WaveDivider({ color = '#fff', flip = false, className = '' }: { color?:
     <div className={`absolute left-0 right-0 w-full overflow-hidden leading-none ${flip ? 'bottom-0 rotate-180' : 'top-0'} ${className}`} style={{ zIndex: 1 }}>
       <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="w-full h-[40px] md:h-[60px]">
         <path d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,50 1440,40 L1440,80 L0,80 Z" fill={color} />
+      </svg>
+    </div>
+  )
+}
+
+/* ─────────── Banana Border Divider ─────────── */
+function BananaBorder({ variant = 'wave' }: { variant?: 'wave' | 'chips' | 'vine' }) {
+  const chips = useMemo(() =>
+    [...Array(12)].map((_, i) => ({
+      x: `${(5 + seededRandom(i * 13 + 500) * 90).toFixed(4)}%`,
+      rotate: ((seededRandom(i * 13 + 501) - 0.5) * 60).toFixed(4),
+      size: 0.8 + seededRandom(i * 13 + 502) * 0.6,
+      delay: seededRandom(i * 13 + 503) * 3,
+    })),
+  [])
+
+  if (variant === 'chips') {
+    return (
+      <div className="relative w-full h-16 md:h-20 flex items-center justify-center overflow-hidden">
+        {/* Center line */}
+        <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
+        <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-amber-300/20 to-transparent mt-[3px]" />
+        {/* Banana emojis along the line */}
+        {chips.map((chip, i) => (
+          <motion.div
+            key={i}
+            className="absolute"
+            style={{ left: chip.x, top: '50%', transform: `translateY(-50%) rotate(${chip.rotate}deg)` }}
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 0.5, scale: chip.size }}
+            transition={{ delay: chip.delay, duration: 0.5, ease: 'easeOut' }}
+          >
+            <span className="text-base md:text-lg select-none" style={{ filter: 'drop-shadow(0 1px 2px rgba(245,158,11,0.3))' }}>🍌</span>
+          </motion.div>
+        ))}
+      </div>
+    )
+  }
+
+  if (variant === 'vine') {
+    return (
+      <div className="relative w-full h-14 md:h-16 overflow-hidden">
+        <svg viewBox="0 0 1440 50" preserveAspectRatio="none" className="w-full h-full">
+          {/* Main vine line */}
+          <path d="M0,25 Q180,10 360,25 Q540,40 720,25 Q900,10 1080,25 Q1260,40 1440,25" fill="none" stroke="url(#vineGrad)" strokeWidth="2.5" />
+          {/* Leaves */}
+          <path d="M180,18 Q190,5 200,18 Q190,15 180,18" fill="#86efac" fillOpacity="0.5" />
+          <path d="M360,25 Q370,12 380,25 Q370,22 360,25" fill="#86efac" fillOpacity="0.4" />
+          <path d="M540,32 Q550,19 560,32 Q550,29 540,32" fill="#86efac" fillOpacity="0.5" />
+          <path d="M720,25 Q730,12 740,25 Q730,22 720,25" fill="#86efac" fillOpacity="0.4" />
+          <path d="M900,18 Q910,5 920,18 Q910,15 900,18" fill="#86efac" fillOpacity="0.5" />
+          <path d="M1080,25 Q1090,12 1100,25 Q1090,22 1080,25" fill="#86efac" fillOpacity="0.4" />
+          <path d="M1260,32 Q1270,19 1280,32 Q1270,29 1260,32" fill="#86efac" fillOpacity="0.5" />
+          {/* Mini bananas */}
+          <text x="90" y="20" fontSize="10" fillOpacity="0.6">🍌</text>
+          <text x="450" y="30" fontSize="9" fillOpacity="0.5">🍌</text>
+          <text x="810" y="20" fontSize="10" fillOpacity="0.6">🍌</text>
+          <text x="1170" y="30" fontSize="9" fillOpacity="0.5">🍌</text>
+          <defs>
+            <linearGradient id="vineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.1" />
+              <stop offset="30%" stopColor="#22c55e" stopOpacity="0.5" />
+              <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.6" />
+              <stop offset="70%" stopColor="#22c55e" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.1" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    )
+  }
+
+  // Default 'wave' variant
+  return (
+    <div className="relative w-full h-14 md:h-20 overflow-hidden">
+      <svg viewBox="0 0 1440 60" preserveAspectRatio="none" className="w-full h-full">
+        {/* Wave path */}
+        <path d="M0,30 C120,10 240,50 360,30 C480,10 600,50 720,30 C840,10 960,50 1080,30 C1200,10 1320,50 1440,30" fill="none" stroke="url(#bananaWaveGrad)" strokeWidth="3" strokeLinecap="round" />
+        {/* Shadow wave */}
+        <path d="M0,33 C120,13 240,53 360,33 C480,13 600,53 720,33 C840,13 960,53 1080,33 C1200,13 1320,53 1440,33" fill="none" stroke="url(#bananaWaveGrad)" strokeWidth="1" strokeOpacity="0.3" />
+        {/* Banana icons along the wave */}
+        <text x="60" y="22" fontSize="14" fillOpacity="0.35" transform="rotate(-15, 60, 22)">🍌</text>
+        <text x="300" y="40" fontSize="12" fillOpacity="0.3" transform="rotate(10, 300, 40)">🍌</text>
+        <text x="540" y="22" fontSize="14" fillOpacity="0.35" transform="rotate(-10, 540, 22)">🍌</text>
+        <text x="780" y="40" fontSize="12" fillOpacity="0.3" transform="rotate(15, 780, 40)">🍌</text>
+        <text x="1020" y="22" fontSize="14" fillOpacity="0.35" transform="rotate(-12, 1020, 22)">🍌</text>
+        <text x="1260" y="40" fontSize="12" fillOpacity="0.3" transform="rotate(8, 1260, 40)">🍌</text>
+        <defs>
+          <linearGradient id="bananaWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.15" />
+            <stop offset="20%" stopColor="#f59e0b" stopOpacity="0.6" />
+            <stop offset="50%" stopColor="#eab308" stopOpacity="0.8" />
+            <stop offset="80%" stopColor="#f59e0b" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.15" />
+          </linearGradient>
+        </defs>
       </svg>
     </div>
   )
@@ -2299,22 +2395,36 @@ export default function Home() {
         <ToastContainer />
         <main className="flex-1">
           <HeroSection />
+          <BananaBorder variant="wave" />
           <AboutSection />
+          <BananaBorder variant="chips" />
           <FeaturesSection />
           <DiagonalDivider color="rgb(120,53,15)" direction="right" />
           <StatsSection />
+          <BananaBorder variant="vine" />
           <NutritionSection />
+          <BananaBorder variant="wave" />
           <GallerySection />
+          <BananaBorder variant="chips" />
           <VideoSection />
+          <BananaBorder variant="vine" />
           <ProcessSection />
+          <BananaBorder variant="wave" />
           <ReviewsSection />
+          <BananaBorder variant="chips" />
           <ProductVariantsSection />
+          <BananaBorder variant="vine" />
           <NewsletterSection />
+          <BananaBorder variant="wave" />
           <StoreLocatorSection />
+          <BananaBorder variant="chips" />
           <RecipePairingsSection />
+          <BananaBorder variant="vine" />
           <FlavorProfileSection />
-          <ContactSection />
+          <BananaBorder variant="wave" />
           <FAQSection />
+          <BananaBorder variant="chips" />
+          <ContactSection />
         </main>
         <Footer />
         <BackToTopButton />
