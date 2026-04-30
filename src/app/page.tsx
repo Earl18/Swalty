@@ -326,7 +326,7 @@ function PromoBanner({ children }: { children: React.ReactNode }) {
           {!dismissed && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0, transition: { duration: 0.25, ease: 'easeInOut' } }} className="overflow-hidden">
               <div className="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 px-4 py-2 flex items-center justify-center gap-3 relative">
-                <span className="text-xs sm:text-sm font-semibold text-amber-900 text-center">🍌 Visit us at UC South Campus, Room 901 — Walk-in only!</span>
+                <span className="text-xs sm:text-sm font-semibold text-amber-900 text-center">🍌 Visit us at UC South Campus, Room 901!</span>
                 <button onClick={dismiss} className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white/20 hover:bg-white/40 flex items-center justify-center transition-colors" aria-label="Dismiss promotional banner"><X className="w-3 h-3 text-amber-900" /></button>
               </div>
             </motion.div>
