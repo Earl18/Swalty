@@ -9,7 +9,8 @@ import {
   Zap, Globe, Package, Quote, ChevronLeft, ChevronRight,
   Volume2, VolumeX, ArrowUp, Send, Flame, Droplets, Wheat,
   CircleDot, MessageCircle, ShoppingBag, Minus, Plus, Loader2, Crown, Gift, Bot,
-  Share2, Copy, Check, TrendingUp, Store, Sun, Moon, Maximize2, Minimize2, ExternalLink
+  Share2, Copy, Check, TrendingUp, Store, Sun, Moon, Maximize2, Minimize2, ExternalLink,
+  Coffee, Utensils, Cherry
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -99,6 +100,12 @@ const STORE_LOCATIONS = [
   { name: 'SM City Cebu', address: 'North Reclamation Area, Cebu City — Kiosk Level 2', status: 'Mon-Sun 10AM-9PM', statusColor: 'bg-green-500', online: false, link: '' },
   { name: 'Shopee Philippines', address: 'Nationwide delivery via Shopee Express', status: 'Available Online', statusColor: 'bg-orange-500', online: true, link: 'https://shopee.ph' },
   { name: 'Lazada Philippines', address: 'Nationwide delivery via Lazada Logistics', status: 'Available Online', statusColor: 'bg-blue-500', online: true, link: 'https://lazada.com.ph' },
+]
+
+const RECIPE_PAIRINGS = [
+  { name: 'Morning Coffee Crunch', description: 'Pair with your favorite brew for the perfect breakfast combo. The salty-sweet crunch complements rich coffee beautifully.', icon: Coffee, color: 'from-amber-700 to-yellow-800', emoji: '☕' },
+  { name: 'Tropical Sundae Top', description: 'Crush over vanilla ice cream with fresh mango slices for a Filipino-inspired sundae that hits every note.', icon: Cherry, color: 'from-pink-400 to-rose-500', emoji: '🍨' },
+  { name: 'Merienda Platter', description: 'Serve alongside dried mangoes, polvoron, and peanuts for the ultimate Filipino snack spread.', icon: Utensils, color: 'from-emerald-500 to-green-600', emoji: '🍽️' },
 ]
 
 /* ─────────── Animation Helpers ─────────── */
@@ -461,21 +468,50 @@ function ScrollProgressBar() {
   )
 }
 
-/* ─────────── Back to Top Button ─────────── */
+/* ─────────── Dot Grid Pattern ─────────── */
+function DotGrid({ className = '' }: { className?: string }) {
+  return (
+    <div className={`absolute inset-0 pointer-events-none z-[1] ${className}`} style={{ backgroundImage: 'radial-gradient(circle, rgba(245,158,11,0.07) 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+  )
+}
+
+/* ─────────── Animated Gradient Text ─────────── */
+function GradientText({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span className={`bg-clip-text text-transparent bg-[length:200%_200%] animate-[gradientShift_4s_ease_infinite] ${className}`} style={{ backgroundImage: 'linear-gradient(90deg, #f59e0b, #eab308, #f59e0b, #d97706, #f59e0b)' }}>
+      {children}
+    </span>
+  )
+}
+
+/* ─────────── Scroll Progress Ring (enhanced back-to-top) ─────────── */
 function BackToTopButton() {
   const [visible, setVisible] = useState(false)
+  const [progress, setProgress] = useState(0)
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 500)
+    const onScroll = () => {
+      setVisible(window.scrollY > 500)
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight
+      setProgress(docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0)
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const circumference = 2 * Math.PI * 20
+  const strokeDashoffset = circumference - (progress / 100) * circumference
+
   return (
     <AnimatePresence>
       {visible && (
-        <motion.button initial={{ opacity: 0, scale: 0.5, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.5, y: 20 }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-amber-500 to-yellow-400 text-amber-900 shadow-xl shadow-amber-400/30 hover:shadow-amber-400/50 flex items-center justify-center transition-shadow dark:from-amber-600 dark:to-yellow-500" whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Back to top">
-          <ArrowUp className="w-5 h-5" />
+        <motion.button initial={{ opacity: 0, scale: 0.5, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.5, y: 20 }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-white dark:bg-gray-800 shadow-xl shadow-amber-900/10 hover:shadow-amber-400/30 flex items-center justify-center transition-shadow border border-amber-100 dark:border-gray-700 group" whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Back to top">
+          <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(245,158,11,0.15)" strokeWidth="2.5" />
+            <circle cx="24" cy="24" r="20" fill="none" stroke="url(#progressGrad)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} className="transition-all duration-150" />
+            <defs><linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#f59e0b" /><stop offset="100%" stopColor="#eab308" /></linearGradient></defs>
+          </svg>
+          <ArrowUp className="w-5 h-5 text-amber-600 dark:text-amber-400 group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors" />
         </motion.button>
       )}
     </AnimatePresence>
@@ -872,8 +908,8 @@ function AboutSection() {
               <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">01</span>
               <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><span className="inline-block mr-1">🍌</span>Our Story</Badge>
             </motion.div>
-            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight" style={{ letterSpacing: '-0.02em' }}>
-              Crafted with Love<br /><span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent">from Cebu</span>
+            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
+              Crafted with Love<br /><GradientText>from Cebu</GradientText>
             </motion.h2>
             <motion.p variants={fadeUp} className="mt-6 text-lg text-gray-600 dark:text-gray-300 leading-relaxed">Swalty Banana Chips are made from carefully selected bananas, sliced thin and cooked to crispy perfection. A delicious, crunchy snack packed with natural goodness!</motion.p>
             <motion.p variants={fadeUp} className="mt-4 text-gray-500 dark:text-gray-400 leading-relaxed">Born in the heart of Minglanilla, Cebu, our banana chips celebrate the rich agricultural heritage of the Philippines. Every chip carries the warmth of tropical sunshine and the dedication of local farmers.</motion.p>
@@ -907,6 +943,7 @@ function FeaturesSection() {
   return (
     <AnimatedSection id="features" className="relative py-20 md:py-32 overflow-hidden dark:bg-gray-800/50" style={{ background: 'linear-gradient(135deg, rgba(255,251,235,0.5) 0%, white 50%, rgba(255,251,235,0.3) 100%)' }}>
       <div className="absolute top-20 right-10 text-[12rem] opacity-5 select-none pointer-events-none dark:opacity-[0.02]">🍌</div>
+      <DotGrid />
       <SparkleParticles />
       <NoiseOverlay />
 
@@ -917,7 +954,7 @@ function FeaturesSection() {
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Award className="w-3.5 h-3.5 mr-1" />Why Choose Us</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
-            What Makes Us<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Special</span>
+            What Makes Us <GradientText>Special</GradientText>
           </motion.h2>
           <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">100% real bananas, zero preservatives, and handcrafted with Filipino pride.</motion.p>
         </div>
@@ -970,6 +1007,7 @@ function StatsSection() {
 function NutritionSection() {
   return (
     <AnimatedSection id="nutrition" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
+      <DotGrid />
       <NoiseOverlay />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
@@ -1611,35 +1649,98 @@ function ChatbotWidget() {
   )
 }
 
+/* ─────────── Recipe Pairings Section ─────────── */
+function RecipePairingsSection() {
+  return (
+    <AnimatedSection id="recipes" className="relative py-20 md:py-32 bg-white dark:bg-gray-900 overflow-hidden">
+      <DotGrid />
+      <NoiseOverlay />
+      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-amber-100/30 dark:bg-amber-900/10 rounded-full blur-3xl" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
+            <span className="text-5xl font-extrabold text-amber-100 dark:text-amber-900/30">12</span>
+            <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Utensils className="w-3.5 h-3.5 mr-1" />Pairings</Badge>
+          </motion.div>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
+            Perfect <GradientText>Pairings</GradientText>
+          </motion.h2>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Swalty Banana Chips aren&apos;t just a snack — they&apos;re an ingredient for delicious moments.</motion.p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+          {RECIPE_PAIRINGS.map((recipe, i) => (
+            <motion.div key={i} variants={fadeUp}>
+              <SpotlightCard className="rounded-2xl">
+              <Card className="group relative overflow-hidden border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-all duration-500 hover:-translate-y-2 rounded-2xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
+                <div className={`h-32 bg-gradient-to-br ${recipe.color} flex items-center justify-center relative overflow-hidden`}>
+                  <span className="text-6xl relative z-10">{recipe.emoji}</span>
+                  <div className="absolute inset-0 bg-black/10" />
+                  <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-white/10 rounded-full" />
+                </div>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${recipe.color} flex items-center justify-center shadow-lg`}><recipe.icon className="w-5 h-5 text-white" /></div>
+                    <h3 className="text-lg font-bold text-amber-900 dark:text-amber-100">{recipe.name}</h3>
+                  </div>
+                  <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">{recipe.description}</p>
+                </CardContent>
+              </Card>
+              </SpotlightCard>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </AnimatedSection>
+  )
+}
+
 /* ─────────── Footer (with glow effect) ─────────── */
 function Footer() {
   return (
     <footer className="relative bg-amber-950 dark:bg-gray-950 border-t border-amber-900/50 dark:border-gray-800">
       {/* Footer glow */}
       <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-amber-500/10 via-yellow-400/5 to-transparent pointer-events-none" />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid md:grid-cols-3 gap-8 items-start">
-          <div>
-            <div className="flex items-center gap-2 mb-4"><div className="w-8 h-8 rounded-full overflow-hidden border border-yellow-400/40"><img src="/images/logo.jpg" alt="" className="w-full h-full object-cover" /></div><span className="text-2xl font-extrabold text-white">Swalty</span></div>
-            <p className="text-amber-200/40 text-sm leading-relaxed">Crispy. Fresh. Irresistible. Made with 100% real bananas from Cebu, Philippines.</p>
+      {/* Decorative dot pattern */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, rgba(250,204,21,0.5) 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid md:grid-cols-4 gap-8 items-start">
+          <div className="md:col-span-1">
+            <div className="flex items-center gap-2 mb-4"><div className="w-10 h-10 rounded-full overflow-hidden border-2 border-yellow-400/40 shadow-md"><img src="/images/logo.jpg" alt="Swalty" className="w-full h-full object-cover" /></div><span className="text-2xl font-extrabold text-white">Swalty</span></div>
+            <p className="text-amber-200/40 text-sm leading-relaxed mb-4">Crispy. Fresh. Irresistible. Made with 100% real bananas from Cebu, Philippines.</p>
+            <div className="flex items-center gap-2 text-amber-200/40 text-sm"><span>🇵🇭</span><span>Made in the Philippines</span></div>
           </div>
           <div>
             <h4 className="font-semibold text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
-            <div className="grid grid-cols-2 gap-2">{NAV_ITEMS.map((item) => (<button key={item.href} onClick={() => document.querySelector(item.href)?.scrollIntoView({ behavior: 'smooth' })} className="text-left text-amber-200/40 hover:text-amber-300 transition-colors text-sm py-1">{item.label}</button>))}</div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2">{NAV_ITEMS.map((item) => (<button key={item.href} onClick={() => document.querySelector(item.href)?.scrollIntoView({ behavior: 'smooth' })} className="text-left text-amber-200/40 hover:text-amber-300 transition-colors text-sm py-1">{item.label}</button>))}</div>
+          </div>
+          <div>
+            <h4 className="font-semibold text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Contact</h4>
+            <div className="space-y-3">
+              <a href="tel:09282403319" className="flex items-center gap-2 text-amber-200/40 hover:text-amber-300 transition-colors text-sm"><Phone className="w-4 h-4" /><span>0928-240-3319</span></a>
+              <a href="mailto:swaltybananachips@gmail.com" className="flex items-center gap-2 text-amber-200/40 hover:text-amber-300 transition-colors text-sm"><Mail className="w-4 h-4" /><span>swaltybananachips@gmail.com</span></a>
+              <div className="flex items-center gap-2 text-amber-200/30 text-sm"><MapPin className="w-4 h-4 flex-shrink-0" /><span>Minglanilla, Cebu, Philippines</span></div>
+            </div>
           </div>
           <div>
             <h4 className="font-semibold text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Follow Us</h4>
-            <div className="flex gap-3">
-              {[{ icon: Facebook, label: 'Facebook' }, { icon: Instagram, label: 'Instagram' }, { icon: Mail, label: 'Email' }].map((social, i) => (
-                <motion.a key={i} href="#" className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-amber-200/40 hover:text-amber-300 transition-colors" whileHover={{ y: -2 }} aria-label={social.label}><social.icon className="w-5 h-5" /></motion.a>
+            <div className="flex gap-3 mb-4">
+              {[{ icon: Facebook, label: 'Facebook', href: '#' }, { icon: Instagram, label: 'Instagram', href: '#' }, { icon: Mail, label: 'Email', href: 'mailto:swaltybananachips@gmail.com' }].map((social, i) => (
+                <motion.a key={i} href={social.href} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-amber-500/20 flex items-center justify-center text-amber-200/40 hover:text-amber-300 transition-colors border border-white/5 hover:border-amber-500/20" whileHover={{ y: -2 }} aria-label={social.label}><social.icon className="w-5 h-5" /></motion.a>
               ))}
             </div>
-            <div className="mt-4 flex items-center gap-2 text-amber-200/40 text-sm"><span>🇵🇭</span><span>Made in the Philippines</span></div>
+            <p className="text-amber-200/30 text-xs">Follow us for the latest updates, promos, and new flavors!</p>
           </div>
         </div>
         <div className="mt-10 pt-6 border-t border-amber-900/30 dark:border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-amber-200/30 text-xs">&copy; {new Date().getFullYear()} Swalty Banana Chips. All rights reserved.</p>
-          <p className="text-amber-200/20 text-xs">Vizkaya Zen Residences, Calajoan, Minglanilla, Cebu 6046, Philippines</p>
+          <div className="flex items-center gap-4">
+            <span className="text-amber-200/20 text-xs">🍌 Crunch with purpose</span>
+            <span className="text-amber-200/20 text-xs">•</span>
+            <p className="text-amber-200/20 text-xs">Minglanilla, Cebu 6046</p>
+          </div>
         </div>
       </div>
     </footer>
@@ -1660,6 +1761,7 @@ export default function Home() {
         .dark ::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #92400e, #78350f); }
         @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
         @keyframes meshShift { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(30px, -20px) scale(1.05); } 50% { transform: translate(-20px, 30px) scale(0.95); } 75% { transform: translate(10px, 10px) scale(1.02); } }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
       ` }} />
       <div className="min-h-screen flex flex-col bg-white dark:bg-gray-900 transition-colors duration-300">
         <PromoBanner />
@@ -1683,6 +1785,7 @@ export default function Home() {
           <ProductVariantsSection />
           <NewsletterSection />
           <StoreLocatorSection />
+          <RecipePairingsSection />
           <ContactSection />
         </main>
         <Footer />
