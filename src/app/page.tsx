@@ -2516,7 +2516,7 @@ function Footer() {
       <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, rgba(250,204,21,0.5) 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12">
-        <div className="grid md:grid-cols-4 gap-10 items-start">
+        <div className="grid md:grid-cols-3 gap-10 items-start">
           <div className="md:col-span-1">
             <div className="flex items-center gap-2 mb-5"><div className="w-10 h-10 rounded-full overflow-hidden border-2 border-amber-300 dark:border-yellow-400/40 shadow-md"><img src="/images/logo.jpg" alt="Swalty" className="w-full h-full object-cover" /></div><span className="text-2xl font-extrabold text-amber-900 dark:text-white">Swalty</span></div>
             <p className="text-amber-700/50 dark:text-amber-200/40 text-sm leading-relaxed mb-4">Crispy. Fresh. Irresistible. Made with 100% real bananas from Cebu, Philippines.</p>
@@ -2533,15 +2533,6 @@ function Footer() {
               <a href="mailto:swaltybananachips@gmail.com" className="flex items-center gap-2 text-amber-700/50 hover:text-amber-600 dark:text-amber-200/40 dark:hover:text-amber-300 transition-colors text-sm"><Mail className="w-4 h-4" /><span>swaltybananachips@gmail.com</span></a>
               <div className="flex items-center gap-2 text-amber-700/40 dark:text-amber-200/30 text-sm"><MapPin className="w-4 h-4 flex-shrink-0" /><span>Minglanilla, Cebu, Philippines</span></div>
             </div>
-          </div>
-          <div>
-            <h4 className="font-semibold text-amber-800 dark:text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Follow Us</h4>
-            <div className="flex gap-3 mb-4">
-              {[{ icon: Facebook, label: 'Facebook', href: 'https://facebook.com/swaltybananachips' }, { icon: Instagram, label: 'Instagram', href: 'https://instagram.com/swaltybananachips' }, { icon: Mail, label: 'Email', href: 'mailto:swaltybananachips@gmail.com' }].map((social, i) => (
-                <motion.a key={i} href={social.href} className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-white/5 hover:bg-amber-200 dark:hover:bg-amber-500/20 flex items-center justify-center text-amber-700 hover:text-amber-600 dark:text-amber-200/40 dark:hover:text-amber-300 transition-colors border border-amber-200 dark:border-white/5 dark:hover:border-amber-500/20" whileHover={{ y: -2 }} aria-label={social.label}><social.icon className="w-5 h-5" /></motion.a>
-              ))}
-            </div>
-            <p className="text-amber-700/40 dark:text-amber-200/30 text-xs">Follow us for the latest updates, promos, and new flavors!</p>
           </div>
         </div>
         <div className="mt-12 pt-6 border-t border-amber-200 dark:border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
