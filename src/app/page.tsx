@@ -752,7 +752,7 @@ function CountdownDigitBox({ value, label }: { value: number; label: string }) {
           </motion.span>
         </AnimatePresence>
       </div>
-      <span className="text-[10px] md:text-xs text-amber-200/50 uppercase tracking-wider mt-1.5">{label}</span>
+      <span className="text-[10px] md:text-xs text-amber-100/60 dark:text-amber-200/50 uppercase tracking-wider mt-1.5">{label}</span>
     </div>
   )
 }
@@ -788,7 +788,7 @@ function CountdownTimer() {
     <motion.div variants={fadeUp} className="mt-8 inline-flex flex-col items-center">
       <div className="flex items-center gap-2 mb-3">
         <Zap className="w-5 h-5 text-amber-400" />
-        <span className="text-sm font-bold text-amber-200 uppercase tracking-widest">Flash Sale Ends In</span>
+        <span className="text-sm font-bold text-amber-100 dark:text-amber-200 uppercase tracking-widest">Flash Sale Ends In</span>
       </div>
       <div className="flex items-center gap-2 md:gap-3">
         <CountdownDigitBox value={timeLeft.days} label="Days" />
@@ -856,7 +856,7 @@ function VideoReviewModal({ open, onClose }: { open: boolean; onClose: () => voi
     <AnimatePresence>
       {open && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[55] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
-          <motion.div initial={{ scale: 0.85, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.85, opacity: 0, y: 30 }} transition={{ type: 'spring', stiffness: 300, damping: 25 }} className="bg-amber-900 dark:bg-gray-800 rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
+          <motion.div initial={{ scale: 0.85, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.85, opacity: 0, y: 30 }} transition={{ type: 'spring', stiffness: 300, damping: 25 }} className="bg-amber-50 dark:bg-gray-800 rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="relative aspect-video bg-black flex items-center justify-center">
               <video src="/video/promo.mp4" muted loop playsInline autoPlay className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-amber-900/50 to-transparent" />
@@ -871,8 +871,8 @@ function VideoReviewModal({ open, onClose }: { open: boolean; onClose: () => voi
               </div>
             </div>
             <div className="p-4 flex items-center justify-between">
-              <p className="text-amber-200/60 text-sm">🎬 Swalty Banana Chips — Customer Review</p>
-              <Button onClick={onClose} size="sm" className="bg-white/10 hover:bg-white/20 text-white rounded-full border-0">Close</Button>
+              <p className="text-amber-800 dark:text-amber-200/60 text-sm">🎬 Swalty Banana Chips — Customer Review</p>
+              <Button onClick={onClose} size="sm" className="bg-amber-900/10 dark:bg-white/10 hover:bg-amber-900/20 dark:hover:bg-white/20 text-amber-900 dark:text-white rounded-full border-0">Close</Button>
             </div>
           </motion.div>
         </motion.div>
@@ -1088,7 +1088,7 @@ function AboutSection() {
 
           <div>
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-4">
-              <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">01</span>
+              <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">01</span>
               <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><span className="inline-block mr-1">🍌</span>Our Story</Badge>
             </motion.div>
             <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
@@ -1133,7 +1133,7 @@ function FeaturesSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">02</span>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">02</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Award className="w-3.5 h-3.5 mr-1" />Why Choose Us</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
@@ -1168,7 +1168,7 @@ function FeaturesSection() {
 /* ─────────── Stats Section ─────────── */
 function StatsSection() {
   return (
-    <AnimatedSection id="stats" className="relative py-10 md:py-16 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #92400e 50%, #78350f 100%)' }}>
+    <AnimatedSection id="stats" className="relative py-10 md:py-16 overflow-hidden bg-gradient-to-br from-amber-100 via-amber-50 to-yellow-50 dark:from-[#78350f] dark:via-[#92400e] dark:to-[#78350f]">
       <NoiseOverlay />
       <SparkleParticles />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1176,8 +1176,8 @@ function StatsSection() {
           {STATS_DATA.map((stat, i) => (
             <motion.div key={i} variants={fadeUp} className="text-center group">
               <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${stat.color} flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}><stat.icon className="w-7 h-7 text-white" /></div>
-              <div className="text-3xl md:text-4xl font-extrabold text-white">{stat.decimal ? <DecimalCounter target={stat.value / 10} suffix={stat.suffix} /> : <AnimatedCounter target={stat.value} suffix={stat.suffix} duration={2.5} />}</div>
-              <div className="text-amber-200/60 text-sm mt-1 uppercase tracking-wider">{stat.label}</div>
+              <div className="text-3xl md:text-4xl font-extrabold text-amber-900 dark:text-white">{stat.decimal ? <DecimalCounter target={stat.value / 10} suffix={stat.suffix} /> : <AnimatedCounter target={stat.value} suffix={stat.suffix} duration={2.5} />}</div>
+              <div className="text-amber-700/70 dark:text-amber-200/60 text-sm mt-1 uppercase tracking-wider">{stat.label}</div>
             </motion.div>
           ))}
         </div>
@@ -1196,7 +1196,7 @@ function NutritionSection() {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           <div>
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-4">
-              <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">03</span>
+              <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">03</span>
               <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Wheat className="w-3.5 h-3.5 mr-1" />Nutrition & Ingredients</Badge>
             </motion.div>
             <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Simple &<br /><span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent">Transparent</span></motion.h2>
@@ -1279,7 +1279,7 @@ function GallerySection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">04</span>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">04</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Sparkles className="w-3.5 h-3.5 mr-1" />Gallery</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">A Feast for<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> the Eyes</span></motion.h2>
@@ -1361,17 +1361,17 @@ function VideoSection() {
   }
 
   return (
-    <AnimatedSection id="video" className="relative py-12 md:py-20 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #451a03 50%, #78350f 100%)' }}>
+    <AnimatedSection id="video" className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-br from-amber-50 via-amber-100 to-yellow-50 dark:from-[#78350f] dark:via-[#451a03] dark:to-[#78350f]">
       <div className="absolute inset-0 opacity-5"><div className="absolute top-10 left-10 text-[8rem]">🍌</div><div className="absolute bottom-10 right-10 text-[10rem]">🍌</div></div>
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-400/20">05</span>
-            <Badge className="bg-amber-400/20 text-amber-300 border-amber-400/30"><Play className="w-3.5 h-3.5 mr-1" />Watch</Badge>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-400/20">05</span>
+            <Badge className="bg-amber-100 dark:bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-400/30"><Play className="w-3.5 h-3.5 mr-1" />Watch</Badge>
           </motion.div>
-          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>See the<span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent"> Crunch</span></motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-amber-200/60 text-lg">Watch how we craft Swalty Banana Chips — from farm to pack</motion.p>
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>See the<span className="bg-gradient-to-r from-amber-500 to-yellow-600 dark:from-yellow-300 dark:to-amber-400 bg-clip-text text-transparent"> Crunch</span></motion.h2>
+          <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-amber-200/60 text-lg">Watch how we craft Swalty Banana Chips — from farm to pack</motion.p>
         </div>
 
         <motion.div ref={containerRef} variants={fadeUp} className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/30 group/video">
@@ -1430,7 +1430,7 @@ function ProcessSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">06</span>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">06</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Clock className="w-3.5 h-3.5 mr-1" />Our Process</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">From Farm to<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Your Hands</span></motion.h2>
@@ -1500,7 +1500,7 @@ function ReviewsSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">07</span>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">07</span>
             <Badge className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Star className="w-3.5 h-3.5 mr-1" />Reviews</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Loved by<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Thousands</span></motion.h2>
@@ -1567,7 +1567,7 @@ function FAQSection() {
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">08</span>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">08</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><CircleDot className="w-3.5 h-3.5 mr-1" />FAQ</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Frequently Asked<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Questions</span></motion.h2>
@@ -1611,7 +1611,7 @@ function ProductVariantsSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">09</span>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">09</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><ShoppingBag className="w-3.5 h-3.5 mr-1" />Products</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Choose Your<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Crunch</span></motion.h2>
@@ -1702,7 +1702,7 @@ function StoreLocatorSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">10</span>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">10</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><MapPin className="w-3.5 h-3.5 mr-1" />Where to Buy</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Find Swalty<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Near You</span></motion.h2>
@@ -1744,30 +1744,30 @@ function StoreLocatorSection() {
 /* ─────────── CTA / Contact Section ─────────── */
 function ContactSection() {
   return (
-    <AnimatedSection id="contact" className="relative py-12 md:py-20 overflow-hidden" style={{ background: 'linear-gradient(135deg, #78350f 0%, #451a03 100%)' }}>
+    <AnimatedSection id="contact" className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-br from-amber-50 via-amber-100 to-yellow-50 dark:from-[#78350f] dark:to-[#451a03]">
       <FloatingChips />
       <NoiseOverlay />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           <div>
             <motion.div variants={fadeUp} className="flex items-center gap-3 mb-4">
-              <span className="text-5xl font-extrabold text-amber-400/20">11</span>
-              <Badge className="bg-yellow-400/20 text-yellow-300 border-yellow-400/30"><Package className="w-3.5 h-3.5 mr-1" />Order Now</Badge>
+              <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-400/20">11</span>
+              <Badge className="bg-amber-100 dark:bg-yellow-400/20 text-amber-700 dark:text-yellow-300 border-amber-200 dark:border-yellow-400/30"><Package className="w-3.5 h-3.5 mr-1" />Order Now</Badge>
             </motion.div>
-            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>Get Your<span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent"> Swalty Fix</span></motion.h2>
-            <motion.p variants={fadeUp} className="mt-4 text-amber-200/60 text-lg leading-relaxed">Ready to experience the crunch? Contact us to place your order. We offer local delivery across Cebu and shipping nationwide.</motion.p>
+            <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>Get Your<span className="bg-gradient-to-r from-amber-500 to-yellow-600 dark:from-yellow-300 dark:to-amber-400 bg-clip-text text-transparent"> Swalty Fix</span></motion.h2>
+            <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-amber-200/60 text-lg leading-relaxed">Ready to experience the crunch? Contact us to place your order. We offer local delivery across Cebu and shipping nationwide.</motion.p>
             <motion.div variants={fadeUp} className="mt-8 space-y-4">
-              <a href="tel:09282403319" className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors group">
+              <a href="tel:09282403319" className="flex items-center gap-4 p-4 rounded-2xl bg-amber-100/80 dark:bg-white/5 backdrop-blur-sm hover:bg-amber-200/80 dark:hover:bg-white/10 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><Phone className="w-5 h-5 text-white" /></div>
-                <div><div className="text-xs text-amber-200/50">Call or Text</div><div className="text-white font-semibold">0928-240-3319</div></div>
+                <div><div className="text-xs text-amber-700/60 dark:text-amber-200/50">Call or Text</div><div className="text-amber-900 dark:text-white font-semibold">0928-240-3319</div></div>
               </a>
-              <a href="mailto:swaltybananachips@gmail.com" className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 backdrop-blur-sm hover:bg-white/10 transition-colors group">
+              <a href="mailto:swaltybananachips@gmail.com" className="flex items-center gap-4 p-4 rounded-2xl bg-amber-100/80 dark:bg-white/5 backdrop-blur-sm hover:bg-amber-200/80 dark:hover:bg-white/10 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><Mail className="w-5 h-5 text-white" /></div>
-                <div><div className="text-xs text-amber-200/50">Email</div><div className="text-white font-semibold">swaltybananachips@gmail.com</div></div>
+                <div><div className="text-xs text-amber-700/60 dark:text-amber-200/50">Email</div><div className="text-amber-900 dark:text-white font-semibold">swaltybananachips@gmail.com</div></div>
               </a>
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 backdrop-blur-sm">
+              <div className="flex items-center gap-4 p-4 rounded-2xl bg-amber-100/80 dark:bg-white/5 backdrop-blur-sm">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center shadow-lg"><MapPin className="w-5 h-5 text-white" /></div>
-                <div><div className="text-xs text-amber-200/50">Location</div><div className="text-white font-semibold text-sm">Vizkaya Zen Residences, Calajoan, Minglanilla, Cebu 6046</div></div>
+                <div><div className="text-xs text-amber-700/60 dark:text-amber-200/50">Location</div><div className="text-amber-900 dark:text-white font-semibold text-sm">Vizkaya Zen Residences, Calajoan, Minglanilla, Cebu 6046</div></div>
               </div>
             </motion.div>
           </div>
@@ -1941,7 +1941,7 @@ function RecipePairingsSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">12</span>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">12</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Utensils className="w-3.5 h-3.5 mr-1" />Pairings</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
@@ -1980,7 +1980,7 @@ function FlavorProfileSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div variants={fadeUp} className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl font-extrabold text-amber-200/40 dark:text-amber-900/30">13</span>
+            <span className="text-5xl font-extrabold text-amber-900/20 dark:text-amber-900/30">13</span>
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><Eye className="w-3.5 h-3.5 mr-1" />Taste Profile</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">
@@ -2223,7 +2223,7 @@ function SectionNavIndicator() {
 /* ─────────── Footer (enhanced with gradient + rich visuals) ─────────── */
 function Footer() {
   return (
-    <footer className="relative bg-amber-950 dark:bg-gray-950 border-t border-amber-900/50 dark:border-gray-800 overflow-hidden">
+    <footer className="relative bg-amber-50 dark:bg-gray-950 border-t border-amber-200 dark:border-gray-800 overflow-hidden">
       {/* Footer gradient glow */}
       <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-amber-500/10 via-yellow-400/5 to-transparent pointer-events-none" />
       {/* Animated gradient orbs */}
@@ -2235,38 +2235,38 @@ function Footer() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12">
         <div className="grid md:grid-cols-4 gap-10 items-start">
           <div className="md:col-span-1">
-            <div className="flex items-center gap-2 mb-5"><div className="w-10 h-10 rounded-full overflow-hidden border-2 border-yellow-400/40 shadow-md"><img src="/images/logo.jpg" alt="Swalty" className="w-full h-full object-cover" /></div><span className="text-2xl font-extrabold text-white">Swalty</span></div>
-            <p className="text-amber-200/40 text-sm leading-relaxed mb-4">Crispy. Fresh. Irresistible. Made with 100% real bananas from Cebu, Philippines.</p>
-            <div className="flex items-center gap-2 text-amber-200/40 text-sm"><span>🇵🇭</span><span>Made in the Philippines</span></div>
+            <div className="flex items-center gap-2 mb-5"><div className="w-10 h-10 rounded-full overflow-hidden border-2 border-amber-300 dark:border-yellow-400/40 shadow-md"><img src="/images/logo.jpg" alt="Swalty" className="w-full h-full object-cover" /></div><span className="text-2xl font-extrabold text-amber-900 dark:text-white">Swalty</span></div>
+            <p className="text-amber-700/50 dark:text-amber-200/40 text-sm leading-relaxed mb-4">Crispy. Fresh. Irresistible. Made with 100% real bananas from Cebu, Philippines.</p>
+            <div className="flex items-center gap-2 text-amber-700/50 dark:text-amber-200/40 text-sm"><span>🇵🇭</span><span>Made in the Philippines</span></div>
           </div>
           <div>
-            <h4 className="font-semibold text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2">{NAV_ITEMS.map((item) => (<button key={item.href} onClick={() => document.querySelector(item.href)?.scrollIntoView({ behavior: 'smooth' })} className="text-left text-amber-200/40 hover:text-amber-300 transition-colors text-sm py-1">{item.label}</button>))}</div>
+            <h4 className="font-semibold text-amber-800 dark:text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2">{NAV_ITEMS.map((item) => (<button key={item.href} onClick={() => document.querySelector(item.href)?.scrollIntoView({ behavior: 'smooth' })} className="text-left text-amber-700/50 hover:text-amber-600 dark:text-amber-200/40 dark:hover:text-amber-300 transition-colors text-sm py-1">{item.label}</button>))}</div>
           </div>
           <div>
-            <h4 className="font-semibold text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Contact</h4>
+            <h4 className="font-semibold text-amber-800 dark:text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Contact</h4>
             <div className="space-y-3">
-              <a href="tel:09282403319" className="flex items-center gap-2 text-amber-200/40 hover:text-amber-300 transition-colors text-sm"><Phone className="w-4 h-4" /><span>0928-240-3319</span></a>
-              <a href="mailto:swaltybananachips@gmail.com" className="flex items-center gap-2 text-amber-200/40 hover:text-amber-300 transition-colors text-sm"><Mail className="w-4 h-4" /><span>swaltybananachips@gmail.com</span></a>
-              <div className="flex items-center gap-2 text-amber-200/30 text-sm"><MapPin className="w-4 h-4 flex-shrink-0" /><span>Minglanilla, Cebu, Philippines</span></div>
+              <a href="tel:09282403319" className="flex items-center gap-2 text-amber-700/50 hover:text-amber-600 dark:text-amber-200/40 dark:hover:text-amber-300 transition-colors text-sm"><Phone className="w-4 h-4" /><span>0928-240-3319</span></a>
+              <a href="mailto:swaltybananachips@gmail.com" className="flex items-center gap-2 text-amber-700/50 hover:text-amber-600 dark:text-amber-200/40 dark:hover:text-amber-300 transition-colors text-sm"><Mail className="w-4 h-4" /><span>swaltybananachips@gmail.com</span></a>
+              <div className="flex items-center gap-2 text-amber-700/40 dark:text-amber-200/30 text-sm"><MapPin className="w-4 h-4 flex-shrink-0" /><span>Minglanilla, Cebu, Philippines</span></div>
             </div>
           </div>
           <div>
-            <h4 className="font-semibold text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Follow Us</h4>
+            <h4 className="font-semibold text-amber-800 dark:text-amber-200/80 mb-4 text-sm uppercase tracking-wider">Follow Us</h4>
             <div className="flex gap-3 mb-4">
               {[{ icon: Facebook, label: 'Facebook', href: 'https://facebook.com/swaltybananachips' }, { icon: Instagram, label: 'Instagram', href: 'https://instagram.com/swaltybananachips' }, { icon: Mail, label: 'Email', href: 'mailto:swaltybananachips@gmail.com' }].map((social, i) => (
-                <motion.a key={i} href={social.href} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-amber-500/20 flex items-center justify-center text-amber-200/40 hover:text-amber-300 transition-colors border border-white/5 hover:border-amber-500/20" whileHover={{ y: -2 }} aria-label={social.label}><social.icon className="w-5 h-5" /></motion.a>
+                <motion.a key={i} href={social.href} className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-white/5 hover:bg-amber-200 dark:hover:bg-amber-500/20 flex items-center justify-center text-amber-700 hover:text-amber-600 dark:text-amber-200/40 dark:hover:text-amber-300 transition-colors border border-amber-200 dark:border-white/5 dark:hover:border-amber-500/20" whileHover={{ y: -2 }} aria-label={social.label}><social.icon className="w-5 h-5" /></motion.a>
               ))}
             </div>
-            <p className="text-amber-200/30 text-xs">Follow us for the latest updates, promos, and new flavors!</p>
+            <p className="text-amber-700/40 dark:text-amber-200/30 text-xs">Follow us for the latest updates, promos, and new flavors!</p>
           </div>
         </div>
-        <div className="mt-12 pt-6 border-t border-amber-900/30 dark:border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-amber-200/30 text-xs">&copy; {new Date().getFullYear()} Swalty Banana Chips. All rights reserved.</p>
+        <div className="mt-12 pt-6 border-t border-amber-200 dark:border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-amber-700/40 dark:text-amber-200/30 text-xs">&copy; {new Date().getFullYear()} Swalty Banana Chips. All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <span className="text-amber-200/20 text-xs">🍌 Crunch with purpose</span>
-            <span className="text-amber-200/20 text-xs">•</span>
-            <p className="text-amber-200/20 text-xs">Minglanilla, Cebu 6046</p>
+            <span className="text-amber-700/30 dark:text-amber-200/20 text-xs">🍌 Crunch with purpose</span>
+            <span className="text-amber-700/30 dark:text-amber-200/20 text-xs">•</span>
+            <p className="text-amber-700/30 dark:text-amber-200/20 text-xs">Minglanilla, Cebu 6046</p>
           </div>
         </div>
       </div>

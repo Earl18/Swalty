@@ -627,6 +627,51 @@ Stage Summary:
 - Zero errors, lint passing, dev server running
 
 ---
+Task ID: 11
+Agent: main
+Task: Fix all light mode visibility issues across the website
+
+Work Log:
+- Comprehensive light mode audit using Explore agent — found issues in 5 categories
+- **Fixed 11 section number indicators** — `text-amber-200/40` (invisible on white) → `text-amber-900/20 dark:text-amber-900/30`
+- **Fixed StatsSection** — replaced hardcoded dark inline gradient with theme-aware Tailwind:
+  - Background: `bg-gradient-to-br from-amber-100 via-amber-50 to-yellow-50 dark:from-[#78350f] dark:via-[#92400e] dark:to-[#78350f]`
+  - Text: `text-white` → `text-amber-900 dark:text-white`, `text-amber-200/60` → `text-amber-700/70 dark:text-amber-200/60`
+- **Fixed VideoSection** — replaced hardcoded dark inline gradient with theme-aware Tailwind:
+  - Background: `bg-gradient-to-br from-amber-50 via-amber-100 to-yellow-50 dark:from-[#78350f] dark:via-[#451a03] dark:to-[#78350f]`
+  - Section number: added `dark:` prefix
+  - Badge: `bg-amber-400/20 text-amber-300` → `bg-amber-100 dark:bg-amber-400/20 text-amber-700 dark:text-amber-300`
+  - Heading: `text-white` → `text-amber-900 dark:text-white`
+  - Gradient text: adjusted for light mode readability
+  - Description: `text-amber-200/60` → `text-gray-600 dark:text-amber-200/60`
+- **Fixed ContactSection** — replaced hardcoded dark inline gradient with theme-aware Tailwind:
+  - Background: `bg-gradient-to-br from-amber-50 via-amber-100 to-yellow-50 dark:from-[#78350f] dark:to-[#451a03]`
+  - All contact info cards: `bg-white/5` → `bg-amber-100/80 dark:bg-white/5`
+  - All labels: `text-amber-200/50` → `text-amber-700/60 dark:text-amber-200/50`
+  - All values: `text-white` → `text-amber-900 dark:text-white`
+- **Fixed Footer** — made fully theme-aware:
+  - Background: `bg-amber-950` → `bg-amber-50 dark:bg-gray-950`
+  - All text: `text-amber-200/*` → `text-amber-700/* dark:text-amber-200/*`
+  - `text-white` → `text-amber-900 dark:text-white`
+  - Social buttons: `bg-white/5` → `bg-amber-100 dark:bg-white/5`
+  - Borders: `border-amber-900/30` → `border-amber-200 dark:border-gray-800`
+- **Fixed VideoReviewModal** — made theme-aware:
+  - Container: `bg-amber-900` → `bg-amber-50 dark:bg-gray-800`
+  - Text: `text-amber-200/60` → `text-amber-800 dark:text-amber-200/60`
+  - Close button: theme-aware colors
+- **Fixed CountdownTimer labels** — `text-amber-200/50` → `text-amber-100/60 dark:text-amber-200/50`
+- Ran lint check — zero errors
+- Dev server compiling successfully
+
+Stage Summary:
+- Fixed ALL light mode visibility issues across 5 major sections (Stats, Video, Contact, Footer, VideoReviewModal)
+- All hardcoded dark inline gradients replaced with theme-aware Tailwind classes
+- All text colors now have proper `dark:` prefixed alternatives
+- Footer is now light in light mode instead of being a dark island
+- Section numbers visible in both modes
+- Zero errors, lint passing, dev server running
+
+---
 Task ID: 9
 Agent: full-stack-developer
 Task: Fix ALL light mode visibility/contrast issues across the Swalty Banana Chips website
