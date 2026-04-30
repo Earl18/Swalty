@@ -1453,26 +1453,42 @@ function ProcessSection() {
 /* ─────────── Review Form Modal ─────────── */
 function ReviewFormModal({ open, onClose, onSubmitted }: { open: boolean; onClose: () => void; onSubmitted?: () => void }) {
   const [form, setForm] = useState({ name: '', location: '', text: '' })
-  const [rating, setRating] = useState(5)
+  const [rating, setRating] = useState(0)
   const [hoverRating, setHoverRating] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [wasOpen, setWasOpen] = useState(false)
+  const [errors, setErrors] = useState<{ name?: string; location?: string; rating?: string; text?: string }>({})
 
-  if (open && !wasOpen) { setSuccess(false); setSubmitting(false); setRating(5); setForm({ name: '', location: '', text: '' }); setWasOpen(true) }
+  if (open && !wasOpen) { setSuccess(false); setSubmitting(false); setRating(0); setForm({ name: '', location: '', text: '' }); setErrors({}); setWasOpen(true) }
   if (!open && wasOpen) { setWasOpen(false) }
 
   const handleClose = () => { if (success && onSubmitted) onSubmitted(); onClose() }
 
+  const validate = () => {
+    const errs: { name?: string; location?: string; rating?: string; text?: string } = {}
+    if (!form.name.trim()) errs.name = 'Please enter your name'
+    if (!form.location.trim()) errs.location = 'Please enter your location'
+    if (!rating || rating < 1) errs.rating = 'Please select a rating'
+    if (!form.text.trim()) errs.text = 'Please write your review'
+    else if (form.text.trim().length < 10) errs.text = 'Review must be at least 10 characters'
+    setErrors(errs)
+    return Object.keys(errs).length === 0
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!validate()) return
     setSubmitting(true)
     try {
       const res = await fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, rating }) })
-      if (res.ok) { setSuccess(true); setForm({ name: '', location: '', text: '' }); setRating(5); toast({ title: 'Review Submitted!', description: 'Thank you for sharing your experience!', type: 'success' }); if (onSubmitted) onSubmitted() }
+      if (res.ok) { setSuccess(true); setForm({ name: '', location: '', text: '' }); setRating(0); toast({ title: 'Review Submitted!', description: 'Thank you for sharing your experience!', type: 'success' }); if (onSubmitted) onSubmitted() }
+      else { toast({ title: 'Submission Failed', description: 'Something went wrong. Please try again.', type: 'error' }) }
     } catch { toast({ title: 'Submission Failed', description: 'Something went wrong. Please try again.', type: 'error' }) }
     setSubmitting(false)
   }
+
+  const isFormComplete = form.name.trim() && form.location.trim() && rating >= 1 && form.text.trim().length >= 10
 
   return (
     <AnimatePresence>
@@ -1493,21 +1509,35 @@ function ReviewFormModal({ open, onClose, onSubmitted }: { open: boolean; onClos
                   <div className="flex items-center justify-between"><div><h3 className="text-xl font-extrabold text-amber-900">Write a Review</h3><p className="text-amber-800/70 text-sm">Share your Swalty experience!</p></div><button onClick={handleClose} className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors"><X className="w-4 h-4 text-amber-900" /></button></div>
                 </div>
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Your Name</label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Juan Dela Cruz" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
-                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Location</label><Input required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Cebu City" className="bg-amber-50/50 dark:bg-gray-700 border-amber-100 dark:border-gray-600 focus:ring-amber-300 dark:text-white" /></div>
                   <div>
-                    <label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Your Rating</label>
+                    <label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Your Name <span className="text-red-400">*</span></label>
+                    <Input required value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); if (errors.name) setErrors({ ...errors, name: undefined }) }} placeholder="Juan Dela Cruz" className={`bg-amber-50/50 dark:bg-gray-700 focus:ring-amber-300 dark:text-white ${errors.name ? 'border-red-400 focus:ring-red-300' : 'border-amber-100 dark:border-gray-600'}`} />
+                    {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Location <span className="text-red-400">*</span></label>
+                    <Input required value={form.location} onChange={(e) => { setForm({ ...form, location: e.target.value }); if (errors.location) setErrors({ ...errors, location: undefined }) }} placeholder="Cebu City" className={`bg-amber-50/50 dark:bg-gray-700 focus:ring-amber-300 dark:text-white ${errors.location ? 'border-red-400 focus:ring-red-300' : 'border-amber-100 dark:border-gray-600'}`} />
+                    {errors.location && <p className="text-xs text-red-500 mt-1">{errors.location}</p>}
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Your Rating <span className="text-red-400">*</span></label>
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <button key={star} type="button" onClick={() => setRating(star)} onMouseEnter={() => setHoverRating(star)} onMouseLeave={() => setHoverRating(0)} className="p-0.5 transition-transform hover:scale-125">
-                          <Star className={`w-8 h-8 transition-colors ${(hoverRating || rating) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300 dark:text-gray-600'}`} />
+                        <button key={star} type="button" onClick={() => { setRating(star); if (errors.rating) setErrors({ ...errors, rating: undefined }) }} onMouseEnter={() => setHoverRating(star)} onMouseLeave={() => setHoverRating(0)} className="p-0.5 transition-transform hover:scale-125">
+                          <Star className={`w-8 h-8 transition-colors ${(hoverRating || rating) >= star ? 'text-yellow-400 fill-yellow-400' : errors.rating ? 'text-red-300 dark:text-red-400' : 'text-gray-300 dark:text-gray-600'}`} />
                         </button>
                       ))}
-                      <span className="ml-2 text-sm font-semibold text-amber-700 dark:text-amber-300">{rating}/5</span>
+                      <span className="ml-2 text-sm font-semibold text-amber-700 dark:text-amber-300">{rating > 0 ? `${rating}/5` : ''}</span>
                     </div>
+                    {errors.rating && <p className="text-xs text-red-500 mt-1">{errors.rating}</p>}
                   </div>
-                  <div><label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Your Review</label><textarea required value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} placeholder="Tell us what you think about Swalty Banana Chips..." rows={4} className="w-full bg-amber-50/50 dark:bg-gray-700 border border-amber-100 dark:border-gray-600 rounded-xl px-4 py-3 text-sm focus:ring-amber-300 focus:outline-none focus:ring-2 dark:text-white resize-none" /></div>
-                  <Button type="submit" disabled={submitting} className="w-full bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold py-6 text-base shadow-lg shadow-amber-400/25 hover:shadow-amber-400/40 transition-shadow">{submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Submit Review'}</Button>
+                  <div>
+                    <label className="text-sm font-medium text-amber-900 dark:text-amber-300 mb-1.5 block">Your Review <span className="text-red-400">*</span></label>
+                    <textarea required value={form.text} onChange={(e) => { setForm({ ...form, text: e.target.value }); if (errors.text) setErrors({ ...errors, text: undefined }) }} placeholder="Tell us what you think about Swalty Banana Chips..." rows={4} className={`w-full bg-amber-50/50 dark:bg-gray-700 rounded-xl px-4 py-3 text-sm focus:ring-amber-300 focus:outline-none focus:ring-2 dark:text-white resize-none ${errors.text ? 'border border-red-400 focus:ring-red-300' : 'border border-amber-100 dark:border-gray-600'}`} />
+                    {errors.text && <p className="text-xs text-red-500 mt-1">{errors.text}</p>}
+                    <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">{form.text.trim().length}/10 characters minimum</p>
+                  </div>
+                  <Button type="submit" disabled={submitting} className={`w-full rounded-full font-bold py-6 text-base shadow-lg transition-all ${isFormComplete ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 shadow-amber-400/25 hover:shadow-amber-400/40' : 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 shadow-none cursor-not-allowed'}`}>{submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Submit Review'}</Button>
                 </form>
               </>
             )}
