@@ -965,7 +965,7 @@ function HeroSection() {
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0])
 
   return (
-    <section ref={ref} id="hero" className="relative h-screen min-h-[600px] max-h-[1000px] overflow-hidden">
+    <section ref={ref} id="hero" className="relative min-h-screen overflow-hidden">
       <motion.div className="absolute inset-0" style={{ y: imgY }}>
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/images/hero-bg.png')" }} />
         <div className="absolute inset-0 bg-gradient-to-b from-amber-900/70 via-amber-900/50 to-amber-950/80" />
@@ -976,41 +976,41 @@ function HeroSection() {
       <FloatingChips />
       <SparkleParticles />
 
-      <motion.div className="relative z-10 h-full flex flex-col items-center justify-start pt-24 md:pt-28 px-4 text-center" style={{ y: textY, opacity }}>
-        <motion.div initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="mb-6">
-          <motion.div className="w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden border-4 border-yellow-400/60 shadow-2xl shadow-yellow-400/20 mx-auto" animate={{ boxShadow: ['0 25px 50px -12px rgba(250,204,21,0.15)', '0 25px 50px -12px rgba(250,204,21,0.35)', '0 25px 50px -12px rgba(250,204,21,0.15)'] }} transition={{ duration: 3, repeat: Infinity }}>
+      <motion.div className="relative z-10 flex flex-col items-center justify-center px-4 text-center py-20 md:py-24 gap-3 md:gap-4 min-h-screen" style={{ y: textY, opacity }}>
+        <motion.div initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div className="w-20 h-20 md:w-28 md:h-28 rounded-full overflow-hidden border-4 border-yellow-400/60 shadow-2xl shadow-yellow-400/20 mx-auto" animate={{ boxShadow: ['0 25px 50px -12px rgba(250,204,21,0.15)', '0 25px 50px -12px rgba(250,204,21,0.35)', '0 25px 50px -12px rgba(250,204,21,0.15)'] }} transition={{ duration: 3, repeat: Infinity }}>
             <img src="/images/logo.jpg" alt="Swalty Logo" className="w-full h-full object-cover" />
           </motion.div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}>
-          <Badge className="mb-4 bg-yellow-400/20 text-yellow-300 border-yellow-400/30 backdrop-blur-sm px-4 py-1.5 text-sm"><Sparkles className="w-3.5 h-3.5 mr-1.5" />Proudly Made in the Philippines</Badge>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}>
+          <Badge className="bg-yellow-400/20 text-yellow-300 border-yellow-400/30 backdrop-blur-sm px-3 py-1 text-xs md:text-sm"><Sparkles className="w-3 h-3 mr-1" />Proudly Made in the Philippines</Badge>
         </motion.div>
 
-        <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }} className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>
+        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }} className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>
           <span className="bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 bg-clip-text text-transparent">Swalty</span>
           <br />
           <span className="text-white/90" style={{ letterSpacing: '0.02em' }}>Banana Chips</span>
         </motion.h1>
 
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.6 }} className="mt-4 md:mt-6 text-lg sm:text-xl md:text-2xl text-amber-100/80 max-w-2xl font-light" style={{ letterSpacing: '0.05em' }}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.6 }} className="text-base sm:text-lg md:text-xl text-amber-100/80 max-w-2xl font-light" style={{ letterSpacing: '0.05em' }}>
           <TextReveal text="Crispy. Fresh. Irresistible." delay={0.8} />
         </motion.div>
 
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.2 }} className="mt-2 text-sm sm:text-base text-amber-200/60 max-w-xl">Made from 100% real bananas — no artificial flavors, no preservatives, just pure crunchy goodness.</motion.p>
+        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.2 }} className="text-xs sm:text-sm text-amber-200/60 max-w-xl">Made from 100% real bananas — no artificial flavors, no preservatives, just pure crunchy goodness.</motion.p>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.4 }} className="mt-8 flex flex-col sm:flex-row gap-4">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.4 }} className="flex flex-col sm:flex-row gap-3 mt-2">
           {/* Animated gradient border CTA */}
           <MagneticButton className="relative group">
             <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-full blur-sm opacity-75 group-hover:opacity-100 animate-[spin_3s_linear_infinite] group-hover:blur-md transition-all" style={{ backgroundSize: '200% 200%' }} />
-            <Button onClick={() => document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' })} size="lg" className="relative bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 hover:from-amber-600 hover:to-yellow-500 font-bold px-8 py-6 text-base rounded-full shadow-xl shadow-amber-400/25 hover:shadow-amber-400/40 transition-all">
-              Order Now <ArrowRight className="w-5 h-5 ml-2" />
+            <Button onClick={() => document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' })} size="lg" className="relative bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 hover:from-amber-600 hover:to-yellow-500 font-bold px-6 py-4 md:px-8 md:py-5 text-sm md:text-base rounded-full shadow-xl shadow-amber-400/25 hover:shadow-amber-400/40 transition-all">
+              Order Now <ArrowRight className="w-4 h-4 md:w-5 md:h-5 ml-2" />
             </Button>
           </MagneticButton>
-          <Button onClick={() => document.querySelector('#gallery')?.scrollIntoView({ behavior: 'smooth' })} size="lg" variant="outline" className="border-2 border-white/30 text-white hover:bg-white/10 backdrop-blur-sm px-8 py-6 text-base rounded-full">Explore <ChevronDown className="w-5 h-5 ml-2" /></Button>
+          <Button onClick={() => document.querySelector('#gallery')?.scrollIntoView({ behavior: 'smooth' })} size="lg" variant="outline" className="border-2 border-white/30 text-white hover:bg-white/10 backdrop-blur-sm px-6 py-4 md:px-8 md:py-5 text-sm md:text-base rounded-full">Explore <ChevronDown className="w-4 h-4 md:w-5 md:h-5 ml-2" /></Button>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.6 }} className="mt-12 md:mt-16 flex items-center gap-8 md:gap-12">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.6 }} className="flex items-center gap-6 md:gap-10 mt-2">
           {[
             { value: 100, suffix: '%', label: 'Real Bananas', color: 'text-yellow-400' },
             { value: 0, suffix: '', label: 'Preservatives', color: 'text-green-400' },
