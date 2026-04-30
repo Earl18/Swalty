@@ -36,7 +36,7 @@ const FEATURES = [
   { icon: Shield, title: 'No Artificial Additives', description: 'Zero artificial flavors or preservatives. Just pure, natural goodness in every bite.', color: 'from-amber-400 to-orange-500' },
   { icon: Zap, title: '2 Flavors: Salty & Sweet', description: 'Choose your vibe — classic Salty with sea salt or Sweet with caramelized banana goodness. Both irresistible!', color: 'from-yellow-400 to-amber-500' },
   { icon: Heart, title: 'For All Ages', description: 'A delicious snack everyone can enjoy — from kids to grandparents. Perfect for any occasion.', color: 'from-rose-400 to-pink-600' },
-  { icon: Globe, title: 'Proudly Filipino', description: 'Made with love in Minglanilla, Cebu. Supporting local farmers and communities.', color: 'from-teal-400 to-cyan-600' },
+  { icon: Globe, title: 'Proudly Filipino', description: 'Made with love at UC South Campus, Cebu City. Supporting local farmers and communities.', color: 'from-teal-400 to-cyan-600' },
   { icon: Package, title: 'Eco-Friendly Packaging', description: 'Food-grade multi-layer paper packaging that\'s safe, oil-resistant, and environmentally conscious.', color: 'from-teal-400 to-cyan-600' },
 ]
 
@@ -1082,7 +1082,7 @@ function AboutSection() {
               Crafted with Love<br /><GradientText>from Cebu</GradientText>
             </motion.h2>
             <motion.p variants={fadeUp} className="mt-6 text-lg text-gray-600 dark:text-gray-300 leading-relaxed">Swalty Banana Chips are made from carefully selected bananas, sliced thin and cooked to crispy perfection. A delicious, crunchy snack packed with natural goodness!</motion.p>
-            <motion.p variants={fadeUp} className="mt-4 text-gray-500 dark:text-gray-400 leading-relaxed">Born in the heart of Minglanilla, Cebu, our banana chips celebrate the rich agricultural heritage of the Philippines. Every chip carries the warmth of tropical sunshine and the dedication of local farmers.</motion.p>
+            <motion.p variants={fadeUp} className="mt-4 text-gray-500 dark:text-gray-400 leading-relaxed">Born in the heart of Cebu City, our banana chips celebrate the rich agricultural heritage of the Philippines. Every chip carries the warmth of tropical sunshine and the dedication of local farmers.</motion.p>
 
             <motion.div variants={fadeUp} className="mt-8 grid grid-cols-2 gap-4">
               {[
@@ -2041,7 +2041,7 @@ function ContactSection() {
               </a>
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-amber-100/80 dark:bg-white/5 backdrop-blur-sm">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center shadow-lg"><MapPin className="w-5 h-5 text-white" /></div>
-                <div><div className="text-xs text-amber-700/60 dark:text-amber-300/70">Location</div><div className="text-amber-900 dark:text-white font-semibold text-sm">Vizkaya Zen Residences, Calajoan, Minglanilla, Cebu 6046</div></div>
+                <div><div className="text-xs text-amber-700/60 dark:text-amber-300/70">Location</div><div className="text-amber-900 dark:text-white font-semibold text-sm">UC South Campus, New Bldg, 9th Floor, Room 901, Cebu City</div></div>
               </div>
             </motion.div>
           </div>
@@ -2531,7 +2531,7 @@ function Footer() {
             <div className="space-y-3">
               <a href="tel:09282403319" className="flex items-center gap-2 text-amber-700/50 hover:text-amber-600 dark:text-amber-200/40 dark:hover:text-amber-300 transition-colors text-sm"><Phone className="w-4 h-4" /><span>0928-240-3319</span></a>
               <a href="mailto:swaltybananachips@gmail.com" className="flex items-center gap-2 text-amber-700/50 hover:text-amber-600 dark:text-amber-200/40 dark:hover:text-amber-300 transition-colors text-sm"><Mail className="w-4 h-4" /><span>swaltybananachips@gmail.com</span></a>
-              <div className="flex items-center gap-2 text-amber-700/40 dark:text-amber-200/30 text-sm"><MapPin className="w-4 h-4 flex-shrink-0" /><span>Minglanilla, Cebu, Philippines</span></div>
+              <div className="flex items-center gap-2 text-amber-700/40 dark:text-amber-200/30 text-sm"><MapPin className="w-4 h-4 flex-shrink-0" /><span>UC South Campus, Cebu City, Philippines</span></div>
             </div>
           </div>
         </div>
@@ -2540,7 +2540,7 @@ function Footer() {
           <div className="flex items-center gap-4">
             <span className="text-amber-700/30 dark:text-amber-200/20 text-xs">🍌 Swalty with purpose</span>
             <span className="text-amber-700/30 dark:text-amber-200/20 text-xs">•</span>
-            <p className="text-amber-700/30 dark:text-amber-200/20 text-xs">Minglanilla, Cebu 6046</p>
+            <p className="text-amber-700/30 dark:text-amber-200/20 text-xs">Cebu City, Philippines</p>
           </div>
         </div>
       </div>
