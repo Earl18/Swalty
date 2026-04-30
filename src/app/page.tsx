@@ -1371,11 +1371,22 @@ function VideoSection() {
             <Badge className="bg-amber-100 dark:bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-400/30"><Play className="w-3.5 h-3.5 mr-1" />Watch</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-white tracking-tight" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}>See the<span className="bg-gradient-to-r from-amber-500 to-yellow-600 dark:from-yellow-300 dark:to-amber-400 bg-clip-text text-transparent"> Crunch</span></motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-amber-200/60 text-lg">Watch how we craft Swalty Banana Chips — from farm to pack</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-gray-600 dark:text-amber-200/60 text-lg">Hear what our customers have to say — real reviews, real crunch!</motion.p>
         </div>
 
         <motion.div ref={containerRef} variants={fadeUp} className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/30 group/video">
           <video ref={videoRef} src="/video/promo.mp4" muted={isMuted} loop playsInline className="w-full aspect-video object-cover bg-black" onClick={togglePlay} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} />
+          {/* Video review overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-amber-900/60 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute bottom-4 left-4 right-4 pointer-events-none z-10">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-amber-100/90 dark:bg-amber-900/50 flex items-center justify-center text-xl backdrop-blur-sm">👩</div>
+              <div>
+                <p className="text-white font-semibold text-sm drop-shadow-md">Maria Santos</p>
+                <p className="text-amber-200/80 text-xs">⭐⭐⭐⭐⭐ Video Review</p>
+              </div>
+            </div>
+          </div>
           <AnimatePresence>
             {!isPlaying && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 flex items-center justify-center bg-black/30 cursor-pointer" onClick={togglePlay}>
@@ -1385,7 +1396,7 @@ function VideoSection() {
           </AnimatePresence>
           {/* Controls bar with progress */}
           {isPlaying && (
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-8 opacity-0 group-hover/video:opacity-100 transition-opacity duration-300">
+            <div className="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-8 opacity-0 group-hover/video:opacity-100 transition-opacity duration-300">
               {/* Progress bar */}
               <div className="w-full h-1.5 bg-white/20 rounded-full cursor-pointer mb-3 group/progress hover:h-2.5 transition-all" onClick={seekTo}>
                 <div className="h-full bg-gradient-to-r from-amber-400 to-yellow-400 rounded-full relative transition-all" style={{ width: `${progress}%` }}>
