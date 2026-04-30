@@ -89,10 +89,7 @@ const STATS_DATA = [
 ]
 
 const STORE_LOCATIONS = [
-  { name: 'Swalty Main Store', address: 'Vizkaya Zen Residences, Calajoan, Minglanilla, Cebu 6046', status: 'Open Daily', statusColor: 'bg-green-500', online: false, link: '' },
-  { name: 'SM City Cebu', address: 'North Reclamation Area, Cebu City — Kiosk Level 2', status: 'Mon-Sun 10AM-9PM', statusColor: 'bg-green-500', online: false, link: '' },
-  { name: 'Shopee Philippines', address: 'Nationwide delivery via Shopee Express', status: 'Available Online', statusColor: 'bg-orange-500', online: true, link: 'https://shopee.ph' },
-  { name: 'Lazada Philippines', address: 'Nationwide delivery via Lazada Logistics', status: 'Available Online', statusColor: 'bg-blue-500', online: true, link: 'https://lazada.com.ph' },
+  { name: 'Swalty @ UC South Campus', address: 'University of Cebu South Campus, New Building, 9th Floor, Room 901, Cebu City', status: 'Open Daily', statusColor: 'bg-green-500', online: false, link: '' },
 ]
 
 const RECIPE_PAIRINGS = [
@@ -1936,36 +1933,50 @@ function StoreLocatorSection() {
             <Badge className="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"><MapPin className="w-3.5 h-3.5 mr-1" />Where to Buy</Badge>
           </motion.div>
           <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-amber-900 dark:text-amber-100 tracking-tight">Find Swalty<span className="bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent"> Near You</span></motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Available at select stores in Cebu and Manila, plus online delivery nationwide.</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-500 dark:text-gray-400">Visit us at our campus location or order online for delivery.</motion.p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {STORE_LOCATIONS.map((store, i) => (
-            <motion.div key={i} variants={fadeUp}>
-              <SpotlightCard className="rounded-2xl">
-              <Card className="h-full border-0 shadow-lg shadow-amber-900/5 dark:shadow-black/20 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm overflow-hidden group">
-                <div className="h-2 bg-gradient-to-r from-amber-400 to-yellow-500" />
-                <CardContent className="p-5">
-                  <div className="flex items-start justify-between mb-3">
-                    <h3 className="text-lg font-bold text-amber-900 dark:text-amber-100">{store.name}</h3>
-                    {store.online && <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 text-[10px] px-2 py-0.5"><ExternalLink className="w-2.5 h-2.5 mr-1" />Online</Badge>}
+        <motion.div variants={fadeUp} className="max-w-2xl mx-auto">
+          <SpotlightCard className="rounded-2xl">
+            <Card className="border-0 shadow-xl shadow-amber-900/10 dark:shadow-black/20 hover:shadow-2xl transition-all duration-300 rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm overflow-hidden group">
+              <div className="h-2 bg-gradient-to-r from-amber-400 to-yellow-500" />
+              <CardContent className="p-8 md:p-10">
+                <div className="flex items-start gap-5">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-400/20">
+                    <MapPin className="w-8 h-8 text-amber-900" />
                   </div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-3">{store.address}</p>
-                  <div className="flex items-center gap-2">
-                    <div className={`w-2 h-2 rounded-full ${store.statusColor} animate-pulse`} />
-                    <span className="text-xs font-medium text-gray-600 dark:text-gray-300">{store.status}</span>
+                  <div className="flex-1">
+                    <h3 className="text-2xl font-bold text-amber-900 dark:text-amber-100 mb-1">Swalty @ UC South Campus</h3>
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                      <span className="text-sm font-medium text-green-600 dark:text-green-400">Open Daily</span>
+                    </div>
+                    <div className="space-y-2 text-gray-600 dark:text-gray-300">
+                      <div className="flex items-start gap-2">
+                        <span className="text-amber-500 font-bold text-sm mt-0.5">📍</span>
+                        <span>University of Cebu South Campus</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span className="text-amber-500 font-bold text-sm mt-0.5">🏢</span>
+                        <span>New Building, 9th Floor, Room 901</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span className="text-amber-500 font-bold text-sm mt-0.5">🌆</span>
+                        <span>Cebu City, Philippines</span>
+                      </div>
+                    </div>
                   </div>
-                  {store.online && store.link && (
-                    <a href={store.link} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors group/link">
-                      Visit Store <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
-                    </a>
-                  )}
-                </CardContent>
-              </Card>
-              </SpotlightCard>
-            </motion.div>
-          ))}
-        </div>
+                </div>
+                <div className="mt-6 pt-6 border-t border-amber-100/50 dark:border-gray-700/50 flex items-center justify-between">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Come visit us and grab your crunch fresh!</p>
+                  <a href="https://maps.google.com/?q=University+of+Cebu+South+Campus+Cebu+City" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors group/link">
+                    Get Directions <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
+                  </a>
+                </div>
+              </CardContent>
+            </Card>
+          </SpotlightCard>
+        </motion.div>
       </div>
     </AnimatedSection>
   )
