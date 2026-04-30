@@ -281,6 +281,166 @@ function BlobDivider({ color = '#fff', className = '' }: { color?: string; class
   )
 }
 
+/* ─────────── Banana Chip Divider (main variant) ─────────── */
+function BananaChipDivider() {
+  const bananas = useMemo(() =>
+    [...Array(6)].map((_, i) => ({
+      left: `${(5 + seededRandom(i * 9 + 300) * 90).toFixed(2)}%`,
+      top: `${(10 + seededRandom(i * 9 + 301) * 60).toFixed(2)}%`,
+      rotate: (seededRandom(i * 9 + 302) * 40 - 20).toFixed(1),
+      size: 1.1 + seededRandom(i * 9 + 303) * 0.6,
+      duration: 4 + seededRandom(i * 9 + 304) * 3,
+      delay: seededRandom(i * 9 + 305) * 2,
+    })),
+  [])
+
+  const sparkles = useMemo(() =>
+    [...Array(12)].map((_, i) => ({
+      left: `${(seededRandom(i * 5 + 400) * 100).toFixed(2)}%`,
+      top: `${(seededRandom(i * 5 + 401) * 100).toFixed(2)}%`,
+      size: 2 + seededRandom(i * 5 + 402) * 3,
+      duration: 2 + seededRandom(i * 5 + 403) * 2,
+      delay: seededRandom(i * 5 + 404) * 3,
+    })),
+  [])
+
+  const chipShapes = useMemo(() =>
+    [...Array(4)].map((_, i) => ({
+      left: `${(10 + seededRandom(i * 7 + 500) * 80).toFixed(2)}%`,
+      top: `${(15 + seededRandom(i * 7 + 501) * 50).toFixed(2)}%`,
+      rotate: (seededRandom(i * 7 + 502) * 360).toFixed(0),
+      scale: 0.6 + seededRandom(i * 7 + 503) * 0.5,
+    })),
+  [])
+
+  return (
+    <div className="relative w-full h-[80px] md:h-[120px] bg-amber-50/60 dark:bg-amber-950/30 overflow-hidden border-y border-amber-200/40 dark:border-amber-700/20">
+      {/* Subtle amber gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-amber-100/40 via-amber-50/20 to-amber-100/40 dark:from-amber-900/20 dark:via-amber-950/10 dark:to-amber-900/20" />
+
+      {/* Wavy SVG line with amber gradient */}
+      <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bananaWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.5" />
+            <stop offset="50%" stopColor="#eab308" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.5" />
+          </linearGradient>
+        </defs>
+        <path d="M0,60 C180,90 360,30 540,60 C720,90 900,30 1080,60 C1260,90 1380,45 1440,60" fill="none" stroke="url(#bananaWaveGrad)" strokeWidth="2.5" />
+        <path d="M0,65 C200,85 400,40 600,65 C800,90 1000,35 1200,65 C1350,80 1400,55 1440,65" fill="none" stroke="url(#bananaWaveGrad)" strokeWidth="1.5" opacity="0.5" />
+      </svg>
+
+      {/* Small banana chip SVG shapes (crescent/golden curves) */}
+      {chipShapes.map((chip, i) => (
+        <svg
+          key={`chip-${i}`}
+          className="absolute opacity-30 dark:opacity-25"
+          style={{ left: chip.left, top: chip.top, transform: `rotate(${chip.rotate}deg) scale(${chip.scale})` }}
+          width="24" height="16" viewBox="0 0 24 16"
+        >
+          <path d="M2,14 C4,4 12,0 22,2 C18,6 10,10 2,14 Z" fill="#f59e0b" />
+          <path d="M4,12 C6,6 12,3 20,4 C17,7 10,9 4,12 Z" fill="#fbbf24" opacity="0.6" />
+        </svg>
+      ))}
+
+      {/* Floating banana emojis */}
+      {bananas.map((b, i) => (
+        <motion.div
+          key={`banana-${i}`}
+          className="absolute select-none pointer-events-none"
+          style={{ left: b.left, top: b.top, fontSize: `${b.size}rem`, opacity: 0.5 }}
+          animate={{
+            y: [0, -6, 0],
+            rotate: [Number(b.rotate), Number(b.rotate) + 8, Number(b.rotate)],
+          }}
+          transition={{
+            duration: b.duration,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: b.delay,
+          }}
+        >
+          🍌
+        </motion.div>
+      ))}
+
+      {/* Twinkling sparkle dots */}
+      {sparkles.map((s, i) => (
+        <motion.div
+          key={`sparkle-${i}`}
+          className="absolute rounded-full bg-amber-400/70 dark:bg-yellow-400/50"
+          style={{ left: s.left, top: s.top, width: s.size, height: s.size }}
+          animate={{ opacity: [0.2, 0.8, 0.2], scale: [0.8, 1.3, 0.8] }}
+          transition={{ duration: s.duration, repeat: Infinity, ease: 'easeInOut', delay: s.delay }}
+        />
+      ))}
+    </div>
+  )
+}
+
+/* ─────────── Banana Chip Divider Alt (simpler variant) ─────────── */
+function BananaChipDividerAlt() {
+  const emojis = useMemo(() =>
+    [...Array(4)].map((_, i) => ({
+      left: `${(12 + i * 24 + seededRandom(i * 6 + 600) * 8).toFixed(2)}%`,
+      top: `${(30 + seededRandom(i * 6 + 601) * 30).toFixed(2)}%`,
+      rotate: (seededRandom(i * 6 + 602) * 20 - 10).toFixed(1),
+      duration: 3.5 + seededRandom(i * 6 + 603) * 2,
+      delay: seededRandom(i * 6 + 604) * 1.5,
+    })),
+  [])
+
+  const dots = useMemo(() =>
+    [...Array(8)].map((_, i) => ({
+      left: `${(seededRandom(i * 4 + 700) * 100).toFixed(2)}%`,
+      top: `${(seededRandom(i * 4 + 701) * 100).toFixed(2)}%`,
+      size: 1.5 + seededRandom(i * 4 + 702) * 2,
+      duration: 2 + seededRandom(i * 4 + 703) * 2,
+      delay: seededRandom(i * 4 + 704) * 2,
+    })),
+  [])
+
+  return (
+    <div className="relative w-full h-[60px] md:h-[80px] bg-amber-50/60 dark:bg-amber-950/30 overflow-hidden border-y border-amber-200/40 dark:border-amber-700/20">
+      {/* Thin gradient line */}
+      <div className="absolute top-1/2 -translate-y-1/2 left-[5%] right-[5%] h-[2px] bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 opacity-50 dark:opacity-40 rounded-full" />
+
+      {/* Evenly-spaced banana emojis along the line */}
+      {emojis.map((e, i) => (
+        <motion.div
+          key={`alt-banana-${i}`}
+          className="absolute select-none pointer-events-none text-lg md:text-xl"
+          style={{ left: e.left, top: e.top, opacity: 0.55, transform: 'translateY(-50%)' }}
+          animate={{
+            y: [0, -4, 0],
+            rotate: [Number(e.rotate), Number(e.rotate) + 6, Number(e.rotate)],
+          }}
+          transition={{
+            duration: e.duration,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: e.delay,
+          }}
+        >
+          🍌
+        </motion.div>
+      ))}
+
+      {/* Small sparkle dots */}
+      {dots.map((d, i) => (
+        <motion.div
+          key={`alt-dot-${i}`}
+          className="absolute rounded-full bg-yellow-400/60 dark:bg-amber-400/40"
+          style={{ left: d.left, top: d.top, width: d.size, height: d.size }}
+          animate={{ opacity: [0.15, 0.6, 0.15], scale: [0.7, 1.2, 0.7] }}
+          transition={{ duration: d.duration, repeat: Infinity, ease: 'easeInOut', delay: d.delay }}
+        />
+      ))}
+    </div>
+  )
+}
+
 /* ─────────── Promo Banner Context ─────────── */
 const PromoBannerContext = createContext<{ visible: boolean }>({ visible: false })
 function usePromoBanner() { return useContext(PromoBannerContext) }
@@ -2299,22 +2459,35 @@ export default function Home() {
         <ToastContainer />
         <main className="flex-1">
           <HeroSection />
+          <BananaChipDivider />
           <AboutSection />
+          <BananaChipDividerAlt />
           <FeaturesSection />
-          <DiagonalDivider color="rgb(120,53,15)" direction="right" />
+          <BananaChipDivider />
           <StatsSection />
+          <BananaChipDividerAlt />
           <NutritionSection />
+          <BananaChipDivider />
           <GallerySection />
+          <BananaChipDividerAlt />
           <VideoSection />
+          <BananaChipDivider />
           <ProcessSection />
+          <BananaChipDividerAlt />
           <ReviewsSection />
+          <BananaChipDivider />
           <ProductVariantsSection />
+          <BananaChipDividerAlt />
           <NewsletterSection />
+          <BananaChipDivider />
           <StoreLocatorSection />
+          <BananaChipDividerAlt />
           <RecipePairingsSection />
+          <BananaChipDivider />
           <FlavorProfileSection />
-          <FAQSection />
+          <BananaChipDividerAlt />
           <ContactSection />
+          <FAQSection />
         </main>
         <Footer />
         <BackToTopButton />
