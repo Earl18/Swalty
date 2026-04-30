@@ -1890,13 +1890,6 @@ function ProductVariantsSection() {
           </motion.div>
         </div>
 
-        {/* Countdown Timer */}
-        <div className="flex justify-center mb-10">
-          <div className="px-6 py-5 rounded-2xl bg-gradient-to-r from-amber-900/90 via-amber-800/90 to-amber-900/90 dark:from-gray-800 dark:via-gray-700 dark:to-gray-800 shadow-xl border border-amber-400/20">
-            <CountdownTimer />
-          </div>
-        </div>
-
         <div className="grid md:grid-cols-3 gap-6 md:gap-8">
           {PRODUCT_VARIANTS.map((variant, i) => (
             <motion.div key={i} variants={fadeUp}>
