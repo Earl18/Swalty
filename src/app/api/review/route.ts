@@ -23,7 +23,8 @@ export async function POST(req: NextRequest) {
     })
 
     return NextResponse.json({ message: 'Review submitted successfully!', reviewId: review.id }, { status: 201 })
-  } catch {
+  } catch (error) {
+    console.error('POST /api/review failed', error)
     return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
   }
 }
@@ -35,7 +36,8 @@ export async function GET() {
       take: 50,
     })
     return NextResponse.json({ reviews })
-  } catch {
+  } catch (error) {
+    console.error('GET /api/review failed', error)
     return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
   }
 }

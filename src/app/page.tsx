@@ -375,6 +375,28 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
 
 function useTheme() { return useContext(ThemeContext) }
 
+function useStickyCtaVisible() {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => {
+      const isMobile = window.innerWidth < 1024
+      setVisible(isMobile && window.scrollY > window.innerHeight * 0.8)
+    }
+
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  return visible
+}
+
 /* ─────────── Animated Counter ─────────── */
 function AnimatedCounter({ target, suffix = '', duration = 2 }: { target: number; suffix?: string; duration?: number }) {
   const [count, setCount] = useState(0)
@@ -520,6 +542,7 @@ function GradientText({ children, className = '' }: { children: React.ReactNode;
 function BackToTopButton() {
   const [visible, setVisible] = useState(false)
   const [progress, setProgress] = useState(0)
+  const stickyCtaVisible = useStickyCtaVisible()
 
   useEffect(() => {
     const onScroll = () => {
@@ -537,7 +560,7 @@ function BackToTopButton() {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.button initial={{ opacity: 0, scale: 0.5, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.5, y: 20 }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-white dark:bg-gray-800 shadow-xl shadow-amber-900/10 hover:shadow-amber-400/30 flex items-center justify-center transition-shadow border border-amber-100 dark:border-gray-700 group" whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Back to top">
+        <motion.button initial={{ opacity: 0, scale: 0.5, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.5, y: 20 }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className={`fixed right-6 sm:right-6 z-40 w-14 h-14 rounded-full bg-white dark:bg-gray-800 shadow-xl shadow-amber-900/10 hover:shadow-amber-400/30 flex items-center justify-center transition-all border border-amber-100 dark:border-gray-700 group ${stickyCtaVisible ? 'bottom-[5rem]' : 'bottom-6 sm:bottom-6'}`} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Back to top">
           <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 48 48">
             <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(245,158,11,0.15)" strokeWidth="2.5" />
             <circle cx="24" cy="24" r="20" fill="none" stroke="url(#progressGrad)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} className="transition-all duration-150" />
@@ -555,6 +578,7 @@ function ShareButton() {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
+  const stickyCtaVisible = useStickyCtaVisible()
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -567,7 +591,7 @@ function ShareButton() {
   }
 
   return (
-    <div className="fixed bottom-6 right-20 z-40">
+    <div className={`fixed right-[5rem] z-40 transition-all ${stickyCtaVisible ? 'bottom-[5rem]' : 'bottom-6 sm:bottom-6'}`}>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, scale: 0.9, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 10 }} className="absolute bottom-16 right-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-amber-100 dark:border-amber-900/30 p-3 min-w-[180px]">
@@ -893,6 +917,7 @@ function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('#hero')
   const { theme, toggle } = useTheme()
+  const navRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50)
@@ -917,10 +942,31 @@ function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const scrollTo = useCallback((href: string) => { setMobileOpen(false); const el = document.querySelector(href); if (el) el.scrollIntoView({ behavior: 'smooth' }) }, [])
+  const scrollTo = useCallback((href: string) => {
+    const scrollWithOffset = () => {
+      const el = document.querySelector(href) as HTMLElement | null
+      if (!el) return
+
+      const headerHeight = navRef.current?.parentElement?.getBoundingClientRect().height ?? 0
+      const top = el.getBoundingClientRect().top + window.scrollY - headerHeight - 12
+
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: 'smooth',
+      })
+    }
+
+    if (mobileOpen) {
+      setMobileOpen(false)
+      window.setTimeout(scrollWithOffset, 320)
+      return
+    }
+
+    scrollWithOffset()
+  }, [mobileOpen])
 
   return (
-    <motion.nav initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} className={`transition-all duration-500 ${scrolled ? 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-2xl shadow-lg shadow-amber-900/5 dark:shadow-black/20 border-b border-amber-100/30 dark:border-gray-700/30' : 'bg-amber-950/70 dark:bg-gray-950/60 backdrop-blur-xl shadow-md shadow-black/10 border-b border-white/5'}`}>
+    <motion.nav ref={navRef} initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} className={`transition-all duration-500 ${scrolled ? 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-2xl shadow-lg shadow-amber-900/5 dark:shadow-black/20 border-b border-amber-100/30 dark:border-gray-700/30' : 'bg-amber-950/70 dark:bg-gray-950/60 backdrop-blur-xl shadow-md shadow-black/10 border-b border-white/5'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           <motion.button onClick={() => scrollTo('#hero')} className="flex items-center gap-2 group" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} aria-label="Go to homepage">
@@ -1023,7 +1069,7 @@ function HeroSection() {
             <div className="absolute -inset-[3px] rounded-full overflow-hidden">
               <div className="absolute inset-0 animate-[runningBorder_2s_linear_infinite]" style={{ background: 'conic-gradient(from 0deg, #f59e0b, #eab308, #fbbf24, transparent 40%, transparent 60%, #f59e0b)' }} />
             </div>
-            <Button onClick={() => document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' })} size="lg" className="relative bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 hover:from-amber-600 hover:to-yellow-500 font-bold px-6 py-4 md:px-8 md:py-5 text-sm md:text-base rounded-full shadow-xl shadow-amber-400/25 hover:shadow-amber-400/40 transition-all">
+            <Button onClick={() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })} size="lg" className="relative bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 hover:from-amber-600 hover:to-yellow-500 font-bold px-6 py-4 md:px-8 md:py-5 text-sm md:text-base rounded-full shadow-xl shadow-amber-400/25 hover:shadow-amber-400/40 transition-all">
               Visit Us <ArrowRight className="w-4 h-4 md:w-5 md:h-5 ml-2" />
             </Button>
           </MagneticButton>
@@ -2089,6 +2135,7 @@ function ChatbotWidget() {
   const [loading, setLoading] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const stickyCtaVisible = useStickyCtaVisible()
 
   const sendMessage = async () => {
     if (!input.trim() || loading) return
@@ -2107,7 +2154,7 @@ function ChatbotWidget() {
 
   return (
     <>
-      <motion.button onClick={() => { setOpen(!open); if (!open) setUnreadCount(0) }} className="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-amber-500 to-yellow-400 text-amber-900 shadow-xl shadow-amber-400/30 hover:shadow-amber-400/50 flex items-center justify-center transition-shadow relative" whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Chat with us">
+      <motion.button onClick={() => { setOpen(!open); if (!open) setUnreadCount(0) }} className={`fixed left-6 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-amber-500 to-yellow-400 text-amber-900 shadow-xl shadow-amber-400/30 hover:shadow-amber-400/50 flex items-center justify-center transition-all relative ${stickyCtaVisible ? 'bottom-[5rem]' : 'bottom-6'}`} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} aria-label="Chat with us">
         {unreadCount > 0 && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-white text-[10px] font-bold shadow-lg">{unreadCount > 9 ? '9+' : unreadCount}</motion.div>}
         <AnimatePresence mode="wait">
           {open ? (<motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}><X className="w-6 h-6" /></motion.div>) : (<motion.div key="open" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} className="relative"><MessageCircle className="w-6 h-6" />{unreadCount > 0 && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full" />}</motion.div>)}
@@ -2116,7 +2163,7 @@ function ChatbotWidget() {
 
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: 20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.95 }} transition={{ duration: 0.2 }} className="fixed bottom-24 left-6 z-40 w-[340px] max-w-[calc(100vw-3rem)] bg-white/95 dark:bg-gray-800/95 backdrop-blur-2xl rounded-2xl shadow-2xl shadow-amber-900/10 dark:shadow-black/30 border border-amber-100 dark:border-gray-700 overflow-hidden">
+          <motion.div initial={{ opacity: 0, y: 20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.95 }} transition={{ duration: 0.2 }} className={`fixed left-6 z-40 w-[340px] max-w-[calc(100vw-3rem)] bg-white/95 dark:bg-gray-800/95 backdrop-blur-2xl rounded-2xl shadow-2xl shadow-amber-900/10 dark:shadow-black/30 border border-amber-100 dark:border-gray-700 overflow-hidden ${stickyCtaVisible ? 'bottom-[10.5rem]' : 'bottom-24'}`}>
             <div className="bg-gradient-to-r from-amber-500 to-yellow-400 p-4 flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center"><Bot className="w-5 h-5 text-amber-900" /></div>
               <div><div className="font-bold text-amber-900 text-sm">Swalty Assistant</div><div className="text-amber-800/70 text-xs">Ask about our banana chips!</div></div>
@@ -2155,13 +2202,7 @@ function ChatbotWidget() {
 
 /* ─────────── Sticky CTA Bar (appears after scrolling past hero) ─────────── */
 function StickyCTABar() {
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.8)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  const visible = useStickyCtaVisible()
 
   return (
     <AnimatePresence>
@@ -2185,7 +2226,7 @@ function StickyCTABar() {
                 </div>
               </div>
               <Button
-                onClick={() => document.querySelector('#products')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })}
                 className="bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-900 rounded-full font-bold px-5 py-2.5 shadow-lg shadow-amber-400/25 flex-shrink-0 text-sm"
               >
                 Visit Us 🍌
@@ -2397,6 +2438,7 @@ function FlavorProfileSection() {
 function SocialProofNotification() {
   const [visible, setVisible] = useState(false)
   const [currentProof, setCurrentProof] = useState(0)
+  const stickyCtaVisible = useStickyCtaVisible()
 
   const proofs = useMemo(() => [
     { name: 'Maria from Cebu', action: 'visited and bought', item: '6 Packs', time: '2 min ago', avatar: '👩' },
@@ -2438,7 +2480,7 @@ function SocialProofNotification() {
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: -320, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="fixed bottom-24 left-6 z-40 max-w-[280px]"
+          className={`fixed left-4 sm:left-6 z-40 max-w-[280px] transition-all ${stickyCtaVisible ? 'bottom-40' : 'bottom-24 sm:bottom-24'}`}
         >
           <div className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-amber-100 dark:border-gray-700 p-3.5 flex items-center gap-3">
             <div className="flex-shrink-0 w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl shadow-inner">
